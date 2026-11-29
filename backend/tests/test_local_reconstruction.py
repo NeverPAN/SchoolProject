@@ -135,9 +135,11 @@ def test_local_reconstruction_appends_only_supported_guarded_points(worker):
     assert (record["model_type"], record["format"], record["stage_origin"]) == ("dense_pointcloud", "ply", "LOCAL_POINT_FUSION")
     assert record["point_count"] == 3 and record["face_count"] == 0
     out = Path(record["file_path"])
-    child = local._read_ply(out)
-    assert child[:2].tobytes() == worker.cloud_data.tobytes()
-    assert child[2]["x"] == pytest.approx(.012)
+    with local._map_ply(out) as child:
+        assert child[:2].tobytes() == worker.cloud_data.tobytes()
+        assert child[2]["x"] == pytest.approx(.012)
+    assert not list(worker.ctx.out_dir.glob(".local-export-*"))
+    assert not list(worker.ctx.work_dir.glob("local-reconstruction-*"))
     assert _spec(out)["sha256"] == manifest["output_sha256"]
     assert manifest["target_model_id"] == manifest["parent_model_id"] == 24
     assert manifest["geometry"] == "pointcloud_only"
@@ -177,6 +179,7 @@ def test_worker_fails_if_parent_changes_after_validation(worker):
         local.run(worker.ctx, worker.config)
     assert error.value.stage == "EXPORTING"
     assert not list(worker.ctx.out_dir.iterdir())
+    assert not list(worker.ctx.work_dir.glob("local-reconstruction-*"))
 
 
 @pytest.mark.parametrize("banner, cuda", [("with CUDA", True), ("without CUDA", False)])

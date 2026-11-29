@@ -130,6 +130,11 @@ export interface ModelDetail extends ModelItem {
   local_reconstruction_image_ids?: number[]
 }
 
+export interface ModelManifest {
+  mesh_quality?: { top_view_warning?: string | null; diagnostic_error?: string | null } | null
+  slit?: { floating_points?: number } | null
+}
+
 // ---------- Auth ----------
 
 export const authApi = {
@@ -201,8 +206,8 @@ export const imageApi = {
     const r = await api.post(`/projects/${projectId}/quality-check`)
     return r.data
   },
-  async thumbnailUrl(id: number): Promise<string> {
-    const r = await api.get(`/images/${id}/thumbnail`, { responseType: 'blob' })
+  async thumbnailUrl(id: number, signal?: AbortSignal): Promise<string> {
+    const r = await api.get(`/images/${id}/thumbnail`, { responseType: 'blob', signal })
     return URL.createObjectURL(r.data)
   },
 }
@@ -218,12 +223,12 @@ export const jobApi = {
     const r = await api.get(`/projects/${projectId}/jobs`)
     return r.data
   },
-  async get(id: number): Promise<Job> {
-    const r = await api.get(`/jobs/${id}`)
+  async get(id: number, signal?: AbortSignal): Promise<Job> {
+    const r = await api.get(`/jobs/${id}`, { signal })
     return r.data
   },
-  async logs(id: number, stage?: string): Promise<string> {
-    const r = await api.get(`/jobs/${id}/logs`, { params: stage ? { stage } : {}, responseType: 'text' })
+  async logs(id: number, stage?: string, signal?: AbortSignal): Promise<string> {
+    const r = await api.get(`/jobs/${id}/logs`, { params: stage ? { stage } : {}, responseType: 'text', signal })
     return r.data as unknown as string
   },
   async cancel(id: number): Promise<void> {
@@ -241,8 +246,8 @@ export const modelApi = {
     const r = await api.get(`/projects/${projectId}/models`)
     return r.data
   },
-  async get(id: number): Promise<ModelDetail> {
-    const r = await api.get(`/models/${id}`)
+  async get(id: number, signal?: AbortSignal): Promise<ModelDetail> {
+    const r = await api.get(`/models/${id}`, { signal })
     return r.data
   },
   async download(id: number): Promise<void> {
@@ -250,13 +255,20 @@ export const modelApi = {
     const url = URL.createObjectURL(r.data)
     const a = document.createElement('a')
     a.href = url
-    a.download = `model_${id}.${String(r.headers['content-type'] ?? '').includes('gltf') ? 'glb' : 'ply'}`
+    const disposition = String(r.headers['content-disposition'] ?? '')
+    const serverName = /filename="?([\w.-]+)"?/i.exec(disposition)?.[1]
+    const type = String(r.headers['content-type'] ?? '')
+    a.download = serverName || `model_${id}.${type.includes('gltf') ? 'glb' : type.includes('png') ? 'png' : 'ply'}`
     a.click()
-    URL.revokeObjectURL(url)
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   },
-  async fetchFile(id: number): Promise<ArrayBuffer> {
-    const r = await api.get(`/models/${id}/file`, { responseType: 'arraybuffer' })
+  async fetchFile(id: number, signal?: AbortSignal): Promise<ArrayBuffer> {
+    const r = await api.get(`/models/${id}/file`, { responseType: 'arraybuffer', signal })
     return r.data
+  },
+  async manifest(id: number, signal?: AbortSignal): Promise<ModelManifest | null> {
+    const { data } = await api.get<{ manifest: ModelManifest | null }>(`/models/${id}/manifest`, { signal })
+    return data.manifest ?? null
   },
   async previewUrl(id: number): Promise<string> {
     const r = await api.get(`/models/${id}/preview`, { responseType: 'blob' })
@@ -312,9 +324,15 @@ export function fmtSize(n: number): string {
   return `${(n / 1024 / 1024 / 1024).toFixed(2)} GB`
 }
 
+export function parseApiTime(timestamp: string): Date {
+  // The backend stores naive timestamps in UTC.
+  return new Date(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp) ? timestamp : `${timestamp}Z`)
+}
+
 export function fmtTime(s: string | null): string {
-  if (!s) return '-'
-  return new Date(s).toLocaleString('zh-CN', { hour12: false })
+  if (!s) return '—'
+  const time = parseApiTime(s)
+  return Number.isNaN(time.getTime()) ? '—' : time.toLocaleString('zh-CN', { hour12: false })
 }
 
 export const STAGE_LABELS: Record<string, string> = {
@@ -328,7 +346,25 @@ export const STAGE_LABELS: Record<string, string> = {
   MESHING: '网格生成',
   TEXTURING: '照片贴图',
   EXPORTING: '模型导出',
+  LOCAL_UPDATE: '区域提取',
+  REGISTER_NEW_VIEWS: '新增照片注册',
+  LOCAL_MESH_CUT: '父网格切割',
+  LOCAL_MESHING: '补丁网格化',
+  LOCAL_STITCH: '边界缝合',
+  VALIDATION: '发布前校验',
 }
+
+export const PIPELINE_LABELS: Record<string, string> = {
+  colmap: 'COLMAP 重建',
+  mock: '模拟重建',
+  local_update: '区域提取（非局部重建）',
+  local_reconstruct: '局部重建（融合点云）',
+  local_general: '通用局部更新',
+  local_mesh: '局部网格补丁',
+  experiment: '实验归档',
+}
+
+export const ACTIVE_JOB_STATUSES = new Set(['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING', 'RESUMING', 'CANCEL_REQUESTED'])
 
 export const STATUS_LABELS: Record<string, string> = {
   CREATED: '已创建',

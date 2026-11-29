@@ -8,13 +8,14 @@ bounded by the selected view set, not pixel crops within the selected AABB.
 from __future__ import annotations
 
 import hashlib
+import mmap
 import os
 import re
 import shutil
 import struct
 import tempfile
 import time
-from contextlib import contextmanager, nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
 from pathlib import Path
 
 import numpy as np
@@ -178,7 +179,9 @@ def _input_specs(ctx, config):
     return parent, cloud, sparse, images, sorted(new), lo, hi
 
 
-def _read_ply(path):
+@contextmanager
+def _map_ply(path: Path):
+    """Expose read-only vertex records for the lifetime of the context."""
     with path.open("rb") as inp:
         header = []
         for _ in range(32):
@@ -195,9 +198,12 @@ def _read_ply(path):
                 not re.fullmatch(r"element vertex [1-9][0-9]*", header[2]) or tuple(header[3:]) != PROPERTIES):
             raise ValueError(f"Unexpected point-cloud PLY layout: {path.name}")
         count = int(header[2].split()[-1])
-        if os.fstat(inp.fileno()).st_size - inp.tell() != count * VERTEX.itemsize:
+        offset = inp.tell()
+        if os.fstat(inp.fileno()).st_size - offset != count * VERTEX.itemsize:
             raise ValueError(f"Unexpected PLY point data size: {path.name}")
-        return np.memmap(inp, dtype=VERTEX, mode="r", offset=inp.tell(), shape=(count,))
+        with mmap.mmap(inp.fileno(), length=0, access=mmap.ACCESS_READ) as mapped:
+            # Close explicitly even if an exception traceback keeps array views alive.
+            yield np.ndarray((count,), dtype=VERTEX, buffer=mapped, offset=offset)
 
 
 def _write_ply(path, parent, patch, cancel):
@@ -390,7 +396,7 @@ def run(ctx: PipelineContext, config: dict) -> tuple[list[dict], dict]:
     Safe retries rebuild in fresh scratch space. No artifacts are registered
     here; the caller owns the last cancellation check and DB transaction.
     """
-    with scratch_dir("local-reconstruction-", ctx.work_dir) as directory:
+    with scratch_dir("local-reconstruction-", ctx.work_dir) as directory, ExitStack() as mappings:
         root = Path(directory)
         images, sparse, dense = (root / name for name in ("images", "sparse", "dense"))
         copied_cloud = root / "parent.ply"
@@ -398,7 +404,7 @@ def run(ctx: PipelineContext, config: dict) -> tuple[list[dict], dict]:
             parent, cloud, sparse_files, photos, new_views, lo, hi = _input_specs(ctx, config)
             _check_file(parent, cancel)
             _check_file(cloud, cancel, copied_cloud)
-            parent_points = _read_ply(copied_cloud)
+            parent_points = mappings.enter_context(_map_ply(copied_cloud))
             images.mkdir()
             sparse.mkdir()
             for name, asset in sparse_files.items():
@@ -421,37 +427,33 @@ def run(ctx: PipelineContext, config: dict) -> tuple[list[dict], dict]:
             fused = dense / "fused.ply"
             adapter.stereo_fusion(dense, fused, ctx.log_file("STEREO_FUSION"), ctx.cancel_check,
                                   max_image_size=MAX_IMAGE_SIZE, num_threads=ctx.fusion_threads)
-            patch, counts = _select_patch(parent_points, _read_ply(fused), dense, new_views, lo + GUARD, hi - GUARD, cancel)
+            with _map_ply(fused) as candidate:
+                patch, counts = _select_patch(parent_points, candidate, dense, new_views, lo + GUARD, hi - GUARD, cancel)
             ctx.job_log(f"[STEREO_FUSION] 核心区新增 {counts['added_points']} 个支持点")
 
         with _stage(ctx, "EXPORTING") as cancel:
             out = ctx.out_dir / "local-fused.ply"
             total = len(parent_points) + len(patch)
             # Stage on the destination filesystem, then publish by atomic rename.
-            staging = Path(tempfile.mkdtemp(prefix=".local-export-", dir=ctx.out_dir))
-            try:
+            with scratch_dir(".local-export-", ctx.out_dir) as staging:
                 temp = staging / out.name
                 _write_ply(temp, parent_points, patch, cancel)
                 sha = _checked_bytes(temp, cancel)
-                staged = _read_ply(temp)
-                if len(staged) != total or not _inside(_xyz(patch), lo + GUARD, hi - GUARD).all():
-                    raise ValueError("Local point-cloud output does not satisfy the guarded bounds")
-                for start in range(0, len(parent_points), 131072):
-                    cancel()
-                    sl = slice(start, min(start + 131072, len(parent_points)))
-                    if not np.array_equal(staged[sl].view("u1"), parent_points[sl].view("u1")):
-                        raise ValueError("Parent point records changed in the child point cloud")
+                with _map_ply(temp) as staged:
+                    if len(staged) != total or not _inside(_xyz(patch), lo + GUARD, hi - GUARD).all():
+                        raise ValueError("Local point-cloud output does not satisfy the guarded bounds")
+                    for start in range(0, len(parent_points), 131072):
+                        cancel()
+                        sl = slice(start, min(start + 131072, len(parent_points)))
+                        if not np.array_equal(staged[sl].view("u1"), parent_points[sl].view("u1")):
+                            raise ValueError("Parent point records changed in the child point cloud")
                 # The child was computed from staged bytes; verify the authoritative sources still match.
                 _verify_lineage(ctx, config["target_model_id"], config["region_id"], parent[0], lo, hi)
                 for asset in (parent, cloud):
                     _check_file(asset, cancel)
                 size = temp.stat().st_size
-                del staged
                 cancel()
                 os.replace(temp, out)
-            finally:
-                shutil.rmtree(staging, ignore_errors=True)
-        del parent_points
 
     records = [{"model_type": "dense_pointcloud", "format": "ply", "file_path": str(out),
                 "file_size": size, "stage_origin": STAGE_ORIGIN, "vertex_count": total,

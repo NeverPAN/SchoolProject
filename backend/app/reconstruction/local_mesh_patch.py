@@ -22,7 +22,7 @@ import json
 import shutil
 import tempfile
 import time
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -367,11 +367,11 @@ def run(ctx, config: dict) -> tuple[list[dict], dict]:
     from app.core.config import get_settings
     from app.reconstruction.adapter import ColmapAdapter, ColmapStageError
     from app.reconstruction.local_reconstruction import (_box, _checked_bytes, _local_points,
-                                                         _read_ply, _stage, _verify_lineage,
+                                                         _map_ply, _stage, _verify_lineage,
                                                          _write_ply, _xyz)
     from app.reconstruction.pipeline import PipelineError
 
-    with scratch_dir("local-mesh-", ctx.work_dir) as directory:
+    with scratch_dir("local-mesh-", ctx.work_dir) as directory, ExitStack() as mappings:
         root = Path(directory)
         baked_display = None
         with _stage(ctx, "IMAGE_VALIDATION") as cancel:
@@ -382,7 +382,7 @@ def run(ctx, config: dict) -> tuple[list[dict], dict]:
             cloud_sha = _checked_bytes(Path(config["source_cloud"]["path"]), cancel,
                                        expected=config["source_cloud"]["sha256"])
             parent = trimesh.load(config["parent_model"]["path"], force="mesh", process=False)
-            cloud = _read_ply(Path(config["source_cloud"]["path"]))
+            cloud = mappings.enter_context(_map_ply(Path(config["source_cloud"]["path"])))
             baked_display = config.get("parent_display")
             if baked_display:
                 native_spec = config["parent_native_mesh"]

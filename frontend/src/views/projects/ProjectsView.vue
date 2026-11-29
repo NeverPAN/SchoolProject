@@ -1,52 +1,50 @@
 <template>
   <div>
-    <div class="toolbar">
-      <h3>我的项目</h3>
-      <div class="spacer" />
-      <el-input
-        v-model="keyword"
-        placeholder="搜索项目名称"
-        clearable
-        style="width: 220px"
-        :prefix-icon="Search"
-      />
+    <section class="workspace-hero project-hero">
+      <div>
+        <h1>我的项目</h1>
+        <p>管理多视角照片，跟踪重建任务，查看和下载三维模型。</p>
+      </div>
       <el-button type="primary" :icon="Plus" @click="dialogVisible = true">新建项目</el-button>
-    </div>
+    </section>
 
-    <el-table :data="filtered" v-loading="loading" stripe>
-      <el-table-column label="项目名称" min-width="220">
-        <template #default="{ row }">
-          <el-link type="primary" @click="$router.push({ name: 'project-detail', params: { id: row.id } })">
-            {{ row.name }}
-          </el-link>
-        </template>
-      </el-table-column>
-      <el-table-column prop="description" label="描述" min-width="220" show-overflow-tooltip />
-      <el-table-column label="图片数" width="90" align="center">
-        <template #default="{ row }">{{ row.image_count }}</template>
-      </el-table-column>
-      <el-table-column label="总大小" width="110" align="center">
-        <template #default="{ row }">{{ fmtSize(row.total_image_bytes) }}</template>
-      </el-table-column>
-      <el-table-column label="任务数" width="90" align="center">
-        <template #default="{ row }">{{ row.job_count }}</template>
-      </el-table-column>
-      <el-table-column label="模型数" width="90" align="center">
-        <template #default="{ row }">{{ row.model_count }}</template>
-      </el-table-column>
-      <el-table-column label="创建时间" width="170">
-        <template #default="{ row }">{{ fmtTime(row.created_at) }}</template>
-      </el-table-column>
-      <el-table-column label="操作" width="150" align="center">
-        <template #default="{ row }">
-          <el-button size="small" @click="$router.push({ name: 'project-detail', params: { id: row.id } })">打开</el-button>
-          <el-button size="small" type="danger" plain @click="onDelete(row)">删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+    <section class="project-library" aria-labelledby="library-heading" v-loading="loading">
+      <div class="library-head">
+        <h2 id="library-heading">项目列表 <span v-if="!loadError">{{ projects.length }}</span></h2>
+        <el-input v-model="keyword" placeholder="搜索项目名称" aria-label="搜索项目名称" clearable :prefix-icon="Search" class="search" />
+      </div>
+      <div v-if="loadError" class="workspace-empty" role="alert">
+        <p>项目列表加载失败。{{ loadError }}</p>
+        <el-button @click="load">重新加载</el-button>
+      </div>
+      <div v-else-if="!loading && !filtered.length" class="workspace-empty">
+        <strong>{{ keyword.trim() ? '未找到匹配项目' : '还没有重建项目' }}</strong>
+        <p>{{ keyword.trim() ? '试试其他项目名称。' : '新建项目后上传同一物体或场景的多视角照片。' }}</p>
+        <el-button v-if="keyword.trim()" @click="keyword = ''">清除搜索</el-button>
+      </div>
+      <div v-else class="project-grid">
+        <article v-for="item in filtered" :key="item.id" class="project-card">
+          <div class="project-card-head">
+            <span class="project-icon"><el-icon :size="21"><FolderOpened /></el-icon></span>
+            <span class="project-state">{{ item.model_count ? '已有模型' : item.job_count ? '已有任务' : item.image_count ? '图片已上传' : '待上传照片' }}</span>
+          </div>
+          <h3><router-link :to="{ name: 'project-detail', params: { id: item.id } }">{{ item.name }}</router-link></h3>
+          <p v-if="item.description" class="description" :title="item.description">{{ item.description }}</p>
+          <dl class="metrics">
+            <div><dt>图片</dt><dd>{{ item.image_count }}<small v-if="item.image_count"> · {{ fmtSize(item.total_image_bytes) }}</small></dd></div>
+            <div><dt>任务</dt><dd>{{ item.job_count }}</dd></div>
+            <div><dt>模型</dt><dd>{{ item.model_count }}</dd></div>
+          </dl>
+          <footer class="project-card-foot">
+            <span>更新于 {{ fmtTime(item.updated_at || item.created_at) }}</span>
+            <el-button text type="danger" size="small" :aria-label="`删除项目 ${item.name}`" @click="onDelete(item)">删除</el-button>
+          </footer>
+        </article>
+      </div>
+    </section>
 
     <el-dialog v-model="dialogVisible" title="新建项目" width="440px">
-      <el-form label-width="70px">
+      <el-form label-width="70px" @submit.prevent="onCreate">
         <el-form-item label="名称">
           <el-input v-model="newName" placeholder="例如：文物数字化" data-testid="new-project-name" />
         </el-form-item>
@@ -65,11 +63,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Search } from '@element-plus/icons-vue'
+import { FolderOpened, Plus, Search } from '@element-plus/icons-vue'
 import { projectApi, fmtSize, fmtTime, errMsg, type Project } from '../../api'
 
 const projects = ref<Project[]>([])
-const loading = ref(false)
+const loading = ref(true)
+const loadError = ref('')
 const keyword = ref('')
 const dialogVisible = ref(false)
 const creating = ref(false)
@@ -77,21 +76,23 @@ const newName = ref('')
 const newDesc = ref('')
 
 const filtered = computed(() =>
-  projects.value.filter((p) => p.name.toLowerCase().includes(keyword.value.toLowerCase())),
+  projects.value.filter((p) => p.name.toLowerCase().includes(keyword.value.trim().toLowerCase())),
 )
 
 async function load() {
   loading.value = true
+  loadError.value = ''
   try {
     projects.value = await projectApi.list()
   } catch (e) {
-    ElMessage.error(errMsg(e))
+    loadError.value = errMsg(e)
   } finally {
     loading.value = false
   }
 }
 
 async function onCreate() {
+  if (creating.value) return
   if (!newName.value.trim()) {
     ElMessage.warning('请输入项目名称')
     return
@@ -130,16 +131,28 @@ onMounted(load)
 </script>
 
 <style scoped>
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.toolbar h3 {
-  margin: 0;
-}
-.spacer {
-  flex: 1;
-}
+.project-hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding: clamp(24px, 5vw, 48px); }
+.project-hero :deep(.el-button) { flex: none; --el-button-bg-color: #dbf3e6; --el-button-text-color: #143b2d; --el-button-border-color: #dbf3e6; }
+.project-library { margin-top: 30px; min-height: 150px; }
+.library-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.library-head h2 { margin: 0; font-size: 21px; }
+.library-head h2 span { margin-left: 4px; font-size: 14px; color: var(--workspace-muted); font-weight: 500; }
+.search { width: min(240px, 50%); }
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr)); gap: 15px; }
+.project-card { display: flex; flex-direction: column; min-width: 0; padding: 20px; border: 1px solid var(--workspace-line); border-radius: 15px; background: #fff; }
+.project-card:hover { border-color: #8ab4a1; }
+.project-card-head, .project-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.project-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #e7f2eb; color: var(--workspace-accent); }
+.project-state { font-size: 12px; color: var(--workspace-muted); }
+.project-card h3 { margin: 14px 0 0; font-size: 19px; overflow-wrap: anywhere; }
+.project-card h3 a { color: var(--workspace-ink); text-decoration: none; }
+.project-card h3 a:hover { text-decoration: underline; }
+.description { margin: 7px 0 0; color: var(--workspace-muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.metrics { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; padding: 14px 0; margin: auto 0 0; }
+.metrics dt, .project-card-foot { font-size: 12px; color: var(--workspace-muted); }
+.metrics dd { margin: 3px 0 0; font-size: 17px; font-weight: 650; }
+.metrics small { font-size: 11px; color: var(--workspace-muted); font-weight: 400; }
+.project-card-foot { padding-top: 8px; border-top: 1px solid var(--workspace-line); }
+.workspace-empty p { margin-top: 8px; color: var(--workspace-muted); }
+@media (max-width: 560px) { .project-hero { flex-direction: column; align-items: flex-start; } }
 </style>

@@ -187,7 +187,7 @@ def extract_metadata(path: str | Path) -> dict:
                     keep[k] = exif[k]
         return {"width": width, "height": height, "format": fmt, "exif": keep}
     except Exception as e:
-        raise ValidationError(f"无法读取图片（文件可能损坏）: {e}", code="INVALID_IMAGE") from e
+        raise ValidationError("无法读取图片，请更换清晰且可打开的原文件", code="INVALID_IMAGE") from e
 
 
 def generate_thumbnail(img: Image) -> None:
@@ -237,8 +237,8 @@ def check_image_quality(img: Image) -> Image:
         elif mean_val < 25:
             notes.append(f"画面可能欠曝（平均亮度 {mean_val:.0f} < 25）")
             status = "warning"
-    except Exception as e:
-        notes.append(f"质量检查失败: {e}")
+    except Exception:
+        notes.append("无法读取已保存的照片，请重新上传原文件")
         status = "invalid"
 
     img.quality_status = status
