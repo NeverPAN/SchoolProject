@@ -13,7 +13,7 @@ import re
 import shutil
 import tempfile
 import time
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -23,7 +23,7 @@ from app.reconstruction.local_reconstruction import (GUARD, MAX_DISTANCE, MAX_IM
                                                      MIN_NEW_VOTES, PATCHMATCH_ITERATIONS, RIG_FILES,
                                                      SPARSE_FILES, STAGE_ORIGIN, _adapter, _box,
                                                      _checked_bytes, _check_file, _file, _inside,
-                                                     _local_points, _poses, _prepare_dense, _read_ply,
+                                                     _local_points, _poses, _prepare_dense, _map_ply,
                                                      _select_patch, _stage, _verify_lineage,
                                                      _write_ply, _xyz)
 from app.reconstruction.manifest import input_manifest_sha
@@ -148,7 +148,7 @@ def _select_dense_views(poses: dict, registered_new: list[str], lo: np.ndarray, 
 
 def run(ctx: PipelineContext, config: dict) -> tuple[list[dict], dict]:
     """任意新增照片的局部点云候选：注册 → 局部稠密 → 支持点筛选 → 独立发布。"""
-    with scratch_dir("local-general-", ctx.work_dir) as directory:
+    with scratch_dir("local-general-", ctx.work_dir) as directory, ExitStack() as mappings:
         root = Path(directory)
         images, dense = root / "images", root / "dense"
         copied_cloud = root / "parent.ply"
@@ -159,7 +159,7 @@ def run(ctx: PipelineContext, config: dict) -> tuple[list[dict], dict]:
             _verify_lineage(ctx, target_id, region_id, parent[0], lo, hi)
             _check_file(parent, cancel)
             cloud_sha = _checked_bytes(cloud_path, cancel, copied_cloud)
-            parent_points = _read_ply(copied_cloud)
+            parent_points = mappings.enter_context(_map_ply(copied_cloud))
             images.mkdir()
             sparse = root / "sparse"
             sparse.mkdir()
@@ -214,37 +214,33 @@ def run(ctx: PipelineContext, config: dict) -> tuple[list[dict], dict]:
             fused = dense / "fused.ply"
             adapter.stereo_fusion(dense, fused, ctx.log_file("STEREO_FUSION"), ctx.cancel_check,
                                   max_image_size=MAX_IMAGE_SIZE, num_threads=ctx.fusion_threads)
-            patch, counts = _select_patch(parent_points, _read_ply(fused), dense, registered_new,
-                                          lo + GUARD, hi - GUARD, cancel, min_votes=votes_needed)
+            with _map_ply(fused) as candidate:
+                patch, counts = _select_patch(parent_points, candidate, dense, registered_new,
+                                              lo + GUARD, hi - GUARD, cancel, min_votes=votes_needed)
             ctx.job_log(f"[STEREO_FUSION] 核心区新增 {counts['added_points']} 个支持点"
                         f"（{votes_needed} 视角一致性门槛）")
 
         with _stage(ctx, "EXPORTING") as cancel:
             out = ctx.out_dir / "local-fused.ply"
             total = len(parent_points) + len(patch)
-            staging = Path(tempfile.mkdtemp(prefix=".local-export-", dir=ctx.out_dir))
-            try:
+            with scratch_dir(".local-export-", ctx.out_dir) as staging:
                 temp = staging / out.name
                 _write_ply(temp, parent_points, patch, cancel)
                 sha = _checked_bytes(temp, cancel)
-                staged = _read_ply(temp)
-                if len(staged) != total or not _inside(_xyz(patch), lo + GUARD, hi - GUARD).all():
-                    raise ValueError("Local point-cloud output does not satisfy the guarded bounds")
-                for start in range(0, len(parent_points), 131072):
-                    cancel()
-                    sl = slice(start, min(start + 131072, len(parent_points)))
-                    if not np.array_equal(staged[sl].view("u1"), parent_points[sl].view("u1")):
-                        raise ValueError("Parent point records changed in the child point cloud")
+                with _map_ply(temp) as staged:
+                    if len(staged) != total or not _inside(_xyz(patch), lo + GUARD, hi - GUARD).all():
+                        raise ValueError("Local point-cloud output does not satisfy the guarded bounds")
+                    for start in range(0, len(parent_points), 131072):
+                        cancel()
+                        sl = slice(start, min(start + 131072, len(parent_points)))
+                        if not np.array_equal(staged[sl].view("u1"), parent_points[sl].view("u1")):
+                            raise ValueError("Parent point records changed in the child point cloud")
                 _verify_lineage(ctx, config["parent_model_id"], config["region_id"], parent[0], lo, hi)
                 _check_file(parent, cancel)
                 _checked_bytes(cloud_path, cancel, expected=cloud_sha)
                 size = temp.stat().st_size
-                del staged
                 cancel()
                 os.replace(temp, out)
-            finally:
-                shutil.rmtree(staging, ignore_errors=True)
-        del parent_points
 
     records = [{"model_type": "dense_pointcloud", "format": "ply", "file_path": str(out),
                 "file_size": size, "stage_origin": STAGE_ORIGIN, "vertex_count": total,

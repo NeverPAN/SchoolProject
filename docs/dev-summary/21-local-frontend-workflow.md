@@ -44,7 +44,7 @@ python scripts/run_local_mock.py
 | `npm --prefix frontend run build` | 通过，产出 Vite 生产构建。 |
 | `python scripts/browser_mock_e2e.py --base-url http://127.0.0.1:18086` | 实际本地 API、数据库、Redis、RQ Worker 和 Chromium 走通注册、项目创建、部分上传失败、自动质检、缩略图重试、任务读取错误恢复、取消与恢复、WebGL 与 GLB 下载哈希校验。390 px 项目页通过页面宽度检查。 |
 | `python scripts/phase8_gui_test.py` | Chromium 夹具通过区域提取、提交重试、父模型选区、归档与普通模型导航。新增顶部视角诊断的显示检查。 |
-| 在 `backend/` 运行 `python -X utf8 -m pytest -q --disable-warnings` | 180 项通过，2 项失败。两项集中在已有种子局部重建代码，父文件变化或 GPU 阶段模拟取消后，Windows 上临时目录未清理。 |
+| 在 `backend/` 运行 `python -X utf8 -m pytest -q --disable-warnings` | 前端改版时为 180 项通过、2 项失败。后续已修复，见下方 Windows 复测。 |
 
 浏览器测试依赖可用 `python -m pip install playwright` 和 `python -m playwright install chromium` 安装。测试截图由本地浏览器生成。Mock 文件使用合成几何，用于检查交互和数据传递。真实 COLMAP 的建模质量、GPU 耗时和集群部署仍按各自协议验收。
 
@@ -53,3 +53,15 @@ python scripts/run_local_mock.py
 ![本地三维模型查看器](assets/local-frontend-viewer.png)
 
 [查看移动端项目页](assets/local-frontend-mobile.png)
+
+## Windows 临时目录清理复测
+
+在 Windows 上复现了父文件变更和模拟 GPU 阶段取消两种失败。异常保留局部数组时，原先依赖数组回收的文件映射仍占用点云文件，临时目录因而无法移除。种子局部重建、通用局部融合和网格补丁统一使用有明确作用域的只读 PLY 映射。作用域结束时先关闭映射和文件句柄，再清理临时目录。发布前也先关闭暂存点云的映射，再原子重命名。原有阶段日志、取消和输入完整性校验继续生效。
+
+| 命令 | Windows 复测结果 |
+| --- | --- |
+| 在 `backend/` 运行 `python -X utf8 -m pytest -q --disable-warnings tests/test_local_reconstruction.py tests/test_local_general.py tests/test_local_mesh_patch.py` | 38 项通过，包含原先失败的两项。成功、取消及拒绝发布时的临时目录均按对应断言清理。 |
+| 在 `backend/` 运行 `python -X utf8 -m pytest -q --disable-warnings` | 182 项通过。 |
+| 在 `frontend/` 运行 `npm run build` | 前端生产构建通过。 |
+
+本地体验站点用独立的 SQLite 数据库与 Redis 队列，入口为 [http://127.0.0.1:18087](http://127.0.0.1:18087)。示例项目使用四张合成照片，并预先跑完了模拟重建。
