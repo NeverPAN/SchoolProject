@@ -3,6 +3,9 @@ import { useAuthStore } from '../stores/auth'
 
 const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior(to, from, saved) {
+    return saved || (to.path === from.path && to.hash ? { el: to.hash } : { top: 0 })
+  },
   routes: [
     { path: '/login', name: 'login', component: () => import('../views/login/LoginView.vue') },
     {

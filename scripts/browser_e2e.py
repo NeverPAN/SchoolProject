@@ -50,13 +50,13 @@ class E2E:
         print(f"[e2e {time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
     def wait_job(self, page, job_url: str, minutes: float, tag: str) -> None:
-        """任务详情页轮询：读页首状态 el-tag 直至 成功/失败/已取消。"""
+        """任务详情页轮询：读取任务状态 直至 成功/失败/已取消。"""
         deadline = time.time() + minutes * 60
         last_stage = ""
         page.goto(job_url, wait_until="domcontentloaded")
         while time.time() < deadline:
             page.reload(wait_until="domcontentloaded")
-            status = page.locator(".el-tag").first.inner_text().strip()
+            status = page.get_by_test_id("job-status").inner_text().strip()
             if status == "成功":
                 self.log(f"{tag} SUCCEEDED")
                 self.shot(page, f"{tag}-done")
@@ -167,7 +167,7 @@ def main() -> None:
             page.get_by_role("button", name="创建重建任务").click()
             page.get_by_test_id("submit-job-btn").click()
             expect(page.get_by_text("任务已提交")).to_be_visible()
-            page.get_by_role("button", name="详情").first.click()
+            page.wait_for_url("**/jobs/*")
             page.wait_for_url("**/jobs/*")
             job_url = page.url
             e.log(f"standard 任务已提交: {job_url}")

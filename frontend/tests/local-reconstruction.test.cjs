@@ -35,6 +35,7 @@ async function mountViewer({ available, imageIds = [71, 72, 73], listFails = fal
         get: async (id) => ({ id, project_id: 5, format: 'glb', model_type: 'mesh',
           local_reconstruction_available: available, local_reconstruction_bounds: bounds, local_reconstruction_image_ids: imageIds, ...metadata }),
         fetchFile: async () => new ArrayBuffer(0),
+        manifest: async () => null,
         saveRegion: async (id, region) => { calls.push(['save', id, JSON.parse(JSON.stringify(region))]); return { id: 8 } },
         createLocalReconstruction: async (id, regionId, imageIds) => {
           calls.push(['reconstruct', id, regionId, imageIds])

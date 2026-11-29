@@ -100,6 +100,8 @@ class Fixture:
         match key:
             case "POST", "/auth/login":
                 body = {"access_token": "fixture", "user": {"id": 1, "username": "phase8", "role": "user"}}
+            case "GET", "/health":
+                body = {"status": "ok", "recon_mode": "colmap"}
             case "GET", "/projects":
                 body = [project]
             case "GET", "/projects/1":
@@ -110,6 +112,10 @@ class Fixture:
                 body = [self.model(1)] + ([self.model(i) for i in (2, 3, 4)] if self.polls >= 2 else [])
             case "GET", "/models/1" | "/models/2" | "/models/3" | "/models/4":
                 body = self.model(int(path.rsplit("/", 1)[-1]))
+            case "GET", "/models/1/manifest" | "/models/2/manifest" | "/models/3/manifest":
+                body = {"manifest": None}
+            case "GET", "/models/4/manifest":
+                body = {"manifest": {"mesh_quality": {"top_view_warning": "顶部视角不足，顶部结果不可验证。"}}}
             case "GET", filename if filename.startswith("/models/") and filename.endswith(("/file", "/download")):
                 file_id = int(path.split("/")[-2])
                 route.fulfill(body=self.files[file_id], content_type="application/octet-stream")
@@ -293,6 +299,7 @@ def run(page, fixture: Fixture, output: Path) -> None:
     page.get_by_role("row").filter(has_text="网格").filter(has_not_text="照片贴图").filter(has_not_text="区域提取结果").get_by_role("button", name="查看", exact=True).click()
     expect(page.get_by_role("heading", name="三维模型查看 #4")).to_be_visible()
     expect(page.get_by_text("v2 · 追加照片更新", exact=True)).to_be_visible()
+    expect(page.get_by_text("顶部结果不可验证", exact=True)).to_be_visible()
     expect(page.get_by_text("点云采样点数", exact=True)).to_have_count(0)
     page.screenshot(path=output / "15-ordinary.png")
     page.go_back()

@@ -1,8 +1,8 @@
 <template>
   <div>
+    <router-link class="back-link" :to="model ? { name: 'project-detail', params: { id: model.project_id }, hash: '#project-models' } : { name: 'projects' }">← {{ model ? '返回项目成果' : '我的项目' }}</router-link>
     <div class="toolbar">
-      <el-button :icon="ArrowLeft" text @click="$router.back()">返回</el-button>
-      <h3>三维模型查看 #{{ id }}</h3>
+      <h1 class="workspace-heading">三维模型查看 #{{ id }}</h1>
       <el-tag v-if="model?.experiment_name || model?.job_id" size="small">
         {{ model.experiment_name || `任务 #${model.job_id}` }}<template v-if="model.experiment_name && model.job_id"> · 任务 #{{ model.job_id }}</template>
       </el-tag>
@@ -11,7 +11,7 @@
       <el-tag v-if="model?.stage_origin === 'LOCAL_REGION'" type="info" size="small">区域提取结果</el-tag>
       <el-tag v-else-if="model?.stage_origin === 'LOCAL_POINT_FUSION'" type="info" size="small">局部重建 · 融合点云</el-tag>
       <el-tag v-else-if="model?.stage_origin === 'LOCAL_MESH_PATCH'" type="info" size="small">局部网格补丁</el-tag>
-      <el-tag v-else-if="model && (isPhotoTexture(model) || photoColorAvailable(model))" type="success" size="small">照片贴图 · GLB</el-tag>
+      <el-tag v-else-if="model && photoColorAvailable(model)" type="success" size="small">照片贴图 · GLB</el-tag>
       <div class="spacer" />
       <el-button
         :icon="Crop" :type="selectionMode === 'extraction' ? 'primary' : 'default'" :aria-pressed="selectionMode === 'extraction'"
@@ -28,8 +28,27 @@
         @click="isReconstruction ? exitSelection() : enterSelection('reconstruction')"
       >{{ isReconstruction ? '取消局部重建' : '局部重建' }}</el-button>
       <el-button :icon="Refresh" :disabled="!info.sizeLabel || selectMode" @click="viewer?.resetView()">重置视角</el-button>
-      <el-button type="primary" :icon="Download" @click="onDownload">下载模型</el-button>
+      <el-button type="primary" :icon="Download" :disabled="!model" :loading="downloading" @click="onDownload">下载模型</el-button>
     </div>
+
+    <el-alert v-if="fetchError" type="error" :closable="false" show-icon class="viewer-error">
+      <template #title>无法加载模型文件</template>
+      <el-button text @click="loadModel">重新加载</el-button>
+    </el-alert>
+    <el-alert v-if="selectionError && !selectMode" :title="selectionError" type="error" :closable="false" show-icon class="viewer-error" />
+
+    <el-alert v-if="manifest?.mesh_quality?.top_view_warning" title="顶部结果不可验证"
+      :description="manifest.mesh_quality.top_view_warning" type="warning" :closable="false" show-icon class="viewer-error" />
+    <el-alert v-else-if="manifest?.mesh_quality?.diagnostic_error" title="本次网格的顶部视角诊断未完成"
+      type="warning" :closable="false" show-icon class="viewer-error" />
+    <el-alert v-if="model?.stage_origin === 'LOCAL_MESH_PATCH' && manifest?.slit?.floating_points"
+      title="补丁含悬空推测边缘" :description="`记录了 ${manifest.slit.floating_points} 个悬空采样点。该部分为插值，需人工复核。`"
+      type="warning" :closable="false" show-icon class="viewer-error" />
+
+    <el-alert v-if="manifestError" type="warning" :closable="false" show-icon class="viewer-error">
+      <template #title>结果诊断暂不可用</template>
+      <el-button text @click="loadManifest">重新加载诊断</el-button>
+    </el-alert>
 
     <div v-if="model?.local_extraction" class="region-panel">
       <strong>区域提取（非局部重建） · 选区 #{{ model.local_extraction.region_id }}</strong>
@@ -115,6 +134,7 @@
             :background="bgPreset"
             @loaded="onLoaded"
           />
+          <p class="viewer-controls">拖动旋转 · 滚动或捏合缩放 · 右键拖动平移</p>
       </div>
       <div class="viewer-sidebar">
         <el-card shadow="never" class="panel">
@@ -124,7 +144,7 @@
               v-for="s in availableStyles"
               :key="s.key"
               :type="stylePreset === s.key ? 'primary' : 'default'"
-              :disabled="selectMode && s.key === 'pointcloud'"
+              :disabled="!info.sizeLabel || (selectMode && s.key === 'pointcloud')" :aria-pressed="stylePreset === s.key"
               size="small"
               @click="stylePreset = s.key"
             >{{ s.label }}</el-button>
@@ -165,7 +185,7 @@
               </el-descriptions-item>
               <el-descriptions-item v-if="model.texture_assets && model.texture_assets.materials_total > 0" label="贴图资产（实测文件）">
                 材质 {{ model.texture_assets.materials_with_base_color_texture }}/{{ model.texture_assets.materials_total }} 带纹理 ·
-                UV 图元 {{ model.texture_assets.primitives_with_uv }}/{{ model.texture_assets.primitives_with_uv ? model.texture_assets.primitives_total : model.texture_assets.primitives_total }}
+                UV 图元 {{ model.texture_assets.primitives_with_uv }}/{{ model.texture_assets.primitives_total }}
               </el-descriptions-item>
               <el-descriptions-item label="预览包围盒（模型单位）">{{ info.sizeLabel || '待加载' }}</el-descriptions-item>
               <el-descriptions-item :label="isArchive ? '归档时间（UTC）' : '模型登记时间（UTC）'">
@@ -197,17 +217,21 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { ArrowLeft, Crop, Download, Refresh } from '@element-plus/icons-vue'
+import { Crop, Download, Refresh } from '@element-plus/icons-vue'
 import ModelViewer, { type StylePreset, type BackgroundPreset, type RegionSelection } from '../../three/ModelViewer.vue'
-import { imageApi, modelApi, fmtSize, errMsg, isPhotoTexture, photoColorAvailable, type ImageBrief, type ModelDetail } from '../../api'
+import { imageApi, modelApi, fmtSize, errMsg, photoColorAvailable, type ImageBrief, type ModelDetail, type ModelManifest } from '../../api'
 
 const props = defineProps<{ id: string }>()
 const route = useRoute()
 const viewer = ref<InstanceType<typeof ModelViewer> | null>(null)
 const model = ref<ModelDetail | null>(null)
+const manifest = ref<ModelManifest | null>(null)
+const manifestError = ref(false)
 const fileData = ref<ArrayBuffer | null>(null)
 const pending = ref(true)
 const fetchError = ref('')
+const downloading = ref(false)
+let modelRequest: AbortController | undefined
 const stylePreset = ref<StylePreset>('original')
 const photoExposure = ref(0)
 const bgPreset = ref<BackgroundPreset>('gradient')
@@ -217,7 +241,9 @@ const isArchive = computed(() => model.value?.pipeline_mode === 'experiment' || 
 const geometryRows = computed(() => {
   const m = model.value
   if (!m) return []
-  if (m.model_type.includes('pointcloud')) return [{ label: '点云采样点数', value: m.point_count }]
+  if (m.model_type.includes('pointcloud') || (!m.face_count && (m.point_count > 0 || counts.value.points > 0))) {
+    return [{ label: '点云采样点数', value: m.point_count || counts.value.points }]
+  }
   return [{ label: '网格顶点数', value: m.vertex_count }, { label: '三角面数', value: m.face_count }]
 })
 
@@ -485,40 +511,72 @@ async function submitRegion() {
 }
 
 async function onDownload() {
+  if (!model.value || downloading.value) return
+  downloading.value = true
   try {
-    await modelApi.download(Number(props.id))
+    await modelApi.download(model.value.id)
     ElMessage.success('下载已开始')
   } catch (e) {
-    ElMessage.error(errMsg(e))
+    ElMessage.error(`下载失败：${errMsg(e)}`)
+  } finally {
+    downloading.value = false
   }
 }
 
 onBeforeUnmount(() => {
   reviewRequest++
+  modelRequest?.abort()
   window.removeEventListener('keydown', onEscape)
   photoRequest?.abort()
   photoRequest = undefined
 })
-onMounted(async () => {
-  window.addEventListener('keydown', onEscape)
+async function loadManifest() {
+  const id = model.value?.id
+  const request = modelRequest
+  if (id === undefined || !request || request.signal.aborted) return
+  manifestError.value = false
   try {
-    model.value = await modelApi.get(Number(props.id))
-    // 深色格式（glb）用写实风格；ply 点云默认点云风格
-    if (model.value.format === 'ply' && model.value.model_type.includes('pointcloud')) {
-      stylePreset.value = 'pointcloud'
-    }
-    fileData.value = await modelApi.fetchFile(Number(props.id))
-  } catch (e) {
-    fetchError.value = `模型加载失败：${errMsg(e)}`
-  } finally {
-    pending.value = false
+    const report = await modelApi.manifest(id, request.signal)
+    if (!request.signal.aborted) manifest.value = report
+  } catch {
+    if (!request.signal.aborted) manifestError.value = true
   }
+}
+
+async function loadModel() {
+  modelRequest?.abort()
+  const request = new AbortController()
+  modelRequest = request
+  fetchError.value = ''
+  pending.value = true
+  try {
+    const details = await modelApi.get(Number(props.id), request.signal)
+    if (request.signal.aborted) return
+    model.value = details
+    if (details.pipeline_mode !== 'mock') void loadManifest()
+    if (details.model_type.includes('pointcloud')) stylePreset.value = 'pointcloud'
+    const bytes = await modelApi.fetchFile(details.id, request.signal)
+    if (!request.signal.aborted) fileData.value = bytes
+  } catch (e) {
+    if (!request.signal.aborted) fetchError.value = `模型加载失败：${errMsg(e)}`
+  } finally {
+    if (modelRequest === request) {
+      pending.value = false
+    }
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onEscape)
+  void loadModel()
 })
 </script>
 
 <style scoped>
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; }
-.toolbar h3 { margin: 0; }
+.back-link { display: inline-block; margin-bottom: 12px; font-size: 14px; }
+.toolbar h1 { flex-shrink: 0; font-size: clamp(20px, 2.6vw, 31px); }
+.viewer-error { margin-bottom: 12px; }
 .toolbar .el-button { margin: 0; }
 .spacer { flex: 1; }
 .region-panel { margin-bottom: 12px; padding: 10px 14px; background: #fff7ec; border-radius: 8px; }
@@ -527,8 +585,9 @@ onMounted(async () => {
 .region-panel a { margin-inline-start: 12px; color: var(--el-color-primary-dark-2); }
 .photo-picker { display: flex; width: min(100%, 560px); margin-top: 8px; }
 .viewer-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(235px, 280px); gap: 16px; }
-.viewer-wrap { height: max(320px, calc(100dvh - 160px)); }
-.panel { max-height: max(320px, calc(100dvh - 160px)); overflow: auto; }
+.viewer-wrap { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; height: clamp(360px, 72dvh, 840px); border: 1px solid var(--workspace-line); border-radius: 15px; overflow: hidden; background: #fff; }
+.viewer-controls { margin: 0; padding: 9px 12px; color: var(--workspace-muted); font-size: 12px; }
+.panel { max-height: clamp(360px, 72dvh, 840px); overflow: auto; }
 @media (max-width: 760px) {
   .viewer-layout { grid-template-columns: minmax(0, 1fr); }
   .viewer-wrap { height: clamp(240px, 58dvh, 480px); }
