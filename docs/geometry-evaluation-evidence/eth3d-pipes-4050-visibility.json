@@ -1,0 +1,1238 @@
+{
+  "schema_version": 1,
+  "reference": {
+    "file": "scan1.ply",
+    "sha256": "3e16ff05d895ab8377729bc1e72e560e9548f539972653a1ce3056dd9000e36b",
+    "kind": "point_cloud",
+    "input_points": 11482717,
+    "sample_count_before_scope": 11482717,
+    "sample_count": 11482717
+  },
+  "image_count": 14,
+  "images": [
+    "DSC_0634.JPG",
+    "DSC_0635.JPG",
+    "DSC_0636.JPG",
+    "DSC_0637.JPG",
+    "DSC_0638.JPG",
+    "DSC_0639.JPG",
+    "DSC_0640.JPG",
+    "DSC_0641.JPG",
+    "DSC_0642.JPG",
+    "DSC_0643.JPG",
+    "DSC_0644.JPG",
+    "DSC_0645.JPG",
+    "DSC_0646.JPG",
+    "DSC_0647.JPG"
+  ],
+  "prediction_alignment_sha256": "aee23f0caa08e2cf2968adabd5ba2b390d0be6d509f8adf68543925759045e18",
+  "scan_pose_sha256": "ab3d5ceccfc97354e82b718d1a2a23dee54fdfefb791167d6187a3936e92e7b4",
+  "camera_files": {
+    "input": {
+      "cameras.txt": "c578c441c9fe0aa0624cca280eaa6881e48d7a8df1a106fe27482da80636aecc",
+      "images.txt": "52313d210be6c18191fea051655a41f6b67a365e4ef3d99b8bc8940c63eb1256"
+    },
+    "depth": {
+      "cameras.txt": "716ff4341a488591ab1b63bf95aae3d4385815ece70a770436d991caa1a0af5c",
+      "images.txt": "de0bdd684786a3e7f8ff01117679cbd19f5d8d5beb5aee5b005177ba6622f933"
+    }
+  },
+  "run_manifest_sha256": "09492a57927f9be331c609ed9cfd979764c978e40b77f85bf768f9420cb4e261",
+  "mesh_samples": 500000,
+  "seed": 42,
+  "depth_neighborhood_px": 3,
+  "views": [
+    {
+      "image": "DSC_0634.JPG",
+      "inside_input_frame": 2520019,
+      "depth_sha256": "d7214a20e48d5990b7b2d1aa18fce8a3893d194c1b231e38f3842a9f2effc335",
+      "evidence": [
+        {
+          "visibility_tolerance_m": 0.01,
+          "visible": 2268771,
+          "nearer_foreground": 27757
+        },
+        {
+          "visibility_tolerance_m": 0.02,
+          "visible": 2270605,
+          "nearer_foreground": 27396
+        },
+        {
+          "visibility_tolerance_m": 0.05,
+          "visible": 2274107,
+          "nearer_foreground": 26521
+        }
+      ]
+    },
+    {
+      "image": "DSC_0635.JPG",
+      "inside_input_frame": 2377066,
+      "depth_sha256": "9a0fb7eb1a1d095a76341168a25e8bb602dc95afa3f271e558bf0f1a2d10509a",
+      "evidence": [
+        {
+          "visibility_tolerance_m": 0.01,
+          "visible": 2267240,
+          "nearer_foreground": 6891
+        },
+        {
+          "visibility_tolerance_m": 0.02,
+          "visible": 2267264,
+          "nearer_foreground": 6890
+        },
+        {
+          "visibility_tolerance_m": 0.05,
+          "visible": 2267292,
+          "nearer_foreground": 6886
+        }
+      ]
+    },
+    {
+      "image": "DSC_0636.JPG",
+      "inside_input_frame": 2549067,
+      "depth_sha256": "f514b9b5d710aeae046c2e16f7fd95757e0dadd26d892f0159edc64a1e17d371",
+      "evidence": [
+        {
+          "visibility_tolerance_m": 0.01,
+          "visible": 2370889,
+          "nearer_foreground": 19795
+        },
+        {
+          "visibility_tolerance_m": 0.02,
+          "visible": 2371276,
+          "nearer_foreground": 19754
+        },
+        {
+          "visibility_tolerance_m": 0.05,
+          "visible": 2371701,
+          "nearer_foreground": 19668
+        }
+      ]
+    },
+    {
+      "image": "DSC_0637.JPG",
+      "inside_input_frame": 1447349,
+      "depth_sha256": "61106d3eef5abdc4b4a15b55a8016cef17918ee9d509ed3e57d387817955478c",
+      "evidence": [
+        {
+          "visibility_tolerance_m": 0.01,
+          "visible": 1435573,
+          "nearer_foreground": 630
+        },
+        {
+          "visibility_tolerance_m": 0.02,
+          "visible": 1435574,
+          "nearer_foreground": 630
+        },
+        {
+          "visibility_tolerance_m": 0.05,
+          "visible": 1435575,
+          "nearer_foreground": 630
+        }
+      ]
+    },
+    {
+      "image": "DSC_0638.JPG",
+      "inside_input_frame": 1691492,
+      "depth_sha256": "6a56fd71650714976a53a089f83f03cd7eba5262b662c30e0b185854a0f0754a",
+      "evidence": [
+        {
+          "visibility_tolerance_m": 0.01,
+          "visible": 1613394,
+          "nearer_foreground": 4012
+        },
+        {
+          "visibility_tolerance_m": 0.02,
+          "visible": 1613682,
+          "nearer_foreground": 3949
+        },
+        {
+          "visibility_tolerance_m": 0.05,
+          "visible": 1614227,
+          "nearer_foreground": 3887
+        }
+      ]
+    },
+    {
+      "image": "DSC_0639.JPG",
+      "inside_input_frame": 3421085,
+      "depth_sha256": "312ab5474edbfdc73d0e2daa7e29d4eb621702292fd9aaf40ba3a31a7c8fcb56",
+      "evidence": [
+        {
+          "visibility_tolerance_m": 0.01,
+          "visible": 3283430,
+          "nearer_foreground": 8247
+        },
+        {
+          "visibility_tolerance_m": 0.02,
+          "visible": 3303345,
+          "nearer_foreground": 7076
+        },
+        {
+          "visibility_tolerance_m": 0.05,
+          "visible": 3310891,
+          "nearer_foreground": 6181
+        }
+      ]
+    },
+    {
+      "image": "DSC_0640.JPG",
+      "inside_input_frame": 3169065,
+      "depth_sha256": "9bc7215fc4142df832304f36b194a7b91792ac6a850639e58a1269aacd084b02",
+      "evidence": [
+        {
+          "visibility_tolerance_m": 0.01,
+          "visible": 3161806,
+          "nearer_foreground": 77
+        },
+        {
+          "visibility_tolerance_m": 0.02,
+          "visible": 3161845,
+          "nearer_foreground": 69
+        },
+        {
+          "visibility_tolerance_m": 0.05,
+          "visible": 3161852,
+          "nearer_foreground": 65
+        }
+      ]
+    },
+    {
+      "image": "DSC_0641.JPG",
+      "inside_input_frame": 2941697,
+      "depth_sha256": "03ffca81017e175ae29708762b86e417830f778bfddd9f04aa19fcca797ef29d",
+      "evidence": [
+        {
+          "visibility_tolerance_m": 0.01,
+          "visible": 2781006,
+          "nearer_foreground": 17091
+        },
+        {
+          "visibility_tolerance_m": 0.02,
+          "visible": 2783255,
+          "nearer_foreground": 16127
+        },
+        {
+          "visibility_tolerance_m": 0.05,
+          "visible": 2783996,
+          "nearer_foreground": 16006
+        }
+      ]
+    },
+    {
+      "image": "DSC_0642.JPG",
+      "inside_input_frame": 3139598,
+      "depth_sha256": "4626bd4772bfde6d7572d79650bda7c5f9331dd7b29031ccf1ea3146d18bb449",
+      "evidence": [
+        {
+          "visibility_tolerance_m": 0.01,
+          "visible": 2636381,
+          "nearer_foreground": 64135
+        },
+        {
+          "visibility_tolerance_m": 0.02,
+          "visible": 2649767,
+          "nearer_foreground": 59963
+        },
+        {
+          "visibility_tolerance_m": 0.05,
+          "visible": 2662807,
+          "nearer_foreground": 55300
+        }
+      ]
+    },
+    {
+      "image": "DSC_0643.JPG",
+      "inside_input_frame": 2596690,
+      "depth_sha256": "bac5d502524b29fb4e4fca87d152e70113c18609426dca0e6048cbe850c462c3",
+      "evidence": [
+        {
+          "visibility_tolerance_m": 0.01,
+          "visible": 2294169,
+          "nearer_foreground": 33149
+        },
+        {
+          "visibility_tolerance_m": 0.02,
+          "visible": 2298257,
+          "nearer_foreground": 32059
+        },
+        {
+          "visibility_tolerance_m": 0.05,
+          "visible": 2304925,
+          "nearer_foreground": 30090
+        }
+      ]
+    },
+    {
+      "image": "DSC_0644.JPG",
+      "inside_input_frame": 2154037,
+      "depth_sha256": "661b71d45f320bb9a15c85bf8ceb32bd0199da6bba67da498af18faab6e6b3b6",
+      "evidence": [
+        {
+          "visibility_tolerance_m": 0.01,
+          "visible": 2089636,
+          "nearer_foreground": 456
+        },
+        {
+          "visibility_tolerance_m": 0.02,
+          "visible": 2089637,
+          "nearer_foreground": 456
+        },
+        {
+          "visibility_tolerance_m": 0.05,
+          "visible": 2089637,
+          "nearer_foreground": 456
+        }
+      ]
+    },
+    {
+      "image": "DSC_0645.JPG",
+      "inside_input_frame": 2427200,
+      "depth_sha256": "52c57c9289011a560c160a9eb007de57e3518fd69c11974f0d9935565e9766d8",
+      "evidence": [
+        {
+          "visibility_tolerance_m": 0.01,
+          "visible": 2160713,
+          "nearer_foreground": 32459
+        },
+        {
+          "visibility_tolerance_m": 0.02,
+          "visible": 2162853,
+          "nearer_foreground": 32136
+        },
+        {
+          "visibility_tolerance_m": 0.05,
+          "visible": 2164552,
+          "nearer_foreground": 31757
+        }
+      ]
+    },
+    {
+      "image": "DSC_0646.JPG",
+      "inside_input_frame": 4961461,
+      "depth_sha256": "c47d8cda52b05c5c9a948ee9b8b13e2f0135531a47ca53487e8e7a8ed847172d",
+      "evidence": [
+        {
+          "visibility_tolerance_m": 0.01,
+          "visible": 4888079,
+          "nearer_foreground": 6244
+        },
+        {
+          "visibility_tolerance_m": 0.02,
+          "visible": 4889053,
+          "nearer_foreground": 5989
+        },
+        {
+          "visibility_tolerance_m": 0.05,
+          "visible": 4892960,
+          "nearer_foreground": 5771
+        }
+      ]
+    },
+    {
+      "image": "DSC_0647.JPG",
+      "inside_input_frame": 5840879,
+      "depth_sha256": "835953f3fa6033ae936f3e0443ed3d9c14e3ef161315474076b95e463b6d90e9",
+      "evidence": [
+        {
+          "visibility_tolerance_m": 0.01,
+          "visible": 5745591,
+          "nearer_foreground": 12127
+        },
+        {
+          "visibility_tolerance_m": 0.02,
+          "visible": 5746025,
+          "nearer_foreground": 11993
+        },
+        {
+          "visibility_tolerance_m": 0.05,
+          "visible": 5746068,
+          "nearer_foreground": 11992
+        }
+      ]
+    }
+  ],
+  "visibility_results": [
+    {
+      "depth_tolerance_m": 0.01,
+      "scan_groups": {
+        "outside_all_input_frames": {
+          "scan_points": 1297
+        },
+        "visible_one_view": {
+          "scan_points": 109036
+        },
+        "visible_multiple_views": {
+          "scan_points": 11372357
+        },
+        "foreground_in_all_input_frames": {
+          "scan_points": 24
+        },
+        "undetermined": {
+          "scan_points": 3
+        }
+      },
+      "predictions": [
+        {
+          "label": "fused",
+          "file": "fused.ply",
+          "sha256": "b3286d8b92eb0084ed37e3f3d63a46b6dc753cc3b04d359f602457132206b256",
+          "kind": "point_cloud",
+          "input_points": 281341,
+          "sample_count_before_scope": 281341,
+          "sample_count": 281341,
+          "thresholds": [
+            {
+              "threshold_m": 0.02,
+              "full_scan_covered": 2525413,
+              "full_scan_missed": 8957304,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 0,
+                  "missed": 1297,
+                  "completeness": 0.0
+                },
+                "visible_one_view": {
+                  "scan_points": 109036,
+                  "covered": 267,
+                  "missed": 108769,
+                  "completeness": 0.0024487325287061153
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372357,
+                  "covered": 2525146,
+                  "missed": 8847211,
+                  "completeness": 0.22204244907190304
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 24,
+                  "covered": 0,
+                  "missed": 24,
+                  "completeness": 0.0
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 0,
+                  "missed": 3,
+                  "completeness": 0.0
+                }
+              }
+            },
+            {
+              "threshold_m": 0.05,
+              "full_scan_covered": 3770749,
+              "full_scan_missed": 7711968,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 0,
+                  "missed": 1297,
+                  "completeness": 0.0
+                },
+                "visible_one_view": {
+                  "scan_points": 109036,
+                  "covered": 1671,
+                  "missed": 107365,
+                  "completeness": 0.015325213690891081
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372357,
+                  "covered": 3769078,
+                  "missed": 7603279,
+                  "completeness": 0.33142452351786
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 24,
+                  "covered": 0,
+                  "missed": 24,
+                  "completeness": 0.0
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 0,
+                  "missed": 3,
+                  "completeness": 0.0
+                }
+              }
+            },
+            {
+              "threshold_m": 0.1,
+              "full_scan_covered": 4581061,
+              "full_scan_missed": 6901656,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 20,
+                  "missed": 1277,
+                  "completeness": 0.015420200462606014
+                },
+                "visible_one_view": {
+                  "scan_points": 109036,
+                  "covered": 5455,
+                  "missed": 103581,
+                  "completeness": 0.05002934810521296
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372357,
+                  "covered": 4575576,
+                  "missed": 6796781,
+                  "completeness": 0.40234192436976784
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 24,
+                  "covered": 7,
+                  "missed": 17,
+                  "completeness": 0.2916666666666667
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 3,
+                  "missed": 0,
+                  "completeness": 1.0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "poisson",
+          "file": "mesh.ply",
+          "sha256": "a33a1cb734358a1f477c26c28c063bfe9c7029a6494152797d6ed04177584835",
+          "kind": "mesh",
+          "triangles": 39998,
+          "sample_seed": 43,
+          "surface_area": 22.351550723511497,
+          "nominal_sample_spacing": 0.006686037798803039,
+          "sample_count_before_scope": 500000,
+          "sample_count": 500000,
+          "thresholds": [
+            {
+              "threshold_m": 0.02,
+              "full_scan_covered": 2150845,
+              "full_scan_missed": 9331872,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 0,
+                  "missed": 1297,
+                  "completeness": 0.0
+                },
+                "visible_one_view": {
+                  "scan_points": 109036,
+                  "covered": 548,
+                  "missed": 108488,
+                  "completeness": 0.0050258630177189186
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372357,
+                  "covered": 2150297,
+                  "missed": 9222060,
+                  "completeness": 0.1890810321906004
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 24,
+                  "covered": 0,
+                  "missed": 24,
+                  "completeness": 0.0
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 0,
+                  "missed": 3,
+                  "completeness": 0.0
+                }
+              }
+            },
+            {
+              "threshold_m": 0.05,
+              "full_scan_covered": 2633495,
+              "full_scan_missed": 8849222,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 0,
+                  "missed": 1297,
+                  "completeness": 0.0
+                },
+                "visible_one_view": {
+                  "scan_points": 109036,
+                  "covered": 792,
+                  "missed": 108244,
+                  "completeness": 0.007263656040206904
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372357,
+                  "covered": 2632703,
+                  "missed": 8739654,
+                  "completeness": 0.2315002070371164
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 24,
+                  "covered": 0,
+                  "missed": 24,
+                  "completeness": 0.0
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 0,
+                  "missed": 3,
+                  "completeness": 0.0
+                }
+              }
+            },
+            {
+              "threshold_m": 0.1,
+              "full_scan_covered": 2938153,
+              "full_scan_missed": 8544564,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 0,
+                  "missed": 1297,
+                  "completeness": 0.0
+                },
+                "visible_one_view": {
+                  "scan_points": 109036,
+                  "covered": 1562,
+                  "missed": 107474,
+                  "completeness": 0.014325543857074727
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372357,
+                  "covered": 2936591,
+                  "missed": 8435766,
+                  "completeness": 0.2582218444250387
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 24,
+                  "covered": 0,
+                  "missed": 24,
+                  "completeness": 0.0
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 0,
+                  "missed": 3,
+                  "completeness": 0.0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "depth_tolerance_m": 0.02,
+      "scan_groups": {
+        "outside_all_input_frames": {
+          "scan_points": 1297
+        },
+        "visible_one_view": {
+          "scan_points": 108837
+        },
+        "visible_multiple_views": {
+          "scan_points": 11372580
+        },
+        "foreground_in_all_input_frames": {
+          "scan_points": 0
+        },
+        "undetermined": {
+          "scan_points": 3
+        }
+      },
+      "predictions": [
+        {
+          "label": "fused",
+          "file": "fused.ply",
+          "sha256": "b3286d8b92eb0084ed37e3f3d63a46b6dc753cc3b04d359f602457132206b256",
+          "kind": "point_cloud",
+          "input_points": 281341,
+          "sample_count_before_scope": 281341,
+          "sample_count": 281341,
+          "thresholds": [
+            {
+              "threshold_m": 0.02,
+              "full_scan_covered": 2525413,
+              "full_scan_missed": 8957304,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 0,
+                  "missed": 1297,
+                  "completeness": 0.0
+                },
+                "visible_one_view": {
+                  "scan_points": 108837,
+                  "covered": 253,
+                  "missed": 108584,
+                  "completeness": 0.0023245771199132646
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372580,
+                  "covered": 2525160,
+                  "missed": 8847420,
+                  "completeness": 0.22203932616873215
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 0,
+                  "covered": 0,
+                  "missed": 0,
+                  "completeness": null
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 0,
+                  "missed": 3,
+                  "completeness": 0.0
+                }
+              }
+            },
+            {
+              "threshold_m": 0.05,
+              "full_scan_covered": 3770749,
+              "full_scan_missed": 7711968,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 0,
+                  "missed": 1297,
+                  "completeness": 0.0
+                },
+                "visible_one_view": {
+                  "scan_points": 108837,
+                  "covered": 1615,
+                  "missed": 107222,
+                  "completeness": 0.014838703749643963
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372580,
+                  "covered": 3769134,
+                  "missed": 7603446,
+                  "completeness": 0.33142294888231166
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 0,
+                  "covered": 0,
+                  "missed": 0,
+                  "completeness": null
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 0,
+                  "missed": 3,
+                  "completeness": 0.0
+                }
+              }
+            },
+            {
+              "threshold_m": 0.1,
+              "full_scan_covered": 4581061,
+              "full_scan_missed": 6901656,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 20,
+                  "missed": 1277,
+                  "completeness": 0.015420200462606014
+                },
+                "visible_one_view": {
+                  "scan_points": 108837,
+                  "covered": 5330,
+                  "missed": 103507,
+                  "completeness": 0.04897231639975376
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372580,
+                  "covered": 4575708,
+                  "missed": 6796872,
+                  "completeness": 0.40234564188601
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 0,
+                  "covered": 0,
+                  "missed": 0,
+                  "completeness": null
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 3,
+                  "missed": 0,
+                  "completeness": 1.0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "poisson",
+          "file": "mesh.ply",
+          "sha256": "a33a1cb734358a1f477c26c28c063bfe9c7029a6494152797d6ed04177584835",
+          "kind": "mesh",
+          "triangles": 39998,
+          "sample_seed": 43,
+          "surface_area": 22.351550723511497,
+          "nominal_sample_spacing": 0.006686037798803039,
+          "sample_count_before_scope": 500000,
+          "sample_count": 500000,
+          "thresholds": [
+            {
+              "threshold_m": 0.02,
+              "full_scan_covered": 2150845,
+              "full_scan_missed": 9331872,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 0,
+                  "missed": 1297,
+                  "completeness": 0.0
+                },
+                "visible_one_view": {
+                  "scan_points": 108837,
+                  "covered": 526,
+                  "missed": 108311,
+                  "completeness": 0.004832915276973823
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372580,
+                  "covered": 2150319,
+                  "missed": 9222261,
+                  "completeness": 0.18907925905994946
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 0,
+                  "covered": 0,
+                  "missed": 0,
+                  "completeness": null
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 0,
+                  "missed": 3,
+                  "completeness": 0.0
+                }
+              }
+            },
+            {
+              "threshold_m": 0.05,
+              "full_scan_covered": 2633495,
+              "full_scan_missed": 8849222,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 0,
+                  "missed": 1297,
+                  "completeness": 0.0
+                },
+                "visible_one_view": {
+                  "scan_points": 108837,
+                  "covered": 743,
+                  "missed": 108094,
+                  "completeness": 0.00682672253002196
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372580,
+                  "covered": 2632752,
+                  "missed": 8739828,
+                  "completeness": 0.23149997625868537
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 0,
+                  "covered": 0,
+                  "missed": 0,
+                  "completeness": null
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 0,
+                  "missed": 3,
+                  "completeness": 0.0
+                }
+              }
+            },
+            {
+              "threshold_m": 0.1,
+              "full_scan_covered": 2938153,
+              "full_scan_missed": 8544564,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 0,
+                  "missed": 1297,
+                  "completeness": 0.0
+                },
+                "visible_one_view": {
+                  "scan_points": 108837,
+                  "covered": 1500,
+                  "missed": 107337,
+                  "completeness": 0.013782077786047025
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372580,
+                  "covered": 2936653,
+                  "missed": 8435927,
+                  "completeness": 0.2582222327739176
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 0,
+                  "covered": 0,
+                  "missed": 0,
+                  "completeness": null
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 0,
+                  "missed": 3,
+                  "completeness": 0.0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "depth_tolerance_m": 0.05,
+      "scan_groups": {
+        "outside_all_input_frames": {
+          "scan_points": 1297
+        },
+        "visible_one_view": {
+          "scan_points": 108770
+        },
+        "visible_multiple_views": {
+          "scan_points": 11372647
+        },
+        "foreground_in_all_input_frames": {
+          "scan_points": 0
+        },
+        "undetermined": {
+          "scan_points": 3
+        }
+      },
+      "predictions": [
+        {
+          "label": "fused",
+          "file": "fused.ply",
+          "sha256": "b3286d8b92eb0084ed37e3f3d63a46b6dc753cc3b04d359f602457132206b256",
+          "kind": "point_cloud",
+          "input_points": 281341,
+          "sample_count_before_scope": 281341,
+          "sample_count": 281341,
+          "thresholds": [
+            {
+              "threshold_m": 0.02,
+              "full_scan_covered": 2525413,
+              "full_scan_missed": 8957304,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 0,
+                  "missed": 1297,
+                  "completeness": 0.0
+                },
+                "visible_one_view": {
+                  "scan_points": 108770,
+                  "covered": 247,
+                  "missed": 108523,
+                  "completeness": 0.002270846740829273
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372647,
+                  "covered": 2525166,
+                  "missed": 8847481,
+                  "completeness": 0.2220385456437714
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 0,
+                  "covered": 0,
+                  "missed": 0,
+                  "completeness": null
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 0,
+                  "missed": 3,
+                  "completeness": 0.0
+                }
+              }
+            },
+            {
+              "threshold_m": 0.05,
+              "full_scan_covered": 3770749,
+              "full_scan_missed": 7711968,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 0,
+                  "missed": 1297,
+                  "completeness": 0.0
+                },
+                "visible_one_view": {
+                  "scan_points": 108770,
+                  "covered": 1586,
+                  "missed": 107184,
+                  "completeness": 0.014581226441114278
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372647,
+                  "covered": 3769163,
+                  "missed": 7603484,
+                  "completeness": 0.33142354633886023
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 0,
+                  "covered": 0,
+                  "missed": 0,
+                  "completeness": null
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 0,
+                  "missed": 3,
+                  "completeness": 0.0
+                }
+              }
+            },
+            {
+              "threshold_m": 0.1,
+              "full_scan_covered": 4581061,
+              "full_scan_missed": 6901656,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 20,
+                  "missed": 1277,
+                  "completeness": 0.015420200462606014
+                },
+                "visible_one_view": {
+                  "scan_points": 108770,
+                  "covered": 5269,
+                  "missed": 103501,
+                  "completeness": 0.04844166590052404
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372647,
+                  "covered": 4575769,
+                  "missed": 6796878,
+                  "completeness": 0.4023486352825336
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 0,
+                  "covered": 0,
+                  "missed": 0,
+                  "completeness": null
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 3,
+                  "missed": 0,
+                  "completeness": 1.0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "poisson",
+          "file": "mesh.ply",
+          "sha256": "a33a1cb734358a1f477c26c28c063bfe9c7029a6494152797d6ed04177584835",
+          "kind": "mesh",
+          "triangles": 39998,
+          "sample_seed": 43,
+          "surface_area": 22.351550723511497,
+          "nominal_sample_spacing": 0.006686037798803039,
+          "sample_count_before_scope": 500000,
+          "sample_count": 500000,
+          "thresholds": [
+            {
+              "threshold_m": 0.02,
+              "full_scan_covered": 2150845,
+              "full_scan_missed": 9331872,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 0,
+                  "missed": 1297,
+                  "completeness": 0.0
+                },
+                "visible_one_view": {
+                  "scan_points": 108770,
+                  "covered": 514,
+                  "missed": 108256,
+                  "completeness": 0.004725567711685207
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372647,
+                  "covered": 2150331,
+                  "missed": 9222316,
+                  "completeness": 0.1890792002952347
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 0,
+                  "covered": 0,
+                  "missed": 0,
+                  "completeness": null
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 0,
+                  "missed": 3,
+                  "completeness": 0.0
+                }
+              }
+            },
+            {
+              "threshold_m": 0.05,
+              "full_scan_covered": 2633495,
+              "full_scan_missed": 8849222,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 0,
+                  "missed": 1297,
+                  "completeness": 0.0
+                },
+                "visible_one_view": {
+                  "scan_points": 108770,
+                  "covered": 699,
+                  "missed": 108071,
+                  "completeness": 0.006426404339431828
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372647,
+                  "covered": 2632796,
+                  "missed": 8739851,
+                  "completeness": 0.23150248134844947
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 0,
+                  "covered": 0,
+                  "missed": 0,
+                  "completeness": null
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 0,
+                  "missed": 3,
+                  "completeness": 0.0
+                }
+              }
+            },
+            {
+              "threshold_m": 0.1,
+              "full_scan_covered": 2938153,
+              "full_scan_missed": 8544564,
+              "groups": {
+                "outside_all_input_frames": {
+                  "scan_points": 1297,
+                  "covered": 0,
+                  "missed": 1297,
+                  "completeness": 0.0
+                },
+                "visible_one_view": {
+                  "scan_points": 108770,
+                  "covered": 1456,
+                  "missed": 107314,
+                  "completeness": 0.013386043945940977
+                },
+                "visible_multiple_views": {
+                  "scan_points": 11372647,
+                  "covered": 2936697,
+                  "missed": 8435950,
+                  "completeness": 0.2582245804340889
+                },
+                "foreground_in_all_input_frames": {
+                  "scan_points": 0,
+                  "covered": 0,
+                  "missed": 0,
+                  "completeness": null
+                },
+                "undetermined": {
+                  "scan_points": 3,
+                  "covered": 0,
+                  "missed": 3,
+                  "completeness": 0.0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "baseline_full_scan_counts_verified": true,
+  "additional_input_archives": {
+    "pipes_dslr_jpg.7z": {
+      "url": "https://www.eth3d.net/data/pipes_dslr_jpg.7z",
+      "sha256": "e2f81386e24dbefcd7090b02431e510b288f61df69591c04fb483056ad0f6ab6",
+      "bytes": 109668393
+    },
+    "pipes_dslr_depth.7z": {
+      "url": "https://www.eth3d.net/data/pipes_dslr_depth.7z",
+      "sha256": "12300888d47911d453727c439072ea1da309f307ed443a5c43abb53bdee6c628",
+      "bytes": 127725253
+    }
+  },
+  "primary_totals": [
+    {
+      "label": "fused",
+      "threshold": 0.02,
+      "union_visible_completeness": 0.2199565611108803,
+      "multiple_views_completeness": 0.22203932616873215,
+      "multi_view_missed": 8847420,
+      "outside_share_of_misses": 0.00014479803297956617,
+      "multi_view_share_of_misses": 0.9877324695019841,
+      "one_view_share_of_misses": 0.012122397542832085
+    },
+    {
+      "label": "fused",
+      "threshold": 0.05,
+      "union_visible_completeness": 0.3284219186534206,
+      "multiple_views_completeness": 0.33142294888231166,
+      "multi_view_missed": 7603446,
+      "outside_share_of_misses": 0.00016818015842389388,
+      "multi_view_share_of_misses": 0.9859281055108112,
+      "one_view_share_of_misses": 0.013903325325001348
+    },
+    {
+      "label": "fused",
+      "threshold": 0.1,
+      "union_visible_completeness": 0.39899587307037104,
+      "multiple_views_completeness": 0.40234564188601,
+      "multi_view_missed": 6796872,
+      "outside_share_of_misses": 0.00018502805703442767,
+      "multi_view_share_of_misses": 0.9848175568298391,
+      "one_view_share_of_misses": 0.014997415113126474
+    },
+    {
+      "label": "poisson",
+      "threshold": 0.02,
+      "union_visible_completeness": 0.18733271337501287,
+      "multiple_views_completeness": 0.18907925905994946,
+      "multi_view_missed": 9222261,
+      "outside_share_of_misses": 0.00013898604695820947,
+      "multi_view_share_of_misses": 0.9882541252173197,
+      "one_view_share_of_misses": 0.01160656725681621
+    },
+    {
+      "label": "poisson",
+      "threshold": 0.05,
+      "union_visible_completeness": 0.22937020752752035,
+      "multiple_views_completeness": 0.23149997625868537,
+      "multi_view_missed": 8739828,
+      "outside_share_of_misses": 0.00014656655692443923,
+      "multi_view_share_of_misses": 0.9876380093074849,
+      "one_view_share_of_misses": 0.012215085122737343
+    },
+    {
+      "label": "poisson",
+      "threshold": 0.1,
+      "union_visible_completeness": 0.2559050855830774,
+      "multiple_views_completeness": 0.2582222327739176,
+      "multi_view_missed": 8435927,
+      "outside_share_of_misses": 0.00015179241445204225,
+      "multi_view_share_of_misses": 0.9872858345961245,
+      "one_view_share_of_misses": 0.012562021889004517
+    }
+  ]
+}
