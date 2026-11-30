@@ -22,9 +22,8 @@ import numpy as np
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
-from app.core.config import get_settings
 from app.models.entities import Model, ModelRegion
-from app.reconstruction.adapter import CancelledError, ColmapAdapter
+from app.reconstruction.adapter import CancelledError
 from app.reconstruction.manifest import compute_sha_of, input_manifest_sha
 from app.reconstruction.pipeline import PipelineContext, PipelineError, StageCancelled
 
@@ -358,8 +357,7 @@ def _select_patch(parent, candidate, dense, names, lo, hi, cancel, *, min_votes=
 
 
 def _adapter(ctx):
-    executable = get_settings().colmap_bin
-    probe = ColmapAdapter(executable, use_gpu=True, gpu_index=ctx.gpu_index)
+    probe = ctx.make_colmap_adapter()
     # Parse only this invocation; prior attempts may have used another binary.
     log = ctx.log_file("IMAGE_VALIDATION")
     start = log.stat().st_size if log.exists() else 0

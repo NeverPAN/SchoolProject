@@ -184,17 +184,29 @@ def test_worker_fails_if_parent_changes_after_validation(worker):
 
 @pytest.mark.parametrize("banner, cuda", [("with CUDA", True), ("without CUDA", False)])
 def test_local_cuda_probe_checks_current_build_not_old_log(tmp_path, monkeypatch, banner, cuda):
+    from app.reconstruction.adapter import ColmapAdapter
+    from app.reconstruction.manifest import sha256_file
+    from app.reconstruction.pipeline import PipelineContext
+
     log = tmp_path / "validation.log"
     log.write_text("COLMAP 0.1\n(Commit Unknown on Unknown with CUDA)\n")
-    ctx = SimpleNamespace(gpu_index="0", log_file=lambda _: log, cancel_check=lambda: False)
-    monkeypatch.setattr(local, "get_settings", lambda: SimpleNamespace(colmap_bin="unused"))
+    binary = tmp_path / "frozen-colmap.exe"
+    binary.write_bytes(b"colmap")
+    ctx = PipelineContext.__new__(PipelineContext)
+    ctx.config = {"resolved": {"colmap_bin_sha256": sha256_file(binary)}}
+    ctx.colmap_bin = str(binary)
+    ctx.gpu_index = "0,1"
+    ctx.use_gpu = True
+    ctx.log_file = lambda _: log
+    ctx.cancel_check = lambda: False
 
     def run_help(self, args, output, cancel, *, timeout_s):
+        assert self.colmap_bin == str(binary) and self.gpu_index == "0,1" and self.use_gpu
         assert args == ["help"] and timeout_s == 20 and not cancel()
         with output.open("a") as f:
             f.write(f"COLMAP 3.13.0 -- Structure-from-Motion and Multi-View Stereo\n(Commit Unknown on Unknown {banner})\n")
 
-    monkeypatch.setattr(local.ColmapAdapter, "run_command", run_help)
+    monkeypatch.setattr(ColmapAdapter, "run_command", run_help)
     if cuda:
         assert local._adapter(ctx).engine_identity["version"].startswith("COLMAP 3.13.0")
     else:

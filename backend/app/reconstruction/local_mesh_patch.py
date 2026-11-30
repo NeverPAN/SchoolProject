@@ -373,8 +373,7 @@ def run(ctx, config: dict) -> tuple[list[dict], dict]:
     import trimesh
     from trimesh.exchange.gltf import export_glb
 
-    from app.core.config import get_settings
-    from app.reconstruction.adapter import ColmapAdapter, ColmapStageError
+    from app.reconstruction.adapter import ColmapStageError
     from app.reconstruction.local_reconstruction import (_box, _checked_bytes, _local_points,
                                                          _map_ply, _stage, _verify_lineage,
                                                          _write_ply, _xyz)
@@ -384,6 +383,7 @@ def run(ctx, config: dict) -> tuple[list[dict], dict]:
         root = Path(directory)
         baked_display = None
         with _stage(ctx, "IMAGE_VALIDATION") as cancel:
+            adapter = ctx.make_colmap_adapter()
             lo, hi = _box(config["bounds"]["min"], config["bounds"]["max"])
             _verify_lineage(ctx, config["parent_model_id"], config["region_id"],
                             Path(config["parent_model"]["path"]).resolve(strict=True), lo, hi)
@@ -414,7 +414,6 @@ def run(ctx, config: dict) -> tuple[list[dict], dict]:
             ctx.job_log(f"[LOCAL_MESH_CUT] 点云外扩带 {band:.6f}（3× 中位边长）；"
                         f"核心盒外父面 {len(outside_core_faces)}（逐字保留）")
 
-        adapter = ColmapAdapter(get_settings().colmap_bin, use_gpu=False, gpu_index=ctx.gpu_index)
         with _stage(ctx, "LOCAL_MESHING") as cancel:
             # Poisson 输入是外盒内的全部源点（含父点与新增点）：补丁与父面同源，
             # 交界带两曲面天然重合——这是重叠拼接不需要边界环对应的原因。
@@ -529,6 +528,7 @@ def run(ctx, config: dict) -> tuple[list[dict], dict]:
         "job_id": ctx.job_id, "pipeline_mode": MODE,
         "target_model_id": config["parent_model_id"], "parent_model_id": config["parent_model_id"],
         "region_id": config["region_id"], "source_model_id": config["source_model_id"],
+        "engine": adapter.engine_identity,
         "geometry": "mesh_patch_overlap_splice",
         "note": "局部网格补丁 v2'（重叠拼接 + 低 trim 填洞产品决策）：补丁为外盒内全部源点（含父点）的 Poisson "
                 "曲面（trim=4），裁剪到核心盒；核心盒外父面逐字保留（原生坐标恢复经三角形核对）；核心盒内仅"

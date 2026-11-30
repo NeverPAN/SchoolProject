@@ -218,7 +218,8 @@ def test_texture_failure_keeps_baseline_and_never_registers_stale_photo(tmp_path
 
 def test_disabled_texture_does_not_probe_colmap(tmp_path, stages, meshes, monkeypatch):
     source, _ = meshes
-    monkeypatch.setattr(pipeline, "get_settings", lambda: SimpleNamespace(colmap_texturer_bin=None))
+    stages.ctx.config["resolved"] = {"texturer_bin": None}
+    monkeypatch.setattr(pipeline, "get_settings", lambda: SimpleNamespace(colmap_texturer_bin="worker-texturer"))
     monkeypatch.setattr(texturer, "resolve_texturer", lambda _: pytest.fail("Unexpected texturer probe"))
     result = {"warnings": []}
     assert stages._stage_texturing(tmp_path, source, result) is None

@@ -35,6 +35,7 @@
 | [21. 前端工作台与本地验收](21-local-frontend-workflow.md) | 界面审查、自动质检与任务状态修复、独立 Mock 启动、浏览器验收与 Windows 临时目录复测。 |
 | [22. 多视角重建研究报告](22-reconstruction-methods-and-evidence.md) | 最新源码、算法数学、实测复核、有效性边界和优化实验设计。 |
 | [23. 网格质量判定修复](23-mesh-quality-gates.md) | 顶部支撑防退步、零接地样本拒绝发布、Windows 本地回归。 |
+| [24. Worker 配置冻结与网格诊断恢复](24-frozen-worker-and-mesh-resume.md) | 冻结 GPU 与工具身份、恢复网格候选诊断和顶部告警、Windows Worker 回归。 |
 
 ## 架构总图
 

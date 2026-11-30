@@ -190,7 +190,8 @@ def test_local_mesh_reports_unverifiable_slit_without_exporting(tmp_path, monkey
                         patch.export(target))
     logs = []
     ctx = SimpleNamespace(
-        work_dir=tmp_path, out_dir=tmp_path / "out", gpu_index="0",
+        work_dir=tmp_path, out_dir=tmp_path / "out",
+        make_colmap_adapter=lambda: ColmapAdapter("colmap", use_gpu=False),
         check_cancel=lambda stage: None, set_stage_running=lambda stage: None,
         set_stage_result=lambda *args: None, job_log=logs.append,
         log_file=lambda stage: tmp_path / f"{stage}.log",

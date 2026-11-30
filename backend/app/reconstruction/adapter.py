@@ -45,7 +45,6 @@ class CancelledError(AppError):
 class ColmapAdapter:
     def __init__(self, colmap_bin: str, use_gpu: bool, version: str = "unknown",
                  gpu_index: str = "0"):
-        self.colmap_bin = colmap_bin
         self.use_gpu = use_gpu
         self.version = version
         # COLMAP 默认只用 device 0；显式传 gpu_index 才能多卡并行
@@ -54,11 +53,13 @@ class ColmapAdapter:
         from app.reconstruction.manifest import sha256_file
 
         executable = Path(shutil.which(colmap_bin) or colmap_bin).resolve()
+        binary_sha256 = sha256_file(executable) if executable.is_file() else None
+        self.colmap_bin = str(executable) if binary_sha256 is not None else colmap_bin
         self.engine_identity = {
             "mode": "colmap", "version": version, "use_gpu": use_gpu,
             "gpu_index": self.gpu_index,
             "executable": str(executable),
-            "executable_sha256": sha256_file(executable) if executable.is_file() else None,
+            "executable_sha256": binary_sha256,
         }
         # 3.10+ 将 SiftExtraction/SiftMatching 选项改名为 FeatureExtraction/FeatureMatching
         self._new_option_names = _parse_major_minor(version) >= (3, 10)
@@ -337,6 +338,6 @@ def _parse_major_minor(version: str) -> tuple[int, int]:
 def colmap_has_cuda(colmap_bin: str) -> bool:
     try:
         out = subprocess.run([colmap_bin, "-h"], capture_output=True, text=True, timeout=20)
-        return "CUDA" in (out.stdout + out.stderr)
+        return bool(re.search(r"\bwith CUDA\b", out.stdout + out.stderr, re.IGNORECASE))
     except Exception:
         return False

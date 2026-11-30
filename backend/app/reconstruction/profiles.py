@@ -10,10 +10,13 @@
 """
 from __future__ import annotations
 
+import os
 import re
+import shutil
 from pathlib import Path
 
 from app.core.config import get_settings
+from app.reconstruction.manifest import sha256_file
 
 # poisson_depth 与开发指南的预设表一致（fast=8 / standard=10 / high=12）。
 # 第二轮在正式 Bridge 数据上的 depth×trim 对照表明：同一份 2000px 稠密点云，
@@ -62,9 +65,11 @@ def auto_matcher_decision(filenames: list[str]) -> tuple[str, str]:
 
 def _visible_gpu_count() -> int | None:
     """读取 nvidia-smi 可见 GPU 数；工具不可用时返回 None（不伪造结论）。"""
-    import shutil
     import subprocess
 
+    mask = os.environ.get("CUDA_VISIBLE_DEVICES")
+    if mask in ("", "-1"):
+        return 0
     binary = shutil.which("nvidia-smi")
     if binary is None:
         return None
@@ -72,19 +77,34 @@ def _visible_gpu_count() -> int | None:
         out = subprocess.run([binary, "-L"], capture_output=True, text=True, timeout=15, check=True)
     except (OSError, subprocess.SubprocessError):
         return None
-    return len([line for line in out.stdout.splitlines() if line.strip().startswith("GPU ")])
+    devices = [line for line in out.stdout.splitlines() if line.strip().startswith("GPU ")]
+    if mask is None:
+        return len(devices)
+    visible = set()
+    for token in mask.split(","):
+        if token.startswith("MIG-"):
+            return None  # nvidia-smi 的物理卡数量不适用于 MIG 实例。
+        if token.isascii() and token.isdecimal():
+            matches = [int(token)] if int(token) < len(devices) else []
+        else:
+            matches = [index for index, line in enumerate(devices)
+                       if token.startswith("GPU-") and f"(UUID: {token}" in line]
+        if len(matches) != 1 or matches[0] in visible:
+            break
+        visible.add(matches[0])
+    return len(visible)
 
 
 def parse_gpu_index(index: str) -> list[int]:
     return [int(part) for part in str(index).split(",") if part.strip() != ""]
 
 
-def gpu_capability_report(colmap_bin: str) -> dict:
-    """提交时的双卡能力核查报告（全部如实记录，缺失项标 unknown）。"""
+def gpu_capability_report(colmap_bin: str, gpu_index: str | None = None) -> dict:
+    """核查指定引擎和 GPU 索引。无法探测设备时保留 unknown。"""
     from app.reconstruction.adapter import colmap_has_cuda
 
     cuda = colmap_has_cuda(colmap_bin)
-    requested = parse_gpu_index(get_settings().colmap_gpu_index)
+    requested = parse_gpu_index(gpu_index if gpu_index is not None else get_settings().colmap_gpu_index)
     visible = _visible_gpu_count() if cuda else None
     report: dict = {
         "colmap_has_cuda": cuda,
@@ -93,6 +113,13 @@ def gpu_capability_report(colmap_bin: str) -> dict:
         "all_requested_gpus_visible": None if visible is None else set(requested).issubset(range(visible)),
     }
     return report
+
+
+def freeze_executable(configured_bin: str | None) -> tuple[str | None, str | None]:
+    if not configured_bin:
+        return None, None
+    path = Path(shutil.which(configured_bin) or configured_bin).resolve()
+    return (str(path), sha256_file(path)) if path.is_file() else (configured_bin, None)
 
 
 def resolve_job_config(
@@ -116,6 +143,9 @@ def resolve_job_config(
         profile["matcher_decision"] = decision
     else:
         resolved_matcher = matcher
+    colmap_bin, colmap_sha = freeze_executable(settings.colmap_bin) if mode == "colmap" else (settings.colmap_bin, None)
+    texturer_bin, texturer_sha = (freeze_executable(settings.colmap_texturer_bin) if mode == "colmap"
+                                 else (settings.colmap_texturer_bin, None))
     resolved = {
         "max_features": profile["max_features"],
         "poisson_depth": profile["poisson_depth"],
@@ -124,11 +154,13 @@ def resolve_job_config(
         "patchmatch_iterations": profile.get("patchmatch_iterations", settings.colmap_patchmatch_iterations),
         "fusion_threads": profile.get("fusion_threads", settings.colmap_fusion_threads),
         "texture_start_scale": profile.get("texture_start_scale", settings.colmap_texture_start_scale),
-        "gpu_index": settings.colmap_gpu_index,
+        "gpu_index": settings.colmap_gpu_index.strip() or "0",
         "poisson_threads": 4,
         "poisson_trim": profile.get("poisson_trim", POISSON_TRIM_DEFAULT),
-        "colmap_bin": settings.colmap_bin,
-        "texturer_bin": settings.colmap_texturer_bin,
+        "colmap_bin": colmap_bin,
+        "colmap_bin_sha256": colmap_sha,
+        "texturer_bin": texturer_bin,
+        "texturer_bin_sha256": texturer_sha,
         "use_gpu": settings.use_gpu if mode == "colmap" else False,
     }
     return {"resolved": resolved, "matcher_decision": profile.get("matcher_decision")}

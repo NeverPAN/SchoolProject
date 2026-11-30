@@ -159,14 +159,16 @@ def test_meshing_replaces_checkpoint_from_old_candidate_policy(tmp_path, cloud, 
 
 
 def _camera_images_bin(path: Path, entries: list[tuple[tuple[float, float, float, float],
-                                                       tuple[float, float, float], str]]):
-    """手工构造 COLMAP images.bin（qvec wxyz + tvec + 名称 + 0 个观测）。"""
+                                                       tuple[float, float, float], str]], *, observations=0):
+    """手工构造 COLMAP images.bin（qvec wxyz + tvec + 名称 + 二维观测）。"""
     with path.open("wb") as f:
         f.write(struct.pack("<Q", len(entries)))
         for i, (q, t, name) in enumerate(entries, start=1):
             f.write(struct.pack("<i7di", i, *q, *t, 1))
             f.write(name.encode() + b"\0")
-            f.write(struct.pack("<Q", 0))
+            f.write(struct.pack("<Q", observations))
+            for index in range(observations):
+                f.write(struct.pack("<ddq", 0.5, 1.5, index))
 
 
 def test_read_camera_centers_recovers_translations(tmp_path):
@@ -174,7 +176,7 @@ def test_read_camera_centers_recovers_translations(tmp_path):
     _camera_images_bin(tmp_path / "images.bin", [
         ((1, 0, 0, 0), (1, 2, 3), "a.jpg"),
         ((1, 0, 0, 0), (-4, 0, 5), "b.jpg"),
-    ])
+    ], observations=2)
     centers = read_camera_centers(tmp_path / "images.bin")
     assert np.allclose(centers, [[-1, -2, -3], [4, 0, -5]], atol=1e-9)
 
