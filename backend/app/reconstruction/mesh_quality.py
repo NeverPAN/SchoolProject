@@ -136,15 +136,25 @@ def support_metrics(mesh_path: Path, cloud_xyz: np.ndarray, *, up: list[float] |
 
 
 def choose_mesh_candidate(conservative: dict, aggressive: dict) -> tuple[str, str]:
-    """预声明门槛的候选选择：更激进候选必须支撑更高且外插增长 ≤ 3 个百分点。
+    """低 trim 候选须顶部支撑不退步、整体支撑更高、无支撑比例增长 ≤ 3pp。
 
     返回 (胜者名, 原因说明)。门槛固定，不因单次结果调整。
     """
+    conservative_top = conservative.get("bands", {}).get("top")
+    aggressive_top = aggressive.get("bands", {}).get("top")
+    if conservative_top is None or aggressive_top is None:
+        return "conservative", "保留保守候选：顶部支撑率不可比较，至少一个候选的顶部带没有面样本"
+    if aggressive_top < conservative_top:
+        return "conservative", (
+            f"保留保守候选：低 trim 候选顶部支撑率下降（{conservative_top:.4f} → {aggressive_top:.4f}）"
+        )
+
     better_support = aggressive["supported_face_fraction"] > conservative["supported_face_fraction"]
     allowed_growth = aggressive["unsupported_face_fraction"] <= conservative["unsupported_face_fraction"] + 0.03
     if better_support and allowed_growth:
         return "aggressive", (
-            f"低 trim 候选支撑率 {aggressive['supported_face_fraction']:.4f} > "
+            f"低 trim 候选顶部支撑率 {aggressive_top:.4f} ≥ {conservative_top:.4f}，"
+            f"整体支撑率 {aggressive['supported_face_fraction']:.4f} > "
             f"{conservative['supported_face_fraction']:.4f}，无支撑比例增长 "
             f"{(aggressive['unsupported_face_fraction'] - conservative['unsupported_face_fraction']) * 100:.2f}pp ≤ 3pp"
         )
