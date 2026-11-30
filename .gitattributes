@@ -1,1 +1,2 @@
 scripts/patches/colmap-3.13-pipes-filter-audit.patch text eol=lf
+scripts/patches/colmap-3.13-pipes-filter-normal-capture.patch text eol=lf

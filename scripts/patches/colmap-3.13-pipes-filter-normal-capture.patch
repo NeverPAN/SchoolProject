@@ -1,0 +1,21 @@
+--- a/src/colmap/mvs/patch_match_cuda.cu
++++ b/src/colmap/mvs/patch_match_cuda.cu
+@@ -915,0 +916 @@
++    GpuMat<float> audit_normal,
+@@ -1232,0 +1234 @@
++        audit_normal.SetSlice(row, col, best_normal);
+@@ -1430,0 +1433 @@
++  auto audit_normal = std::make_unique<GpuMat<float>>(0, 0, 0);
+@@ -1448,0 +1452 @@
++        audit_normal.reset(new GpuMat<float>(cost_map_->GetWidth(), cost_map_->GetHeight(), 3));
+@@ -1476 +1480 @@
+-          sweep_options, *audit_depth, *audit_failures);
++          sweep_options, *audit_depth, *audit_normal, *audit_failures);
+@@ -1523,0 +1528,3 @@
++      if (last_sweep && audit_dir != nullptr) {
++        RotateNormalMap<<<elem_wise_grid_size_, elem_wise_block_size_>>>(*audit_normal);
++      }
+@@ -1541,0 +1549,3 @@
++        GpuMat<float> normal(ref_width_, ref_height_, 3);
++        audit_normal->Rotate(&normal);
++        normal.CopyToMat().Write(prefix + ".pre-normal.bin");
