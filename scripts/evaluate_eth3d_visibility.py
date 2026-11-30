@@ -162,6 +162,35 @@ def group_records(groups: np.ndarray, covered: np.ndarray | None = None) -> dict
     return result
 
 
+def quality_rows(prediction_distances: np.ndarray, reference_distances: np.ndarray, thresholds: list[float]) -> list[dict]:
+    rows = []
+    for threshold in thresholds:
+        accurate = int(np.count_nonzero(prediction_distances <= threshold))
+        covered = int(np.count_nonzero(reference_distances <= threshold))
+        precision = accurate / len(prediction_distances) if len(prediction_distances) else None
+        completeness = covered / len(reference_distances) if len(reference_distances) else None
+        f_score = None
+        if precision is not None and completeness is not None:
+            f_score = 2 * precision * completeness / (precision + completeness) if precision + completeness else 0.0
+        rows.append({"threshold_m": threshold, "accurate_count": accurate, "covered_count": covered,
+                     "accuracy": precision, "completeness": completeness, "f_score": f_score})
+    return rows
+
+
+def score_visible_region(reference: np.ndarray, groups: np.ndarray, prediction: np.ndarray,
+                         nearest: np.ndarray, nearest_index: np.ndarray, thresholds: list[float], bound: float) -> dict:
+    """Constrain both directions to the visible reference domain, retaining unsupported predictions."""
+    visible = groups == 2
+    nearby = np.isfinite(nearest)
+    keep = np.ones(len(prediction), dtype=bool)
+    keep[nearby] = visible[nearest_index[nearby]]
+    scoped_distances = cKDTree(prediction[keep]).query(reference[visible], workers=6, distance_upper_bound=bound)[0]
+    return {"reference_count": int(visible.sum()), "prediction_count": int(keep.sum()),
+            "excluded_near_unconfirmed_reference_count": int((~keep).sum()),
+            "unsupported_prediction_count_kept": int((~nearby).sum()),
+            "thresholds": quality_rows(nearest[keep], scoped_distances, thresholds)}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference", required=True, type=Path)
@@ -176,6 +205,7 @@ def main() -> None:
     parser.add_argument("--threshold", required=True, type=float, action="append")
     parser.add_argument("--samples", type=int, default=500_000)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--visible-score", action="store_true", help="Add bidirectional scores on the two-view region")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     thresholds = sorted(set(args.threshold))
@@ -200,9 +230,12 @@ def main() -> None:
     reports = [{"depth_tolerance_m": tol, "scan_groups": group_records(groups), "predictions": []}
                for groups, tol in zip(classes, tolerances)]
     bound = np.nextafter(max(thresholds), np.inf)
+    reference_tree = cKDTree(reference) if args.visible_score else None
     for label, path in args.prediction:
         points, prediction = load_samples(path, args.samples, args.seed + 1, transform=matrix)
         distances = cKDTree(points).query(reference, workers=6, distance_upper_bound=bound)[0]
+        if reference_tree is not None:
+            nearest, nearest_index = reference_tree.query(points, workers=6, distance_upper_bound=bound)
         for report, groups in zip(reports, classes):
             rows = []
             for threshold in thresholds:
@@ -210,13 +243,25 @@ def main() -> None:
                 hits = int(np.count_nonzero(covered))
                 rows.append({"threshold_m": threshold, "full_scan_covered": hits, "full_scan_missed": len(reference) - hits,
                              "groups": group_records(groups, covered)})
-            report["predictions"].append({"label": label, **prediction, "thresholds": rows})
+            record = {"label": label, **prediction, "thresholds": rows}
+            if reference_tree is not None:
+                record["full_scan_scores"] = quality_rows(nearest, distances, thresholds)
+                record["visible_region_scores"] = score_visible_region(reference, groups, points, nearest,
+                                                                        nearest_index, thresholds, bound)
+            report["predictions"].append(record)
+        print(f"Scored {label}", flush=True)
     published = {"schema_version": 1, "reference": info, "image_count": len(images), "images": images,
                  "prediction_alignment_sha256": sha256_file(args.alignment), "scan_pose_sha256": sha256_file(args.scan_pose),
                  "camera_files": {kind: {name: sha256_file(folder / name) for name in ("cameras.txt", "images.txt")}
                                   for kind, folder in (("input", args.input_cameras), ("depth", args.depth_cameras))},
                  "run_manifest_sha256": sha256_file(args.run_manifest), "mesh_samples": args.samples, "seed": args.seed,
                  "depth_neighborhood_px": 3, "views": per_view, "visibility_results": reports}
+    if args.visible_score:
+        published["visible_score_protocol"] = {
+            "reference_region": "groups visible in at least two input photographs",
+            "prediction_region": "exclude samples whose closest reference within the maximum threshold is outside the region; retain unsupported samples as false positives",
+            "assignment_limit_m": max(thresholds),
+        }
     args.output.write_text(json.dumps(published, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
 
 

@@ -65,3 +65,20 @@ def test_reference_depth_counts_two_views_and_retains_unknown(tmp_path, visibili
     assert summary[0]["inside_input_frame"] == 3
     assert summary[0]["evidence"][0]["visible"] == 1
     assert json.loads(json.dumps(summary)) == summary
+
+
+def test_visible_region_fscore_keeps_unsupported_predictions_and_scopes_both_directions(visibility):
+    from scipy.spatial import cKDTree
+
+    reference = np.array([[0, 0, 0], [0.2, 0, 0], [0.21, 0, 0]])
+    groups = np.array([2, 2, 0])
+    prediction = np.array([[0, 0, 0], [0.21, 0, 0], [1, 0, 0]])
+    threshold = 0.02
+    bound = np.nextafter(threshold, np.inf)
+    distances, indices = cKDTree(reference).query(prediction, distance_upper_bound=bound)
+    result = visibility.score_visible_region(reference, groups, prediction, distances, indices, [threshold], bound)
+    assert result["reference_count"] == result["prediction_count"] == 2
+    assert result["excluded_near_unconfirmed_reference_count"] == result["unsupported_prediction_count_kept"] == 1
+    row = result["thresholds"][0]
+    assert row["accurate_count"] == row["covered_count"] == 1
+    assert row["accuracy"] == row["completeness"] == row["f_score"] == 0.5

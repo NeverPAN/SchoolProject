@@ -63,3 +63,5 @@ $py = '.\data\local-frontend\.venv\Scripts\python.exe'
 ```
 
 后端 `python -X utf8 -m pytest -q --disable-warnings` 共 **212 项通过**。新增 4 项覆盖前向投影与镜头模型、深度一致与遮挡、缺失深度、分组计数和 JSON 输出。
+
+后续以本篇的 11,372,580 个多视角可见参考点固定分母，完成 1200 和 1600 px 应用范围内的单因素对照，分别记录两个方向均限定在该评测范围的完整度、F-score 及资源成本。 [分辨率对照](28-eth3d-pipes-resolution-ablation.md)

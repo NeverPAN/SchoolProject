@@ -1,0 +1,1439 @@
+{
+  "case": "ETH3D Pipes 1200 px vs 1600 px with the same sparse model",
+  "engine": {
+    "banner": "COLMAP 3.13.0 (Commit 0b31f98 on 2025-11-07 with CUDA)",
+    "sha256": "74470eec4cd484b1875fed83e7cefa407e35e93ea05eb294f0bed5a34d7e4e1a"
+  },
+  "device": {
+    "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "driver_version": "592.00",
+    "memory_total_mib": 6141
+  },
+  "images_sha256": {
+    "DSC_0634.JPG": "661b824a1db24687e7ba7aa9efefc12d3efc9d95994bd75473363de7e496dcf7",
+    "DSC_0635.JPG": "d0f5a55f79373850317eab550438058e765a75ba90c2f411c9a20317a7dbb049",
+    "DSC_0636.JPG": "9ee7dae20e0af9e656b8195aaa366b9d16b7651c2eaf2d99aeba0118a68ad151",
+    "DSC_0637.JPG": "10fb26b562f8ea0bd79213942f4e863753a8eea1549577e6eda02da58672ea91",
+    "DSC_0638.JPG": "8a5b506a2e0dd4515fb959cbeec601bb7e97efa9685414994169494f4e66dd85",
+    "DSC_0639.JPG": "a333f5f5dc0a60a43c1991c707ad332640b5270e29e100c91b7ae03dc89f5110",
+    "DSC_0640.JPG": "dfc8a97e47c099fa59070342b1e7ec2e0840a6c3f184440ffc29e63aeba0f542",
+    "DSC_0641.JPG": "9f84ff4200c6892a6f5497bb84b6c750e363c800d91e19e887321543233f59df",
+    "DSC_0642.JPG": "c093f8318c25f408d951c8ab24b5a026942661ffb48e6fa3de1fee464c59f39a",
+    "DSC_0643.JPG": "09cee9360dcbdcd04729eb3041e9ddabcb3f0390efc85e121aa958634cf507cd",
+    "DSC_0644.JPG": "598d5ec54a3ec21065a2d19d92ea5f20f3abc334f90dfcfac0c98cbc1d9b5f62",
+    "DSC_0645.JPG": "36d186000b48caf6bef5bcc98d520ed13e44296e62e7275ae70ba2cfe1654819",
+    "DSC_0646.JPG": "539b724aea4e002d88e81643cc99c09da6c21f6d936b8707af66f031b4a9e964",
+    "DSC_0647.JPG": "9e56a1dd663d1cec2998650a943c79073e38aee7d2878e3f65b3de175d79cdee"
+  },
+  "reused_sparse_model_sha256": {
+    "cameras.bin": "cd0373eac63cd70fdb3b2881f7b21a8077530373bd0ed564dc28fd9c8353873e",
+    "frames.bin": "8582849dd9e3a8b5a6ac441b6427c1839bb41a71965e879c9fe767cccca9d8ff",
+    "images.bin": "6d2df02651f5bf85e81030e9ffb4481dce5cb42f35b021c67691954913fe5895",
+    "points3D.bin": "85fca043491ce5ade85484590efa74b1e241ec35cf363e404fb73811ca50cfbc",
+    "rigs.bin": "73e4d5f0da0a84a5711b46ae716a149f1532832f95bb09b4b01e73cf2c5afbe9"
+  },
+  "stage_arguments_verified_only_resolution_and_output_paths_changed": true,
+  "baseline_full_scan_scores_preserved": true,
+  "arms": {
+    "1200": {
+      "dense_image_dimensions": [
+        1200,
+        799
+      ],
+      "stages": [
+        {
+          "stage": "image_undistorter",
+          "seconds": 2.5867808000184596,
+          "exit_code": 0,
+          "argv_root_relative": [
+            "image_undistorter",
+            "--image_path",
+            "inputs/pipes_dslr_undistorted/pipes/images/dslr_images_undistorted",
+            "--input_path",
+            "run-1200/sparse/0",
+            "--output_path",
+            "run-1200/dense",
+            "--output_type",
+            "COLMAP",
+            "--max_image_size",
+            "1200"
+          ]
+        },
+        {
+          "stage": "patch_match_stereo",
+          "seconds": 205.68031429999974,
+          "exit_code": 0,
+          "argv_root_relative": [
+            "patch_match_stereo",
+            "--workspace_path",
+            "run-1200/dense",
+            "--workspace_format",
+            "COLMAP",
+            "--PatchMatchStereo.gpu_index",
+            "0",
+            "--PatchMatchStereo.max_image_size",
+            "1200",
+            "--PatchMatchStereo.geom_consistency",
+            "1",
+            "--PatchMatchStereo.num_iterations",
+            "5"
+          ]
+        },
+        {
+          "stage": "stereo_fusion",
+          "seconds": 3.3213109999196604,
+          "exit_code": 0,
+          "argv_root_relative": [
+            "stereo_fusion",
+            "--workspace_path",
+            "run-1200/dense",
+            "--workspace_format",
+            "COLMAP",
+            "--input_type",
+            "geometric",
+            "--output_path",
+            "run-1200/fused.ply",
+            "--StereoFusion.max_image_size",
+            "1200",
+            "--StereoFusion.min_num_pixels",
+            "3"
+          ]
+        },
+        {
+          "stage": "poisson_mesher",
+          "seconds": 2.2876357999630272,
+          "exit_code": 0,
+          "argv_root_relative": [
+            "poisson_mesher",
+            "--input_path",
+            "run-1200/fused.ply",
+            "--output_path",
+            "run-1200/mesh.ply",
+            "--PoissonMeshing.depth",
+            "9",
+            "--PoissonMeshing.trim",
+            "10",
+            "--PoissonMeshing.num_threads",
+            "4"
+          ]
+        }
+      ],
+      "post_sparse_seconds": 213.87604189990088,
+      "patch_match": {
+        "seconds": 205.68031429999974,
+        "samples": 101,
+        "interval_target_s": 2,
+        "max_device_memory_mib": 436,
+        "average_device_utilization_pct": 95.46534653465346,
+        "device_samples": [
+          {
+            "utc": "2026-11-30T09:36:40.442229+00:00",
+            "memory_mib": 340,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:36:42.484163+00:00",
+            "memory_mib": 326,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:36:44.524573+00:00",
+            "memory_mib": 326,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T09:36:46.574009+00:00",
+            "memory_mib": 388,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:36:48.614620+00:00",
+            "memory_mib": 326,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:36:50.670510+00:00",
+            "memory_mib": 340,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:36:52.726271+00:00",
+            "memory_mib": 326,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:36:54.767077+00:00",
+            "memory_mib": 340,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:36:56.818274+00:00",
+            "memory_mib": 340,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:36:58.857427+00:00",
+            "memory_mib": 286,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:00.907456+00:00",
+            "memory_mib": 286,
+            "utilization_pct": 97
+          },
+          {
+            "utc": "2026-11-30T09:37:02.971137+00:00",
+            "memory_mib": 314,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:05.017161+00:00",
+            "memory_mib": 314,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:07.057741+00:00",
+            "memory_mib": 300,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T09:37:09.099199+00:00",
+            "memory_mib": 288,
+            "utilization_pct": 96
+          },
+          {
+            "utc": "2026-11-30T09:37:11.147947+00:00",
+            "memory_mib": 288,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:13.188254+00:00",
+            "memory_mib": 308,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:15.227923+00:00",
+            "memory_mib": 288,
+            "utilization_pct": 96
+          },
+          {
+            "utc": "2026-11-30T09:37:17.286202+00:00",
+            "memory_mib": 288,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:19.325091+00:00",
+            "memory_mib": 288,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:21.364583+00:00",
+            "memory_mib": 288,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:23.414317+00:00",
+            "memory_mib": 288,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:25.464332+00:00",
+            "memory_mib": 300,
+            "utilization_pct": 97
+          },
+          {
+            "utc": "2026-11-30T09:37:27.513474+00:00",
+            "memory_mib": 314,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:29.563885+00:00",
+            "memory_mib": 300,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:31.618382+00:00",
+            "memory_mib": 300,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:33.662648+00:00",
+            "memory_mib": 314,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:35.701250+00:00",
+            "memory_mib": 326,
+            "utilization_pct": 96
+          },
+          {
+            "utc": "2026-11-30T09:37:37.747865+00:00",
+            "memory_mib": 386,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:39.788452+00:00",
+            "memory_mib": 340,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T09:37:41.850595+00:00",
+            "memory_mib": 338,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:43.899122+00:00",
+            "memory_mib": 352,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:45.939402+00:00",
+            "memory_mib": 338,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:47.978771+00:00",
+            "memory_mib": 256,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:50.019385+00:00",
+            "memory_mib": 278,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:52.061215+00:00",
+            "memory_mib": 286,
+            "utilization_pct": 98
+          },
+          {
+            "utc": "2026-11-30T09:37:54.102352+00:00",
+            "memory_mib": 286,
+            "utilization_pct": 96
+          },
+          {
+            "utc": "2026-11-30T09:37:56.154379+00:00",
+            "memory_mib": 286,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:37:58.195712+00:00",
+            "memory_mib": 376,
+            "utilization_pct": 0
+          },
+          {
+            "utc": "2026-11-30T09:38:00.238422+00:00",
+            "memory_mib": 376,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:02.305797+00:00",
+            "memory_mib": 390,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T09:38:04.347754+00:00",
+            "memory_mib": 390,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:06.396894+00:00",
+            "memory_mib": 436,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:08.459834+00:00",
+            "memory_mib": 376,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:10.527154+00:00",
+            "memory_mib": 376,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:12.569926+00:00",
+            "memory_mib": 376,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T09:38:14.616560+00:00",
+            "memory_mib": 390,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:16.667739+00:00",
+            "memory_mib": 406,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T09:38:18.733580+00:00",
+            "memory_mib": 390,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:20.779738+00:00",
+            "memory_mib": 376,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T09:38:22.847844+00:00",
+            "memory_mib": 376,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:24.913062+00:00",
+            "memory_mib": 390,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:26.973808+00:00",
+            "memory_mib": 338,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:29.020755+00:00",
+            "memory_mib": 338,
+            "utilization_pct": 96
+          },
+          {
+            "utc": "2026-11-30T09:38:31.085091+00:00",
+            "memory_mib": 324,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:33.137830+00:00",
+            "memory_mib": 338,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:35.196452+00:00",
+            "memory_mib": 92,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:37.247542+00:00",
+            "memory_mib": 342,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:39.305937+00:00",
+            "memory_mib": 342,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:41.375579+00:00",
+            "memory_mib": 356,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T09:38:43.427859+00:00",
+            "memory_mib": 356,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:45.477510+00:00",
+            "memory_mib": 308,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:47.545918+00:00",
+            "memory_mib": 322,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T09:38:49.588628+00:00",
+            "memory_mib": 322,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:51.628969+00:00",
+            "memory_mib": 308,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:53.674395+00:00",
+            "memory_mib": 310,
+            "utilization_pct": 1
+          },
+          {
+            "utc": "2026-11-30T09:38:55.725021+00:00",
+            "memory_mib": 322,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:57.774155+00:00",
+            "memory_mib": 308,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:38:59.821534+00:00",
+            "memory_mib": 322,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:01.892479+00:00",
+            "memory_mib": 308,
+            "utilization_pct": 18
+          },
+          {
+            "utc": "2026-11-30T09:39:03.944856+00:00",
+            "memory_mib": 308,
+            "utilization_pct": 96
+          },
+          {
+            "utc": "2026-11-30T09:39:06.007043+00:00",
+            "memory_mib": 322,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:08.073650+00:00",
+            "memory_mib": 308,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:10.137206+00:00",
+            "memory_mib": 332,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T09:39:12.190159+00:00",
+            "memory_mib": 356,
+            "utilization_pct": 96
+          },
+          {
+            "utc": "2026-11-30T09:39:14.242082+00:00",
+            "memory_mib": 356,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:16.288091+00:00",
+            "memory_mib": 356,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:18.336290+00:00",
+            "memory_mib": 342,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:20.376615+00:00",
+            "memory_mib": 342,
+            "utilization_pct": 44
+          },
+          {
+            "utc": "2026-11-30T09:39:22.421659+00:00",
+            "memory_mib": 342,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:24.466459+00:00",
+            "memory_mib": 356,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:26.505496+00:00",
+            "memory_mib": 356,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:28.552401+00:00",
+            "memory_mib": 342,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:30.601740+00:00",
+            "memory_mib": 376,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:32.639925+00:00",
+            "memory_mib": 390,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:34.684129+00:00",
+            "memory_mib": 390,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:36.727254+00:00",
+            "memory_mib": 390,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:38.774681+00:00",
+            "memory_mib": 392,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:40.821401+00:00",
+            "memory_mib": 392,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T09:39:42.873247+00:00",
+            "memory_mib": 392,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:44.917582+00:00",
+            "memory_mib": 406,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:46.969852+00:00",
+            "memory_mib": 406,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T09:39:49.009837+00:00",
+            "memory_mib": 270,
+            "utilization_pct": 96
+          },
+          {
+            "utc": "2026-11-30T09:39:51.059697+00:00",
+            "memory_mib": 256,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:53.101713+00:00",
+            "memory_mib": 270,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:55.150287+00:00",
+            "memory_mib": 256,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:57.200463+00:00",
+            "memory_mib": 338,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:39:59.260931+00:00",
+            "memory_mib": 384,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:40:01.312676+00:00",
+            "memory_mib": 324,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:40:03.359899+00:00",
+            "memory_mib": 338,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T09:40:05.412442+00:00",
+            "memory_mib": 92,
+            "utilization_pct": 79
+          }
+        ]
+      },
+      "mesh_vertices": 21339,
+      "mesh_faces": 39998,
+      "output_sha256": {
+        "fused.ply": "b3286d8b92eb0084ed37e3f3d63a46b6dc753cc3b04d359f602457132206b256",
+        "mesh.ply": "a33a1cb734358a1f477c26c28c063bfe9c7029a6494152797d6ed04177584835"
+      }
+    },
+    "1600": {
+      "dense_image_dimensions": [
+        1600,
+        1065
+      ],
+      "stages": [
+        {
+          "stage": "image_undistorter",
+          "seconds": 2.291532300063409,
+          "exit_code": 0,
+          "argv_root_relative": [
+            "image_undistorter",
+            "--image_path",
+            "inputs/pipes_dslr_undistorted/pipes/images/dslr_images_undistorted",
+            "--input_path",
+            "run-1200/sparse/0",
+            "--output_path",
+            "run-1600/dense",
+            "--output_type",
+            "COLMAP",
+            "--max_image_size",
+            "1600"
+          ]
+        },
+        {
+          "stage": "patch_match_stereo",
+          "seconds": 286.1251173999626,
+          "exit_code": 0,
+          "argv_root_relative": [
+            "patch_match_stereo",
+            "--workspace_path",
+            "run-1600/dense",
+            "--workspace_format",
+            "COLMAP",
+            "--PatchMatchStereo.gpu_index",
+            "0",
+            "--PatchMatchStereo.max_image_size",
+            "1600",
+            "--PatchMatchStereo.geom_consistency",
+            "1",
+            "--PatchMatchStereo.num_iterations",
+            "5"
+          ]
+        },
+        {
+          "stage": "stereo_fusion",
+          "seconds": 5.871716500027105,
+          "exit_code": 0,
+          "argv_root_relative": [
+            "stereo_fusion",
+            "--workspace_path",
+            "run-1600/dense",
+            "--workspace_format",
+            "COLMAP",
+            "--input_type",
+            "geometric",
+            "--output_path",
+            "run-1600/fused.ply",
+            "--StereoFusion.max_image_size",
+            "1600",
+            "--StereoFusion.min_num_pixels",
+            "3"
+          ]
+        },
+        {
+          "stage": "poisson_mesher",
+          "seconds": 2.821267900057137,
+          "exit_code": 0,
+          "argv_root_relative": [
+            "poisson_mesher",
+            "--input_path",
+            "run-1600/fused.ply",
+            "--output_path",
+            "run-1600/mesh.ply",
+            "--PoissonMeshing.depth",
+            "9",
+            "--PoissonMeshing.trim",
+            "10",
+            "--PoissonMeshing.num_threads",
+            "4"
+          ]
+        }
+      ],
+      "post_sparse_seconds": 297.10963410011027,
+      "patch_match": {
+        "seconds": 286.1251173999626,
+        "samples": 139,
+        "interval_target_s": 2,
+        "max_device_memory_mib": 636,
+        "average_device_utilization_pct": 94.33812949640287,
+        "device_samples": [
+          {
+            "utc": "2026-11-30T10:21:26.865050+00:00",
+            "memory_mib": 508,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:21:28.917514+00:00",
+            "memory_mib": 508,
+            "utilization_pct": 94
+          },
+          {
+            "utc": "2026-11-30T10:21:30.979903+00:00",
+            "memory_mib": 496,
+            "utilization_pct": 94
+          },
+          {
+            "utc": "2026-11-30T10:21:33.026892+00:00",
+            "memory_mib": 508,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:21:35.075474+00:00",
+            "memory_mib": 496,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:21:37.117079+00:00",
+            "memory_mib": 508,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T10:21:39.160008+00:00",
+            "memory_mib": 508,
+            "utilization_pct": 94
+          },
+          {
+            "utc": "2026-11-30T10:21:41.217181+00:00",
+            "memory_mib": 496,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:21:43.266031+00:00",
+            "memory_mib": 496,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:21:45.315682+00:00",
+            "memory_mib": 496,
+            "utilization_pct": 94
+          },
+          {
+            "utc": "2026-11-30T10:21:47.354241+00:00",
+            "memory_mib": 508,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T10:21:49.407240+00:00",
+            "memory_mib": 430,
+            "utilization_pct": 40
+          },
+          {
+            "utc": "2026-11-30T10:21:51.456174+00:00",
+            "memory_mib": 436,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:21:53.506135+00:00",
+            "memory_mib": 436,
+            "utilization_pct": 94
+          },
+          {
+            "utc": "2026-11-30T10:21:55.545936+00:00",
+            "memory_mib": 436,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:21:57.591589+00:00",
+            "memory_mib": 450,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:21:59.642488+00:00",
+            "memory_mib": 462,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T10:22:01.685305+00:00",
+            "memory_mib": 462,
+            "utilization_pct": 98
+          },
+          {
+            "utc": "2026-11-30T10:22:03.736082+00:00",
+            "memory_mib": 530,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:05.783540+00:00",
+            "memory_mib": 418,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:07.825215+00:00",
+            "memory_mib": 418,
+            "utilization_pct": 96
+          },
+          {
+            "utc": "2026-11-30T10:22:09.885393+00:00",
+            "memory_mib": 418,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:11.933788+00:00",
+            "memory_mib": 418,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:13.981487+00:00",
+            "memory_mib": 412,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:16.030823+00:00",
+            "memory_mib": 412,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T10:22:18.084972+00:00",
+            "memory_mib": 418,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T10:22:20.132786+00:00",
+            "memory_mib": 418,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T10:22:22.180532+00:00",
+            "memory_mib": 418,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:24.232785+00:00",
+            "memory_mib": 418,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:26.278844+00:00",
+            "memory_mib": 450,
+            "utilization_pct": 60
+          },
+          {
+            "utc": "2026-11-30T10:22:28.317771+00:00",
+            "memory_mib": 462,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:30.358611+00:00",
+            "memory_mib": 462,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:32.442702+00:00",
+            "memory_mib": 470,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:34.485911+00:00",
+            "memory_mib": 462,
+            "utilization_pct": 97
+          },
+          {
+            "utc": "2026-11-30T10:22:36.525345+00:00",
+            "memory_mib": 462,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:38.563325+00:00",
+            "memory_mib": 450,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:40.613114+00:00",
+            "memory_mib": 450,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:42.659084+00:00",
+            "memory_mib": 496,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:44.701951+00:00",
+            "memory_mib": 508,
+            "utilization_pct": 94
+          },
+          {
+            "utc": "2026-11-30T10:22:46.768626+00:00",
+            "memory_mib": 508,
+            "utilization_pct": 94
+          },
+          {
+            "utc": "2026-11-30T10:22:48.813044+00:00",
+            "memory_mib": 496,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:50.862458+00:00",
+            "memory_mib": 528,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:22:52.903085+00:00",
+            "memory_mib": 516,
+            "utilization_pct": 99
+          },
+          {
+            "utc": "2026-11-30T10:22:54.948773+00:00",
+            "memory_mib": 528,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T10:22:56.991858+00:00",
+            "memory_mib": 516,
+            "utilization_pct": 94
+          },
+          {
+            "utc": "2026-11-30T10:22:59.038067+00:00",
+            "memory_mib": 346,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T10:23:01.088029+00:00",
+            "memory_mib": 366,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:03.126814+00:00",
+            "memory_mib": 340,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:05.173737+00:00",
+            "memory_mib": 436,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:07.224933+00:00",
+            "memory_mib": 436,
+            "utilization_pct": 99
+          },
+          {
+            "utc": "2026-11-30T10:23:09.272142+00:00",
+            "memory_mib": 436,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:11.313504+00:00",
+            "memory_mib": 436,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:13.357172+00:00",
+            "memory_mib": 92,
+            "utilization_pct": 0
+          },
+          {
+            "utc": "2026-11-30T10:23:15.401381+00:00",
+            "memory_mib": 594,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:17.453077+00:00",
+            "memory_mib": 582,
+            "utilization_pct": 96
+          },
+          {
+            "utc": "2026-11-30T10:23:19.497225+00:00",
+            "memory_mib": 594,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:21.548324+00:00",
+            "memory_mib": 582,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:23.601771+00:00",
+            "memory_mib": 594,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:25.645135+00:00",
+            "memory_mib": 594,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:27.698491+00:00",
+            "memory_mib": 114,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:29.747896+00:00",
+            "memory_mib": 594,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:31.790630+00:00",
+            "memory_mib": 582,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:33.853546+00:00",
+            "memory_mib": 594,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:35.899930+00:00",
+            "memory_mib": 582,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:37.943500+00:00",
+            "memory_mib": 594,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:39.995100+00:00",
+            "memory_mib": 624,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:42.041140+00:00",
+            "memory_mib": 594,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:44.081501+00:00",
+            "memory_mib": 582,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:46.122664+00:00",
+            "memory_mib": 594,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:48.177580+00:00",
+            "memory_mib": 594,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:50.229105+00:00",
+            "memory_mib": 582,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:52.270929+00:00",
+            "memory_mib": 594,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:54.313437+00:00",
+            "memory_mib": 494,
+            "utilization_pct": 56
+          },
+          {
+            "utc": "2026-11-30T10:23:56.375574+00:00",
+            "memory_mib": 500,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:23:58.436483+00:00",
+            "memory_mib": 494,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:00.479306+00:00",
+            "memory_mib": 494,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:02.532552+00:00",
+            "memory_mib": 500,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:04.581765+00:00",
+            "memory_mib": 500,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T10:24:06.638134+00:00",
+            "memory_mib": 522,
+            "utilization_pct": 48
+          },
+          {
+            "utc": "2026-11-30T10:24:08.691651+00:00",
+            "memory_mib": 534,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:10.735855+00:00",
+            "memory_mib": 534,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:12.775764+00:00",
+            "memory_mib": 522,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:14.818877+00:00",
+            "memory_mib": 534,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:16.880887+00:00",
+            "memory_mib": 534,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T10:24:18.926368+00:00",
+            "memory_mib": 470,
+            "utilization_pct": 0
+          },
+          {
+            "utc": "2026-11-30T10:24:20.976038+00:00",
+            "memory_mib": 476,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:23.031975+00:00",
+            "memory_mib": 476,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:25.074880+00:00",
+            "memory_mib": 470,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:27.115044+00:00",
+            "memory_mib": 476,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:29.157667+00:00",
+            "memory_mib": 476,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:31.199372+00:00",
+            "memory_mib": 470,
+            "utilization_pct": 0
+          },
+          {
+            "utc": "2026-11-30T10:24:33.243999+00:00",
+            "memory_mib": 476,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:35.284182+00:00",
+            "memory_mib": 476,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:37.346786+00:00",
+            "memory_mib": 470,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:39.397062+00:00",
+            "memory_mib": 470,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T10:24:41.452403+00:00",
+            "memory_mib": 474,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:43.496555+00:00",
+            "memory_mib": 476,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:45.549178+00:00",
+            "memory_mib": 470,
+            "utilization_pct": 91
+          },
+          {
+            "utc": "2026-11-30T10:24:47.595458+00:00",
+            "memory_mib": 476,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:49.641453+00:00",
+            "memory_mib": 476,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:51.690291+00:00",
+            "memory_mib": 470,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T10:24:53.730343+00:00",
+            "memory_mib": 470,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:55.786814+00:00",
+            "memory_mib": 534,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:57.831893+00:00",
+            "memory_mib": 522,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:24:59.870128+00:00",
+            "memory_mib": 534,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:01.921103+00:00",
+            "memory_mib": 522,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:03.964871+00:00",
+            "memory_mib": 534,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:06.012361+00:00",
+            "memory_mib": 534,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:08.051352+00:00",
+            "memory_mib": 376,
+            "utilization_pct": 56
+          },
+          {
+            "utc": "2026-11-30T10:25:10.108234+00:00",
+            "memory_mib": 534,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:12.156216+00:00",
+            "memory_mib": 522,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:14.199331+00:00",
+            "memory_mib": 534,
+            "utilization_pct": 98
+          },
+          {
+            "utc": "2026-11-30T10:25:16.246195+00:00",
+            "memory_mib": 530,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:18.298281+00:00",
+            "memory_mib": 522,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:20.346529+00:00",
+            "memory_mib": 558,
+            "utilization_pct": 98
+          },
+          {
+            "utc": "2026-11-30T10:25:22.391238+00:00",
+            "memory_mib": 582,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:24.436388+00:00",
+            "memory_mib": 594,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:26.479370+00:00",
+            "memory_mib": 582,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:28.523999+00:00",
+            "memory_mib": 594,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:30.570333+00:00",
+            "memory_mib": 594,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:32.624037+00:00",
+            "memory_mib": 582,
+            "utilization_pct": 97
+          },
+          {
+            "utc": "2026-11-30T10:25:34.691309+00:00",
+            "memory_mib": 620,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:36.729846+00:00",
+            "memory_mib": 608,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:38.778008+00:00",
+            "memory_mib": 620,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:40.833789+00:00",
+            "memory_mib": 608,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:42.892922+00:00",
+            "memory_mib": 620,
+            "utilization_pct": 94
+          },
+          {
+            "utc": "2026-11-30T10:25:44.946407+00:00",
+            "memory_mib": 620,
+            "utilization_pct": 90
+          },
+          {
+            "utc": "2026-11-30T10:25:46.987526+00:00",
+            "memory_mib": 636,
+            "utilization_pct": 14
+          },
+          {
+            "utc": "2026-11-30T10:25:49.027253+00:00",
+            "memory_mib": 382,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:51.067578+00:00",
+            "memory_mib": 376,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:53.135128+00:00",
+            "memory_mib": 376,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:55.184386+00:00",
+            "memory_mib": 376,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:25:57.231536+00:00",
+            "memory_mib": 382,
+            "utilization_pct": 99
+          },
+          {
+            "utc": "2026-11-30T10:25:59.273426+00:00",
+            "memory_mib": 494,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:26:01.321777+00:00",
+            "memory_mib": 494,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:26:03.369525+00:00",
+            "memory_mib": 500,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:26:05.428826+00:00",
+            "memory_mib": 494,
+            "utilization_pct": 100
+          },
+          {
+            "utc": "2026-11-30T10:26:07.478707+00:00",
+            "memory_mib": 494,
+            "utilization_pct": 95
+          },
+          {
+            "utc": "2026-11-30T10:26:09.520430+00:00",
+            "memory_mib": 500,
+            "utilization_pct": 100
+          }
+        ]
+      },
+      "mesh_vertices": 28563,
+      "mesh_faces": 53839,
+      "output_sha256": {
+        "fused.ply": "475a2d6ed474261046bbc2b6030b19252d5630110ba584a9af8db6ed7c4154ad",
+        "mesh.ply": "278b5cb58775708a259a349f7c79e6ba957cc63dc72b55538b63f22a5274e598"
+      }
+    }
+  }
+}

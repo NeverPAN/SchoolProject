@@ -6,18 +6,18 @@
 | --- | --- |
 | 研究对象 | SchoolProject 图片三维重建系统 |
 | 已合入源码基线 | GitHub `main`，`21db7bb8766fb30a3dce611b25a4d707151c787a`。含工作台、网格质量门槛、Worker 配置冻结、诊断恢复及离线独立几何评测 |
-| 报告更新 | 2026 年 11 月 30 日。当前实现、历史实验与本地新增证据。Pipes 单卡重建及后续可见区域核查为本地实验 |
+| 报告更新 | 2026 年 11 月 30 日。当前实现、历史实验，以及本地 Pipes 的激光扫描对照、可见性分解和 1200／1600 px 单因素实验 |
 | 署名 | 综设项目组。正式投稿时以经确认的成员、单位和贡献声明为准 |
 
 ## 摘要
 
-多视角摄影测量面临未观测表面的不可辨识、稠密推断耗时、局部更新坐标一致性与结果可追溯性等问题。系统使用 COLMAP 进行增量式运动恢复结构、PatchMatch 多视图立体和 Poisson 网格化，以任务冻结配置、内容校验的阶段检查点和事务发布关联输入与产物。局部更新在冻结的父坐标系内注册新照片，通过多视图深度一致性筛选补点，并以重叠叠接和接地边缘门槛发布补丁。历史双 A800 在 Bridge 与 South 的稠密阶段获得约 1.988 倍和 1.966 倍的中位加速。另用本地 RTX 4050 重建 ETH3D Pipes 的全部 14 张照片，与独立激光扫描对照。2 cm 下，点云全扫描完整度为 21.99%，限于至少两视角可见区域时为 22.20%。全部照片画面外的点仅占评测扫描的 0.0113%。该轮覆盖不足主要来自已有多视角观测区域的未达容差，后续需做深度估计、融合和分辨率的配对消融。
+多视角摄影测量面临未观测表面的不可辨识、稠密推断耗时、局部更新坐标一致性与结果可追溯性等问题。系统使用 COLMAP 进行增量式运动恢复结构、PatchMatch 多视图立体和 Poisson 网格化，以任务冻结配置、内容校验的阶段检查点和事务发布关联输入与产物。局部更新在冻结的父坐标系内注册新照片，通过多视图深度一致性筛选补点，并以重叠叠接和接地边缘门槛发布补丁。历史双 A800 在 Bridge 与 South 的稠密阶段获得约 1.988 倍和 1.966 倍的中位加速。本地 RTX 4050 使用 ETH3D Pipes 的全部 14 张照片和独立激光扫描，验证覆盖不足主要来自多视角可见区域。复用稀疏模型，将稠密长边由 1200 提高到 1600 px，2 cm 下共同可见区的点云完整度由 22.20% 升至 23.66%，F-score 由 34.22% 升至 36.33%，去畸变至网格四阶段耗时增加 38.92%。本地对照量化了分辨率带来的有限几何收益和计算成本。
 
 **关键词** 多视角立体，摄影测量，增量重建，Screened Poisson，可追溯发布，质量评价
 
 ## Abstract
 
-SchoolProject uses COLMAP-based structure from motion, PatchMatch stereo and screened Poisson meshing, with frozen execution settings, content-verified checkpoints and versioned publication. Local updates register new images in the fixed parent frame and publish a point cloud or an overlapping mesh patch subject to evidence and seam checks. Archived dual-GPU runs achieved median dense-stage speedups of 1.988× and 1.966× on Bridge and South. A separate RTX 4050 run reconstructed all 14 ETH3D Pipes images and was evaluated against an independent laser scan. At 2 cm, fused-cloud completeness was 21.99% across the evaluation scan and 22.20% among points supported by at least two reference-depth views. About 0.0113% of the evaluated scan points fell outside every input frame. The remaining coverage deficit motivates controlled tests of depth estimation, fusion and resolution.
+SchoolProject uses COLMAP-based structure from motion, PatchMatch stereo and screened Poisson meshing, with frozen execution settings, content-verified checkpoints and versioned publication. Local updates register new images in the fixed parent frame and publish a point cloud or an overlapping mesh patch subject to evidence and seam checks. Archived dual-GPU runs achieved median dense-stage speedups of 1.988× and 1.966× on Bridge and South. A separate RTX 4050 study reconstructed all 14 ETH3D Pipes images and found that most coverage gaps lay in regions visible from multiple input views. With the sparse model fixed, increasing the dense long edge from 1200 to 1600 px improved visible-region point-cloud completeness from 22.20% to 23.66% and F-score from 34.22% to 36.33% at 2 cm. Runtime from undistortion through meshing increased by 38.92% in this single paired trial.
 
 **Keywords** multi-view stereo, incremental reconstruction, surface reconstruction, reproducibility, uncertainty
 
@@ -207,7 +207,7 @@ D4 对补丁顶点取局部融合点云最近 RGB，距离阈值为局部中位�
 | 历史留出评分 | Bridge #28 的稠密训练之外的 5 张照片参与留出深度构造，其中 2 张为核心报告视角。共享稀疏标定 | 局部覆盖和深度代理差异 |
 | 历史真实浏览器 | 候选站由较早的 `b5b70db` 提供前端，真实 South 36 张 + 4 张补照片 | 真实主链路、区域裁剪、局部提交与无增量拒绝 |
 | 当前本机复核 | Windows 源码、自动化测试、归档 JSON 算术复核 | 当前实现与回归状态、历史数字可重算性 |
-| 本地 Pipes 扫描对照 | 14 张 ETH3D 去畸变照片，RTX 4050 Laptop GPU、CUDA COLMAP 3.13.0、稠密长边 1200 px，独立激光扫描和官方深度 | 单卡实拍建模可行性、独立几何分数和可见区域缺失 |
+| 本地 Pipes 扫描对照 | 14 张 ETH3D 去畸变照片，RTX 4050 Laptop GPU、CUDA COLMAP 3.13.0，独立激光扫描及官方深度。复用稀疏模型，比较稠密长边 1200 与 1600 px | 单卡实拍建模可行性、可见区域缺失与分辨率的质量、耗时、显存取舍 |
 
 Bridge 归档前 100 张原始图像为 6048×4032，输入约 920.6 MB（十进制）。South 40 张见官方例子，历史还使用了 36+4 的派生协议。两者与 Pipes 的样本、分辨率、模型和设备分别记录。Pipes 走本地 COLMAP CLI，当前应用的发布和恢复另由本地回归核验。集群运行版本以各服务器的运行清单为准。 [环境记录](../environment-report.md) · [输入哈希](../phase2-evidence/bridge100.sha256) · [浏览器清单](../integrated-acceptance-evidence/browser-e2e/manifest.json) · [Pipes 实跑](26-eth3d-pipes-4050.md)
 
@@ -221,7 +221,7 @@ Bridge 归档前 100 张原始图像为 6048×4032，输入约 920.6 MB（十进
 | 二维近点支撑 | 网格遮罩与膨胀后点云遮罩的交集除网格遮罩。与三维质心近邻支撑、面积加权诊断及独立真值的分母不同。 |
 | 贴图面率 | 有照片纹理的面数除总面数。受网格三角数量、划分和 UV 判定影响。 |
 | 留出深度与覆盖 | 在冻结的有效像素集统计覆盖。对固定共同射线 $A$ 报告 $\mathrm{median}_{u\in A}\lvert z_{\rm pred}(u)-z_{\rm holdout}(u)\rvert$ 和 P90。留出图不在相关稠密训练/源图库，仍共享稀疏标定。 |
-| 独立几何精度、完整度和 F-score | 对独立扫描在同一固定坐标下查询双向最近样本距离。点云按点数，网格按表面积均匀采样，阈值预先指定。完整度另按官方深度支持的可见性分组。 |
+| 独立几何精度、完整度和 F-score | 对独立扫描在同一固定坐标下查询双向最近样本距离。点云按点数，网格按表面积均匀采样，阈值预先指定。分辨率对照使用深度支持的共同可见参考及一致的预测范围规则。 |
 | 缝宽与边缘风险 | 接地和悬空边缘分别记录，指标为到留存父顶点的距离。报告范围、中位、最大、样本数和判定。 |
 | 可追溯 | 比较输入、父产物和下载文件 SHA-256。哈希一致回答文件一致性。 |
 
@@ -333,13 +333,24 @@ trim 9 相较基线的上部近点像素增加约 39.1%，并提高保留的面�
 
 多视角可见并且距离超过阈值的点，可能对应缺少几何或几何偏差。发现的大量缺失在融合点云阶段已存在。将可见性深度容差从 1 cm 改至 5 cm，上表多视角结果在两位小数精度下保持一致。该诊断仅适用于既有评测扫描，局部点计数依赖扫描密度。 [可见性分解](27-eth3d-pipes-visible-coverage.md) · [ETH3D 深度与相机模型](https://www.eth3d.net/documentation)
 
+### 5.7 Pipes 稠密分辨率单因素对照
+
+复用第 5.6 节照片、稀疏模型和扫描对齐。仅把去畸变、PatchMatch、融合采用的稠密图像长边从 1200 调为 1600 px。共同分母为同一批 **11,372,580 个至少两视角支持可见的扫描点**。为在同一区域定义双向 F-score，在 10 cm 范围内把预测分配给最近扫描点。能关联到可见区外的预测划出该区，其余保留，无近邻支持的部分计入预测分母。两个方向均在裁选后的参考和预测上计算。
+
+| 2 cm 几何容差 | 完整度 1200 → 1600 | F-score 1200 → 1600 |
+| --- | ---: | ---: |
+| 融合点云 | 22.20% → 23.66% | 34.22% → 36.33% |
+| Poisson 网格 | 18.91% → 21.40% | 27.14% → 29.40% |
+
+去畸变、PatchMatch、融合和网格四阶段总和由 **213.88 s** 增至 **297.11 s**（+38.92%）。PatchMatch 期间整卡显存最高采样值从 **436 MiB** 升至 **636 MiB**。点云在较宽容差下完整度仅小幅提升，网格的完整度和 F-score 提高，但精度在三档容差下均下降。两臂各一次，时间波动与跨场景收益仍待量化。 [逐阈值与资源记录](28-eth3d-pipes-resolution-ablation.md)
+
 ## 6 讨论与有效性边界
 
 | 结论层次 | 可支持的主张 | 仍缺的证据 |
 | --- | --- | --- |
 | 主重建与工程 | 历史真实主链路、当前本地 Worker 回归及 4050 的真实 Pipes CLI 重建各有证据 | 在当前应用 Worker 下复跑真实 GPU 链路，核对发布环境与产物 |
 | 加速 | 两个固定条件的双卡稠密中位接近 2 倍。C01 组合的单次对照更快 | 更多场景/负载、可分离的三个因素、统一质量非劣协议 |
-| Pipes 独立几何 | 缩小至多视角可见分母后，完整度仍低。1200 px 的 4050 跑次没有观察到显存耗尽 | 深度估计、融合与分辨率的单因素对照，其他场景的独立参考 |
+| Pipes 独立几何 | 1600 px 提高了该次对照的覆盖与 F-score，点云 2 cm 完整度仍约 24%。两组均在本地跑通 | 重复跑次与跨场景独立参考，以及可单独归因的估深和融合对照 |
 | 顶部 | 改变 trim 会显著改变上部保留代理，缺少高位相机得到高度证据支持 | 高角度新图或外部参考表面，以及真正的射线可见性 |
 | 局部点云 | 父坐标和父点前缀守卫有效；可对两个场景产生可信度限定的局部候选 | 固定坐标的独立精度，支持点偏差和重复、空区、变化区的对照 |
 | 网格补丁 | 当前重叠与接地守卫在记录的三处实现了可追踪发布 | 连续面间距、双向覆盖、自交、开放边、父材质在导出后的一致性和视觉接缝 |
@@ -366,7 +377,7 @@ trim 9 相较基线的上部近点像素增加约 39.1%，并提高保留的面�
 
 本地独立几何评测、合成真值验证和现有参考资料核查见[第 25 篇](25-independent-geometry-evaluation.md)。
 
-Pipes 的全扫描对照已完成。复用同组照片、模型和扫描后的可见性分解见第 5.6 节。下一轮配对实验固定其多视角可见组和 2、5、10 cm 三档几何阈值。 [真实重建](26-eth3d-pipes-4050.md) · [可见性诊断](27-eth3d-pipes-visible-coverage.md)
+Pipes 的全扫描与可见性对照已完成，1200／1600 px 的单因素结果见第 5.7 节。后续配对实验可复用其多视角可见组、固定坐标变换和 2、5、10 cm 阈值，逐项诊断几何深度图、融合判据与网格化的贡献。 [真实重建](26-eth3d-pipes-4050.md) · [可见性诊断](27-eth3d-pipes-visible-coverage.md) · [分辨率对照](28-eth3d-pipes-resolution-ablation.md)
 
 **几何基准。** 离线工具对同一参考下的各候选共享相似变换 $S(X)=sRX+t$。Pipes 从输入相机位置求变换，在开始比较点云和网格前固定。后续母子版本也须共用变换，避免局部拟合吸收重建误差。预测样本 $P$、参考 $G$、预先指定阈值 $\epsilon$ 下，
 
@@ -389,7 +400,7 @@ $A_\epsilon$ 衡量预测中接近参考的比例，$C_\epsilon$ 衡量参考中
 - **补丁风险。** 用 BVH 最近三角面距离替代或交叉验证最近顶点代理。并列测试双向缝宽、焊接后的连通性、边界数量、重复面、自交、法向夹角与颜色差。单列悬空面积和外伸尾部；评估不同输入密度时对过度插值的敏感度。
 - **外观与误差分层。** 对同一个 GLB、同一相机位姿和固定光照同时记录外观亮度及相对源照片的颜色偏差。将原色渲染、图集清晰度、局部几何与色彩接缝分别评价。仅在几何指标可重复后再比较后续的局部重贴图或学习方法。
 
-以本地 Pipes 的多视角可见区域为固定分母，优先区分深度估计、融合和最终网格三个阶段的缺失，再做单因素分辨率验证。局部形状测试可逐步扩展到带平面、台阶、薄件和缺测洞的合成几何。两类实验分别记录其适用的几何和设备条件。
+本地 Pipes 的分辨率对照已量化一部分质量与成本变化。下一步可在固定多视角可见分母上区分深度估计、融合和网格三个阶段的缺失。局部形状测试可逐步扩展到带平面、台阶、薄件和缺测洞的合成几何。两类实验分别记录其适用的几何和设备条件。
 
 ## 8 可复现性、资料与代码可得性
 
@@ -408,7 +419,7 @@ python -X utf8 scripts/phase8_gui_test.py --screenshots data/local-frontend/rese
 
 | 项目 | 已记录的结果 |
 | --- | --- |
-| 当前本地后端 pytest | 212 项通过，其中 4 项覆盖可见性分组和证据统计。 |
+| 当前本地后端 pytest | 213 项通过，其中 5 项覆盖可见性分组、证据统计和共同范围的双向 F-score。 |
 | 前端 Node 测试、Vite 生产构建 | 工作台改版及后续回归的已记结果为 9 项 Node 测试和生产构建通过。 |
 | 历史浏览器夹具 | 通过。覆盖区域拖拽、错选和取消、队列重试、诊断提示、下载哈希及父子模型导航。 |
 | CPU 反例和独立几何 | 顶部候选和零接地反例已纳入回归。独立几何计算通过合成真值实测。 |
@@ -432,7 +443,7 @@ python -X utf8 scripts/phase8_gui_test.py --screenshots data/local-frontend/rese
 
 ## 9 结论
 
-当前 `main` 支持全量 COLMAP 重建、照片追加后的版本更新、现有网格区域提取、固定父系的局部融合及有质量门槛的补丁发布。Worker 执行冻结配置，有效检查点恢复已保存的质量证据。离线评测已从合成真值延伸到 Pipes 的实拍照片与独立激光扫描。历史双卡冷跑支持指定场景下的稠密加速。Pipes 的 2 cm 完整度在同一组模型的全扫描和多视角可见范围内均较低，已有观测区域的缺失是主要问题。下一阶段需要以固定参考与可见性分母比较稠密分辨率和融合参数，再核验几何及耗时收益。
+当前 `main` 支持全量 COLMAP 重建、照片追加后的版本更新、现有网格区域提取、固定父系的局部融合及有质量门槛的补丁发布。Worker 执行冻结配置，有效检查点恢复已保存的质量证据。离线评测已从合成真值延伸到 Pipes 的实拍照片与独立激光扫描。历史双卡冷跑支持指定场景下的稠密加速。Pipes 的两档分辨率对照表明，1600 px 的局部几何收益伴随明显的耗时增长。已有观测区域中的覆盖不足仍是主要问题。下一阶段以固定参考和可见性分母量化估深与融合的贡献，并在更多场景验证。
 
 ## 参考文献
 
