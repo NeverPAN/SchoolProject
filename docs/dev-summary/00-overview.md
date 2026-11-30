@@ -40,6 +40,7 @@
 | [26. RTX 4050 和 ETH3D Pipes 扫描对照](26-eth3d-pipes-4050.md) | 14 张真实照片、CUDA 稠密重建、相机对齐与独立激光扫描评分。 |
 | [27. Pipes 可见区域完整度](27-eth3d-pipes-visible-coverage.md) | 同一重建的画面外、单视角、多视角可见与不确定缺失分解。 |
 | [28. Pipes 稠密分辨率对照](28-eth3d-pipes-resolution-ablation.md) | 同一照片与稀疏模型，1200／1600 px 的可见区质量、耗时与显存。 |
+| [29. Pipes 可见区逐阶段诊断](29-eth3d-pipes-stage-coverage.md) | 同一可见扫描区内几何深度、融合点云和 Poisson 网格的覆盖变化及双向距离误差。 |
 
 ## 架构总图
 

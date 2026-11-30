@@ -177,17 +177,23 @@ def quality_rows(prediction_distances: np.ndarray, reference_distances: np.ndarr
     return rows
 
 
+def visible_prediction_mask(groups: np.ndarray, nearest: np.ndarray, nearest_index: np.ndarray) -> np.ndarray:
+    """Retain predictions assigned to the two-view reference and all unsupported predictions."""
+    nearby = np.isfinite(nearest)
+    keep = np.ones(len(nearest), dtype=bool)
+    keep[nearby] = groups[nearest_index[nearby]] == 2
+    return keep
+
+
 def score_visible_region(reference: np.ndarray, groups: np.ndarray, prediction: np.ndarray,
                          nearest: np.ndarray, nearest_index: np.ndarray, thresholds: list[float], bound: float) -> dict:
     """Constrain both directions to the visible reference domain, retaining unsupported predictions."""
     visible = groups == 2
-    nearby = np.isfinite(nearest)
-    keep = np.ones(len(prediction), dtype=bool)
-    keep[nearby] = visible[nearest_index[nearby]]
+    keep = visible_prediction_mask(groups, nearest, nearest_index)
     scoped_distances = cKDTree(prediction[keep]).query(reference[visible], workers=6, distance_upper_bound=bound)[0]
     return {"reference_count": int(visible.sum()), "prediction_count": int(keep.sum()),
             "excluded_near_unconfirmed_reference_count": int((~keep).sum()),
-            "unsupported_prediction_count_kept": int((~nearby).sum()),
+            "unsupported_prediction_count_kept": int((~np.isfinite(nearest)).sum()),
             "thresholds": quality_rows(nearest[keep], scoped_distances, thresholds)}
 
 
