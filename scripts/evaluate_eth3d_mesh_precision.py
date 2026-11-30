@@ -73,7 +73,7 @@ def main():
             results[tag] = score(work / f"{tag}.ply")
         for tag in args.filter_base:
             mesh = trimesh.load(work / f"{tag}.ply", process=False)
-            face_ratios = cloud_support.face_ratios(mesh.triangles)
+            face_ratios = cloud_support.face_ratios(mesh)
             for factor in args.radius_factor:
                 label = f"{tag}-support-{factor:g}"
                 path = work / f"{label}.ply"

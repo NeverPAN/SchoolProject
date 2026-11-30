@@ -6,18 +6,18 @@
 | --- | --- |
 | 研究对象 | SchoolProject 图片三维重建系统 |
 | 已合入源码基线 | GitHub `main`，`21db7bb8766fb30a3dce611b25a4d707151c787a`。含工作台、网格质量门槛、Worker 配置冻结、诊断恢复及离线独立几何评测 |
-| 报告更新 | 2026 年 11 月 30 日。当前实现、历史实验，以及本地 Pipes 的覆盖诊断、网格精度退化定位和点云支撑修复 |
+| 报告更新 | 2026 年 11 月 30 日。当前实现、历史实验，以及本地 Pipes 的网格精度定位、方向感知支撑与耗时复核 |
 | 署名 | 综设项目组。正式投稿时以经确认的成员、单位和贡献声明为准 |
 
 ## 摘要
 
-多视角摄影测量面临未观测表面的不可辨识、稠密推断耗时、局部更新坐标一致性与结果可追溯性等问题。系统使用 COLMAP 进行增量式运动恢复结构、PatchMatch 多视图立体和 Poisson 网格化，以任务冻结配置、内容校验的阶段检查点和事务发布关联输入与产物。局部更新在冻结的父坐标系内注册新照片，通过多视图深度一致性筛选补点，并以重叠叠接和接地边缘门槛发布补丁。历史双 A800 在 Bridge 与 South 的稠密阶段获得约 1.988 倍和 1.966 倍的中位加速。本地 RTX 4050 用 ETH3D Pipes 的 14 张照片和独立激光扫描进行对照。固定稀疏模型，将稠密长边由 1200 提高到 1600 px，2 cm 下共同可见区的点云完整度由 22.20% 升至 23.66%，F-score 由 34.22% 升至 36.33%，去畸变至网格耗时增加 38.92%。两组的初始光度深度在 2 cm 下达到 64.87% 和 68.75% 的完整度，几何重估与筛选使之净降 31.72 和 35.26 个百分点，同时提高预测精度。同次几何估深的逐规则对照显示，将最少一致源视角从 2 降到 1，能够恢复最多的可见覆盖，2 cm 下深度图完整度分别增加 16.44 和 16.57 个百分点。相同融合与网格参数下，放宽门槛提高了两档融合点云 F-score，固定原网格参数时，2 cm 网格 F-score 随分辨率出现相反变化。固定点云后调整 Poisson 深度并限制无输入点支撑的面，1600 px 门槛 1 网格精度由 32.97% 提高到 57.64%，F-score 从 30.38% 提高到 41.94%。
+多视角摄影测量面临未观测表面的不可辨识、稠密推断耗时、局部更新坐标一致性与结果可追溯性等问题。系统使用 COLMAP 进行增量式运动恢复结构、PatchMatch 多视图立体和 Poisson 网格化，以任务冻结配置、内容校验的阶段检查点和事务发布关联输入与产物。局部更新在冻结的父坐标系内注册新照片，通过多视图深度一致性筛选补点，并以重叠叠接和接地边缘门槛发布补丁。历史双 A800 在 Bridge 与 South 的稠密阶段获得约 1.988 倍和 1.966 倍的中位加速。本地 RTX 4050 用 ETH3D Pipes 的 14 张照片和独立激光扫描进行对照。固定稀疏模型，将稠密长边由 1200 提高到 1600 px，2 cm 下共同可见区的点云完整度由 22.20% 升至 23.66%，F-score 由 34.22% 升至 36.33%，去畸变至网格耗时增加 38.92%。两组的初始光度深度在 2 cm 下达到 64.87% 和 68.75% 的完整度，几何重估与筛选使之净降 31.72 和 35.26 个百分点，同时提高预测精度。同次几何估深的逐规则对照显示，将最少一致源视角从 2 降到 1，能够恢复最多的可见覆盖，2 cm 下深度图完整度分别增加 16.44 和 16.57 个百分点。相同融合与网格参数下，放宽门槛提高了两档融合点云 F-score，固定原网格参数时，2 cm 网格 F-score 随分辨率出现相反变化。固定点云后调整 Poisson 深度并限制无输入点支撑的面，1600 px 门槛 1 网格精度由 32.97% 提高到 57.64%，F-score 从 30.38% 提高到 41.94%。随后在相同网格初始解上按法向加权支撑距离，1600 px 精度提升到 58.81%，本地筛选的中位数耗时约增加 0.10 秒。
 
 **关键词** 多视角立体，摄影测量，增量重建，Screened Poisson，可追溯发布，质量评价
 
 ## Abstract
 
-SchoolProject uses COLMAP-based structure from motion, PatchMatch stereo and screened Poisson meshing, with frozen execution settings, content-verified checkpoints and versioned publication. Local updates register new images in the fixed parent frame and publish a point cloud or an overlapping mesh patch subject to evidence and seam checks. Archived dual-GPU runs achieved median dense-stage speedups of 1.988× and 1.966× on Bridge and South. A local RTX 4050 study compared reconstructions from all 14 ETH3D Pipes images with an independent laser scan. With the sparse model fixed, increasing the dense long edge from 1200 to 1600 px improved visible-region point-cloud completeness from 22.20% to 23.66% and F-score from 34.22% to 36.33% at 2 cm. Runtime from undistortion through meshing increased by 38.92%. Initial photometric depths reached 64.87% and 68.75% completeness at the same tolerance. Geometric re-estimation and filtering reduced completeness by 31.72 and 35.26 percentage points while improving prediction precision. In a same-sweep audit, lowering the required number of consistent source views from two to one restored the most coverage of the tested changes, adding 16.44 and 16.57 percentage points at 2 cm. With the mesher fixed, the 2 cm mesh F-score changed in opposite directions at the two resolutions. On the same 1600 px fused cloud with one required source view, increasing Poisson depth and removing unsupported faces raised mesh precision from 32.97% to 57.64% and F-score from 30.38% to 41.94%.
+SchoolProject uses COLMAP-based structure from motion, PatchMatch stereo and screened Poisson meshing, with frozen execution settings, content-verified checkpoints and versioned publication. Local updates register new images in the fixed parent frame and publish a point cloud or an overlapping mesh patch subject to evidence and seam checks. Archived dual-GPU runs achieved median dense-stage speedups of 1.988× and 1.966× on Bridge and South. A local RTX 4050 study compared reconstructions from all 14 ETH3D Pipes images with an independent laser scan. With the sparse model fixed, increasing the dense long edge from 1200 to 1600 px improved visible-region point-cloud completeness from 22.20% to 23.66% and F-score from 34.22% to 36.33% at 2 cm. Runtime from undistortion through meshing increased by 38.92%. Initial photometric depths reached 64.87% and 68.75% completeness at the same tolerance. Geometric re-estimation and filtering reduced completeness by 31.72 and 35.26 percentage points while improving prediction precision. In a same-sweep audit, lowering the required number of consistent source views from two to one restored the most coverage of the tested changes, adding 16.44 and 16.57 percentage points at 2 cm. With the mesher fixed, the 2 cm mesh F-score changed in opposite directions at the two resolutions. On the same 1600 px fused cloud with one required source view, increasing Poisson depth and removing unsupported faces raised mesh precision from 32.97% to 57.64% and F-score from 30.38% to 41.94%. Directional support on the same Poisson output raised precision further to 58.81%, adding about 0.10 s to median filtering time.
 
 **Keywords** multi-view stereo, incremental reconstruction, surface reconstruction, reproducibility, uncertainty
 
@@ -404,6 +404,12 @@ trim 9 相较基线的上部近点像素增加约 39.1%，并提高保留的面�
 
 修复只对相同点云重建网格，在本机 CPU 完成。原 1600 px PatchMatch 的显存最高采样值为 636 MiB，约为 6141 MiB 的 10.36%。这组证据支持优先修正当前网格外插和分辨率配置。算法仍受融合点云质量影响，配置仅在一个场景中验证。 [硬件记录](28-eth3d-pipes-resolution-ablation.md)
 
+### 5.13 方向感知的低开销网格支撑
+
+在第 5.12 节修复版使用的同一份 Poisson 输出和融合点云上，将面探针到最近点的距离分解为切向与法向分量。沿法向的距离乘以 3，组合距离由局部点间距归一化，门槛为 2.65。共享顶点和边中点只查询一次。1600 px 的 2 cm 精度从 **57.64% 升至 58.81%**，完整度从 **32.96% 升至 32.97%**，F-score 从 **41.94% 升至 42.25%**。1200 px 的对应结果从 **60.52%／30.69%／40.73%** 升至 **63.65%／30.85%／41.55%**。5 cm 下两档 F-score 也提高，1600 px 在 10 cm 下略降 0.02 个百分点。 [调优方法与结果](34-eth3d-pipes-fast-mesh-refinement.md)
+
+固定 1600 px 的未裁剪网格和点云，交替执行两种支撑筛选五次，分别得到 **2.32 和 2.41 秒**的单次命令墙钟中位数。该改动复用原 Poisson 结果，耗时差约 0.10 秒。在本次配对中，删小组件、顶点投影和按融合贡献视角硬筛点未能同时提高 2 cm 精度、完整度和 F-score。参数依据一个场景选择，适用性仍需冻结参数后跨场景验证。 [质量与计时原始数据](../geometry-evaluation-evidence/eth3d-pipes-4050-fast-mesh-refinement.json)
+
 ## 6 讨论与有效性边界
 
 | 结论层次 | 可支持的主张 | 仍缺的证据 |
@@ -437,7 +443,7 @@ trim 9 相较基线的上部近点像素增加约 39.1%，并提高保留的面�
 
 本地独立几何评测、合成真值验证和现有参考资料核查见[第 25 篇](25-independent-geometry-evaluation.md)。
 
-Pipes 的全扫描、分辨率和逐阶段诊断见第 5.6 至 5.12 节。固定点云的实测已验证点云支撑有助于抑制部分误差较大的外插面。后续可保持选定参数，并在不同场景用独立扫描、近三角面距离和连通性指标复核，判断是否适合进入 Worker 的候选选择。若调整的是估深过程中的几何代价权重，则需冻结光度初始化，另设配对跑次。 [逐规则归因](31-eth3d-pipes-patchmatch-filter-rules.md) · [点云和网格对照](32-eth3d-pipes-support-fusion-mesh.md)
+Pipes 的全扫描、分辨率和逐阶段诊断见第 5.6 至 5.13 节。固定点云的实测已验证点云支撑有助于抑制部分误差较大的外插面。后续可保持选定参数，并在不同场景用独立扫描、近三角面距离和连通性指标复核，判断是否适合进入 Worker 的候选选择。若调整的是估深过程中的几何代价权重，则需冻结光度初始化，另设配对跑次。 [逐规则归因](31-eth3d-pipes-patchmatch-filter-rules.md) · [点云和网格对照](32-eth3d-pipes-support-fusion-mesh.md)
 
 **几何基准。** 离线工具对同一参考下的各候选共享相似变换 $S(X)=sRX+t$。Pipes 从输入相机位置求变换，在开始比较点云和网格前固定。后续母子版本也须共用变换，避免局部拟合吸收重建误差。预测样本 $P$、参考 $G$、预先指定阈值 $\epsilon$ 下，
 
@@ -479,7 +485,7 @@ python -X utf8 scripts/phase8_gui_test.py --screenshots data/local-frontend/rese
 
 | 项目 | 已记录的结果 |
 | --- | --- |
-| 当前本地后端 pytest | 222 项通过，含新增的不受整体模型尺度影响的网格支撑裁剪验证。 |
+| 当前本地后端 pytest | 226 项通过，涵盖共享探针等价性、方向加权及辅助候选的合成验证。 |
 | 前端 Node 测试、Vite 生产构建 | 工作台改版及后续回归的已记结果为 9 项 Node 测试和生产构建通过。 |
 | 历史浏览器夹具 | 通过。覆盖区域拖拽、错选和取消、队列重试、诊断提示、下载哈希及父子模型导航。 |
 | CPU 反例和独立几何 | 顶部候选和零接地反例已纳入回归。独立几何计算通过合成真值实测。 |
@@ -503,7 +509,7 @@ python -X utf8 scripts/phase8_gui_test.py --screenshots data/local-frontend/rese
 
 ## 9 结论
 
-当前 `main` 支持全量 COLMAP 重建、照片追加后的版本更新、现有网格区域提取、固定父系的局部融合及有质量门槛的补丁发布。Worker 执行冻结配置，有效检查点恢复已保存的质量证据。历史双卡冷跑支持指定场景下的稠密加速。Pipes 的独立扫描对照表明，1600 px 的局部几何收益伴随明显的耗时增长。以 2 cm 容差追踪共同可见点时，最终网格缺失的 81.51% 至 83.12% 在几何深度、融合、网格三个阶段均未达到容差。融合和网格生成继续造成可量化的损失。在 2 cm 容差下，初始光度估深已有 31.25% 至 35.13% 的参考点未命中，几何处理又净损失 31.72 至 35.26 个百分点。同次筛选对照中，最少一致源视角从 2 降为 1 恢复的覆盖最多，增加了 16.44 和 16.57 个百分点，并使深度预测精度下降。点云和网格实跑表明，该门槛在两档均改善融合点云覆盖与 F-score，但在 2 cm 下只改善 1200 px 网格的 F-score。1600 px 网格精度损失超过覆盖收益对 F-score 的提升，固定点云后，Poisson 深度与基于局部点间距的支撑裁剪可同时改善 Pipes 两档的 2 cm 预测精度和完整度。该离线候选仍需跨场景与拓扑验收。
+当前 `main` 支持全量 COLMAP 重建、照片追加后的版本更新、现有网格区域提取、固定父系的局部融合及有质量门槛的补丁发布。Worker 执行冻结配置，有效检查点恢复已保存的质量证据。历史双卡冷跑支持指定场景下的稠密加速。Pipes 的独立扫描对照表明，1600 px 的局部几何收益伴随明显的耗时增长。以 2 cm 容差追踪共同可见点时，最终网格缺失的 81.51% 至 83.12% 在几何深度、融合、网格三个阶段均未达到容差。融合和网格生成继续造成可量化的损失。在 2 cm 容差下，初始光度估深已有 31.25% 至 35.13% 的参考点未命中，几何处理又净损失 31.72 至 35.26 个百分点。同次筛选对照中，最少一致源视角从 2 降为 1 恢复的覆盖最多，增加了 16.44 和 16.57 个百分点，并使深度预测精度下降。点云和网格实跑表明，该门槛在两档均改善融合点云覆盖与 F-score，但在 2 cm 下只改善 1200 px 网格的 F-score。1600 px 网格精度损失超过覆盖收益对 F-score 的提升，固定点云后，Poisson 深度与基于局部点间距的支撑裁剪可同时改善 Pipes 两档的 2 cm 预测精度和完整度。方向感知支撑进一步提高两档 2 cm 精度，筛选耗时基本相当。离线候选仍需跨场景与拓扑验收。
 
 ## 参考文献
 

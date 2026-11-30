@@ -48,6 +48,8 @@ Screened Poisson 从带法向的点集估计连续隐函数，并使用稀疏点
 
 ## 复算与产物
 
+第 34 篇在相同 Poisson 输出上进一步对比了方向感知支撑的精度与耗时。 [低开销精度调优](34-eth3d-pipes-fast-mesh-refinement.md)
+
 在 Windows 本地从仓库根目录执行。源点云使用第 32 篇的融合结果，`baseline.ply` 使用同一臂原始 Poisson 网格。其它同场配对的参数和文件摘要记录在归档数据中。
 
 ```powershell
