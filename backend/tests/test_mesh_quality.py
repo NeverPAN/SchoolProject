@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import struct
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -72,18 +73,89 @@ def test_support_metrics_samples_huge_meshes(cloud, tmp_path):
     assert metrics["mesh_faces_total"] > 20000
 
 
-def test_choose_mesh_candidate_prefers_support_without_extrapolation():
-    conservative = {"supported_face_fraction": 0.80, "unsupported_face_fraction": 0.20}
-    aggressive = {"supported_face_fraction": 0.85, "unsupported_face_fraction": 0.21}
+@pytest.mark.parametrize("top", [0.60, 0.65])
+def test_choose_mesh_candidate_prefers_support_without_extrapolation(top):
+    conservative = {"supported_face_fraction": 0.80, "unsupported_face_fraction": 0.20,
+                    "bands": {"top": 0.60}}
+    aggressive = {"supported_face_fraction": 0.85, "unsupported_face_fraction": 0.21,
+                  "bands": {"top": top}}
     winner, _ = choose_mesh_candidate(conservative, aggressive)
     assert winner == "aggressive"
 
 
 def test_choose_mesh_candidate_rejects_extrapolation_growth():
-    conservative = {"supported_face_fraction": 0.80, "unsupported_face_fraction": 0.20}
-    aggressive = {"supported_face_fraction": 0.86, "unsupported_face_fraction": 0.30}  # +10pp
+    conservative = {"supported_face_fraction": 0.80, "unsupported_face_fraction": 0.20,
+                    "bands": {"top": 0.60}}
+    aggressive = {"supported_face_fraction": 0.86, "unsupported_face_fraction": 0.30,
+                  "bands": {"top": 0.65}}  # 无支撑 +10pp
     winner, reason = choose_mesh_candidate(conservative, aggressive)
     assert winner == "conservative" and "外插增长合格=False" in reason
+
+
+@pytest.mark.parametrize(("candidate_top", "expected_reason"), [
+    (0.40, "顶部支撑率下降"),
+    (None, "顶部支撑率不可比较"),
+])
+def test_choose_mesh_candidate_requires_non_decreasing_top_support(candidate_top, expected_reason):
+    conservative = {"supported_face_fraction": 0.70, "unsupported_face_fraction": 0.30,
+                    "bands": {"top": 0.60}}
+    aggressive = {"supported_face_fraction": 0.75, "unsupported_face_fraction": 0.25,
+                  "bands": {"top": candidate_top}}
+    winner, reason = choose_mesh_candidate(conservative, aggressive)
+    assert winner == "conservative"
+    assert expected_reason in reason
+
+
+def test_meshing_replaces_checkpoint_from_old_candidate_policy(tmp_path, cloud, monkeypatch):
+    import trimesh
+
+    from app.reconstruction import mesh_quality, pipeline
+    from app.reconstruction.manifest import read_manifest, write_manifest
+
+    ctx = pipeline.PipelineContext.__new__(pipeline.PipelineContext)
+    ctx.config = {"mode": "colmap"}
+    ctx.params = {"poisson_depth": 10}
+    ctx.poisson_threads = 4
+    ctx.poisson_trim = 10
+    ctx.checkpoints_dir = tmp_path / "checkpoints"
+    ctx.stage_fingerprints = {"STEREO_FUSION": "fused"}
+    ctx.job_inputs_sha = "inputs"
+    ctx.current_stage = "MESHING"
+    ctx.cancel_check = lambda: False
+    ctx.set_stage_running = ctx.set_stage_result = ctx.job_log = lambda *args, **kwargs: None
+    ctx.log_file = lambda stage: tmp_path / f"{stage}.log"
+    baseline = trimesh.creation.box(extents=[1, 1, 1]).export(file_type="ply")
+    candidate = trimesh.creation.box(extents=[2, 2, 2]).export(file_type="ply")
+    calls = []
+
+    def poisson(_, output, *args, trim, **kwargs):
+        calls.append(trim)
+        output.write_bytes(baseline if trim == 10 else candidate)
+
+    def support(path, *args, **kwargs):
+        if path.read_bytes() == baseline:
+            return {"supported_face_fraction": 0.70, "unsupported_face_fraction": 0.30, "bands": {"top": 0.60}}
+        return {"supported_face_fraction": 0.75, "unsupported_face_fraction": 0.25, "bands": {"top": 0.40}}
+
+    adapter = SimpleNamespace(use_gpu=True, version="test", poisson_meshing=poisson)
+    meshing = pipeline.ColmapPipeline(ctx, adapter)
+    stage = "MESHING"
+    stage_dir = ctx.checkpoints_dir / stage
+    stage_dir.mkdir(parents=True)
+    old_output = stage_dir / "meshed-poisson.ply"
+    old_output.write_bytes(candidate)
+    legacy_params = ctx.stage_params(stage)
+    legacy_params.pop("mesh_candidate_policy_version")
+    write_manifest(stage_dir, stage, legacy_params, ctx.stage_inputs(stage, ("STEREO_FUSION",)), [old_output])
+    monkeypatch.setattr(mesh_quality, "support_metrics", support)
+    monkeypatch.setattr(pipeline, "_filter_cloud_outliers", lambda *args: 0)
+
+    result = meshing._stage_meshing(cloud[0])
+    assert calls == [10, 9]
+    assert result.read_bytes() == baseline
+    assert read_manifest(stage_dir)["extra"]["decision"]["winner"] == "conservative"
+    assert meshing._stage_meshing(cloud[0]) == result
+    assert calls == [10, 9]
 
 
 def _camera_images_bin(path: Path, entries: list[tuple[tuple[float, float, float, float],

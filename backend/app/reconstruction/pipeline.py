@@ -49,6 +49,8 @@ PRESET_PARAMS = {
 
 
 POISSON_THREADS = 4
+# 裁定规则参与检查点指纹，恢复时须重算按旧规则选出的网格。
+MESH_CANDIDATE_POLICY_VERSION = 2
 SPARSE_MODEL_FILES = ("cameras.bin", "images.bin", "points3D.bin")
 
 
@@ -201,6 +203,8 @@ class PipelineContext:
             **({"poisson_depth": self.params["poisson_depth"], "poisson_threads": self.poisson_threads,
                 "poisson_trim": self.poisson_trim}
                if stage == "MESHING" else {}),
+            **({"mesh_candidate_policy_version": MESH_CANDIDATE_POLICY_VERSION}
+               if stage == "MESHING" and self.config.get("mode", "colmap") != "mock" else {}),
             **({"max_features": self.params["max_features"]} if stage == "FEATURE_EXTRACTION" else {}),
         }
 
@@ -498,6 +502,8 @@ class ColmapPipeline:
         ctx.set_stage_running(stage)
         out_ply = stage_dir / "meshed-poisson.ply"
         out_ply.unlink(missing_ok=True)
+        alt_ply = stage_dir / "meshed-poisson-alt.ply"
+        alt_ply.unlink(missing_ok=True)
         # 离群点过滤：远距离离群点会使 Poisson 八叉树覆盖巨大空域，耗时呈数量级增长
         mesh_input = fused_ply
         filtered = stage_dir / "fused-filtered.ply"
@@ -537,7 +543,6 @@ class ColmapPipeline:
             aggressive = None
             top_band = conservative.get("bands", {}).get("top")
             if top_band is not None and top_band < MESH_UPGRADE_TOP_BAND_THRESHOLD and ctx.poisson_trim > 8:
-                alt_ply = stage_dir / "meshed-poisson-alt.ply"
                 ctx.job_log(f"[{stage}] 上部支撑 {top_band:.3f} < {MESH_UPGRADE_TOP_BAND_THRESHOLD}，"
                             f"生成 trim={ctx.poisson_trim - 1} 候选")
                 try:
@@ -568,7 +573,7 @@ class ColmapPipeline:
             ctx.job_log(f"[{stage}] 质量诊断失败（不阻断）: {e}")
 
         ctx.write_stage_manifest(stage, stage_dir,
-                                 [p for p in (out_ply, stage_dir / "meshed-poisson-alt.ply") if p.is_file()],
+                                 [p for p in (out_ply, alt_ply) if p.is_file()],
                                  upstream, extra=quality)
         result_hint = f"Poisson 网格生成完成（{human_size(out_ply.stat().st_size)}）"
         if quality.get("selected"):

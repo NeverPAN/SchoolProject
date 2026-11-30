@@ -261,12 +261,14 @@ def splice_slit(patch, kept, parent, gap_tolerance: float,
       裂缝，逐点实测；中位与最大值超限则拒绝发布；
     - 悬空边缘点（推测面在父表面之外收边）：数量与最大外伸量如实声明，不参与
       门槛——产品决策（低 trim 填洞）接受推测面，但不存在"伪装成实测"。
+    - 无接地边缘样本时，缝宽不可验证，拒绝发布。
     """
     patch_loops = boundary_loops(patch)
     if not patch_loops:
-        return {"patch_rim_points": 0, "crack_points": 0, "median_slit": 0.0, "max_slit": 0.0,
+        return {"patch_rim_points": 0, "crack_points": 0, "median_slit": None, "max_slit": None,
                 "floating_points": 0, "max_overhang": 0.0,
-                "gap_tolerance": gap_tolerance, "ground_tolerance": ground_tolerance, "pass": True}
+                "gap_tolerance": gap_tolerance, "ground_tolerance": ground_tolerance,
+                "status": "unverifiable", "pass": False}
     rim = np.vstack(patch_loops)
     kept_tree = cKDTree(np.asarray(kept.vertices))
     distances, _ = kept_tree.query(rim)
@@ -276,20 +278,27 @@ def splice_slit(patch, kept, parent, gap_tolerance: float,
     rim_grounded = d_grounded <= 1e-6
     crack = distances[rim_grounded]
     floating = distances[~rim_grounded]
-    report = {
+    # 接地裂缝的最大值允许一个额外的容差量级（边缘重采样锯齿）。
+    if crack.size:
+        median_slit = float(np.median(crack))
+        max_slit = float(crack.max())
+        passed = median_slit <= gap_tolerance and max_slit <= 2 * gap_tolerance
+        status = "passed" if passed else "exceeds_tolerance"
+    else:
+        median_slit = max_slit = None
+        status = "unverifiable"
+    return {
         "patch_rim_points": int(len(rim)),
         "crack_points": int(len(crack)),
-        "median_slit": float(np.median(crack)) if len(crack) else 0.0,
-        "max_slit": float(crack.max()) if len(crack) else 0.0,
+        "median_slit": median_slit,
+        "max_slit": max_slit,
         "floating_points": int(len(floating)),
         "max_overhang": float(floating.max()) if len(floating) else 0.0,
         "gap_tolerance": gap_tolerance,
         "ground_tolerance": ground_tolerance,
+        "status": status,
+        "pass": status == "passed",
     }
-    # 接地裂缝：中位必须达标，最大允许一个容差量级的局部最坏点（边缘重采样锯齿）
-    report["pass"] = (not len(crack)) or (
-        report["median_slit"] <= gap_tolerance and report["max_slit"] <= 2 * gap_tolerance)
-    return report
 
 
 def patch_vertex_colors(patch_vertices: np.ndarray, patch_points, max_distance: float) -> tuple[np.ndarray, dict]:
@@ -456,10 +465,14 @@ def run(ctx, config: dict) -> tuple[list[dict], dict]:
             kept = parent.submesh([kept_faces], append=True)
             kept.remove_unreferenced_vertices()
             slit = splice_slit(patch, kept, parent, tolerance, ground_tolerance)
+            if slit["status"] == "unverifiable":
+                slit_summary = "无接地边缘样本，缝宽不可验证"
+            else:
+                slit_summary = (f"接地裂缝中位 {slit['median_slit']:.6f} / 最大 {slit['max_slit']:.6f}"
+                                f"（容差 {tolerance:.6f}，{slit['crack_points']} 点）")
             ctx.job_log(f"[LOCAL_STITCH] 重叠拼接：取代 {len(replaced)} 父面（接地壳阈值 {d_replace:.6f}，"
-                        f"边缘缓冲 {RIM_BUFFER_FACTOR * d_replace:.6f}）；接地裂缝中位 "
-                        f"{slit['median_slit']:.6f} / 最大 {slit['max_slit']:.6f}（容差 {tolerance:.6f}，"
-                        f"{slit['crack_points']} 点）；悬空推测边缘 {slit['floating_points']} 点，"
+                        f"边缘缓冲 {RIM_BUFFER_FACTOR * d_replace:.6f}）；{slit_summary}；"
+                        f"悬空推测边缘 {slit['floating_points']} 点，"
                         f"最大外伸 {slit['max_overhang']:.4f}")
 
         with _stage(ctx, "VALIDATION"):
@@ -473,6 +486,8 @@ def run(ctx, config: dict) -> tuple[list[dict], dict]:
             reject_reason = None
             if not invariants["pass"]:
                 reject_reason = f"不变量未通过：{invariants}"
+            elif slit["status"] == "unverifiable":
+                reject_reason = "拼接缝宽不可验证（无接地边缘样本）"
             elif not slit["pass"]:
                 reject_reason = f"拼接缝宽超限：{slit}"
             if reject_reason:

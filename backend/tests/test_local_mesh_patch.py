@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -145,6 +146,70 @@ def test_splice_slit_separates_grounded_crack_from_floating_inference():
     assert report["floating_points"] > 0
     assert report["max_overhang"] == pytest.approx(0.2)
     assert report["pass"] is True
+
+
+def test_splice_slit_all_floating_unit_square_is_unverifiable():
+    parent = _grid_plane(spacing=1.0, extent=1.0)
+    patch = parent.copy()
+    patch.apply_translation([0.0, 0.0, 10.0])
+    report = splice_slit(patch, parent, parent, gap_tolerance=0.1, ground_tolerance=0.1)
+    assert report["crack_points"] == 0
+    assert report["patch_rim_points"] == report["floating_points"] == 8
+    assert report["max_overhang"] == pytest.approx(10.0)
+    assert report["pass"] is False
+    assert report["status"] == "unverifiable"
+    assert report["median_slit"] is None and report["max_slit"] is None
+
+
+def test_splice_slit_closed_patch_has_no_rim_to_verify():
+    parent = _box_mesh()
+    report = splice_slit(parent, parent, parent, gap_tolerance=0.1, ground_tolerance=0.1)
+    assert report["patch_rim_points"] == report["crack_points"] == 0
+    assert report["pass"] is False
+    assert report["status"] == "unverifiable"
+    assert report["median_slit"] is None and report["max_slit"] is None
+
+
+def test_local_mesh_reports_unverifiable_slit_without_exporting(tmp_path, monkeypatch):
+    from app.reconstruction import local_mesh_patch, local_reconstruction
+    from app.reconstruction.adapter import ColmapAdapter
+    from app.reconstruction.manifest import sha256_file
+    from app.reconstruction.pipeline import PipelineError
+
+    parent_path = tmp_path / "parent.ply"
+    _grid_plane(spacing=0.25, extent=2.0).export(parent_path)
+    patch = _grid_plane(spacing=1.0, extent=1.0)
+    patch.apply_translation([0.0, 0.0, 10.0])
+    cloud_path = tmp_path / "source.ply"
+    points = np.zeros(400, dtype=local_reconstruction.VERTEX)
+    x, y = np.meshgrid(np.linspace(-0.5, 0.5, 20), np.linspace(-0.5, 0.5, 20))
+    points["x"], points["y"], points["z"] = x.ravel(), y.ravel(), 10.0
+    local_reconstruction._write_ply(cloud_path, points[:0], points, lambda: None)
+    monkeypatch.setattr(local_reconstruction, "_verify_lineage", lambda *args: None)
+    monkeypatch.setattr(ColmapAdapter, "poisson_meshing", lambda self, source, target, *args, **kwargs:
+                        patch.export(target))
+    logs = []
+    ctx = SimpleNamespace(
+        work_dir=tmp_path, out_dir=tmp_path / "out", gpu_index="0",
+        check_cancel=lambda stage: None, set_stage_running=lambda stage: None,
+        set_stage_result=lambda *args: None, job_log=logs.append,
+        log_file=lambda stage: tmp_path / f"{stage}.log",
+    )
+    config = {
+        "bounds": {"min": [-0.55, -0.55, -0.1], "max": [0.55, 0.55, 10.1]},
+        "parent_model_id": 1, "region_id": 1, "parent_model": {"path": str(parent_path)},
+        "source_cloud": {"path": str(cloud_path), "sha256": sha256_file(cloud_path)},
+        "resolved": {"poisson_depth": 10},
+    }
+
+    with pytest.raises(PipelineError, match="拼接缝宽不可验证") as exc:
+        local_mesh_patch.run(ctx, config)
+    assert (exc.value.stage, exc.value.code) == ("VALIDATION", "MESH_PATCH_REJECTED")
+    report = json.loads((ctx.out_dir / "mesh-patch-report.json").read_text(encoding="utf-8"))
+    assert report["status"] == "rejected" and report["invariants"]["pass"] is True
+    assert report["slit"]["status"] == "unverifiable" and report["slit"]["pass"] is False
+    assert not list(ctx.out_dir.glob("*.glb"))
+    assert any("缝宽不可验证" in message and message.startswith("[LOCAL_STITCH]") for message in logs)
 
 
 def test_grounded_shell_mask_tracks_parent_surface():
