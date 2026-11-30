@@ -39,3 +39,28 @@ def test_error_summary_keeps_missing_points_in_capped_mean(audit):
     assert stats["median_within_limit_m"] == pytest.approx(0.02)
     assert stats["p95_within_limit_m"] == pytest.approx(0.029)
     assert stats["mean_capped_at_limit_m"] == pytest.approx(0.14 / 3)
+
+
+def test_masked_photometric_keeps_original_depth_at_common_pixels(audit):
+    photo = np.array([[2, 3, np.inf], [0, -1, 4]])
+    geom = np.array([[7, 0, 8], [0, np.nan, 9]])
+    masked, counts = audit.compare_depth_masks(photo, geom)
+    np.testing.assert_array_equal(masked, [[2, 0, 0], [0, 0, 4]])
+    assert counts == {"common_valid_pixels": 2, "photometric_only_pixels": 1, "geometric_only_pixels": 1}
+    with pytest.raises(ValueError, match="same shape"):
+        audit.compare_depth_masks(photo, geom[:, :2])
+
+
+def test_patchmatch_separates_mask_losses_from_changed_depths_and_new_hits(audit):
+    photo = np.array([[False, True, True, True, False, True, True]])
+    masked = np.array([[False, False, True, True, False, False, True]])
+    geom = np.array([[False, False, False, True, True, True, True]])
+    row, = audit.patchmatch_transitions(photo, masked, geom, [0.02])
+    assert row["initial_missed"] == 2
+    assert row["photometric_to_geometric"] == {"lost": 2, "gained": 1}
+    assert row["mask_on_photometric"] == {"lost": 2}
+    assert row["masked_photometric_to_geometric"] == {"lost": 1, "gained": 2}
+    assert row["geometric_missed"] == {"total": 3, "uncovered_in_both": 1,
+                                       "photometric_hit_lost_by_mask": 1, "photometric_hit_survived_mask": 1}
+    with pytest.raises(ValueError, match="new scan hit"):
+        audit.patchmatch_transitions(photo, geom, masked, [0.02])

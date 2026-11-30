@@ -1,4 +1,4 @@
-"""Audit coverage through existing geometric depths, fusion and mesh in a fixed ETH3D region."""
+"""Audit coverage through existing PatchMatch depths, fusion and mesh in a fixed ETH3D region."""
 from __future__ import annotations
 
 import argparse
@@ -27,25 +27,44 @@ def unproject_geometric_depth(depth, camera, rotation, translation, alignment):
     return camera_points @ camera_to_scan.T + offset
 
 
-def geometric_depth_points(work: Path, images: list[str], alignment: np.ndarray) -> tuple[np.ndarray, dict]:
+def compare_depth_masks(photometric: np.ndarray, geometric: np.ndarray) -> tuple[np.ndarray, dict]:
+    if photometric.shape != geometric.shape:
+        raise ValueError("Paired photometric and geometric maps must have the same shape")
+    photo_valid = np.isfinite(photometric) & (photometric > 0)
+    geom_valid = np.isfinite(geometric) & (geometric > 0)
+    common = photo_valid & geom_valid
+    return np.where(common, photometric, 0), {
+        "common_valid_pixels": int(common.sum()),
+        "photometric_only_pixels": int((photo_valid & ~geom_valid).sum()),
+        "geometric_only_pixels": int((geom_valid & ~photo_valid).sum()),
+    }
+
+
+def depth_points(work: Path, images: list[str], alignment: np.ndarray, kind: str = "geometric") -> tuple[np.ndarray, dict]:
     model_dir = work / "dense-camera-txt"
     poses = read_poses(model_dir / "images.txt")
     cameras = camera_rows(model_dir / "cameras.txt")
     camera_by_name = {basename(name): row for name, (row, _) in poses.items()}
     if len(camera_by_name) != len(poses) or set(camera_by_name) != set(images):
         raise ValueError(f"Dense camera image names differ from the original run: {work.name}")
+    folder = work / "dense/stereo/depth_maps"
+    map_kind = "photometric" if kind == "masked_photometric" else kind
     parts, views = [], []
     for name in images:
-        path = work / "dense/stereo/depth_maps" / f"{name}.geometric.bin"
+        path = folder / f"{name}.{map_kind}.bin"
         depth = read_depth(path)
+        mask_details = {}
+        if kind == "masked_photometric":
+            depth, mask_details = compare_depth_masks(depth, read_depth(folder / f"{name}.geometric.bin"))
         row = camera_by_name[name]
         rotation, translation = extrinsics(row)
         points = unproject_geometric_depth(depth, cameras[row.split(maxsplit=9)[8]], rotation, translation, alignment)
         parts.append(points)
         views.append({"image": name, "width": depth.shape[1], "height": depth.shape[0],
-                      "total_pixels": int(depth.size), "valid_depth_pixels": len(points), "sha256": sha256_file(path)})
+                      "total_pixels": int(depth.size), "valid_depth_pixels": len(points), "sha256": sha256_file(path),
+                      **mask_details})
     if not any(len(points) for points in parts):
-        raise ValueError(f"No valid geometric depths: {work.name}")
+        raise ValueError(f"No valid {kind} depths: {work.name}")
     union = np.concatenate(parts)
     return union, {"sample_count": len(union), "total_depth_pixels": sum(view["total_pixels"] for view in views),
                    "per_view": views, "camera_files": {name: sha256_file(model_dir / name)
@@ -88,6 +107,45 @@ def transitions(depth_hits, fusion_hits, mesh_hits, thresholds):
     return rows
 
 
+def patchmatch_transitions(photo_hits, masked_hits, geom_hits, thresholds):
+    rows = []
+    for threshold, photo, masked, geom in zip(thresholds, photo_hits, masked_hits, geom_hits):
+        if np.any(masked & ~photo):
+            raise ValueError("Masking photometric depths produced a new scan hit")
+        photo_only = photo & ~geom
+        rows.append({
+            "threshold_m": threshold,
+            "initial_missed": int((~photo).sum()),
+            "photometric_to_geometric": {"lost": int(photo_only.sum()), "gained": int((~photo & geom).sum())},
+            "mask_on_photometric": {"lost": int((photo & ~masked).sum())},
+            "masked_photometric_to_geometric": {"lost": int((masked & ~geom).sum()),
+                                                "gained": int((~masked & geom).sum())},
+            "geometric_missed": {"total": int((~geom).sum()), "uncovered_in_both": int((~photo & ~geom).sum()),
+                                 "photometric_hit_lost_by_mask": int((photo_only & ~masked).sum()),
+                                 "photometric_hit_survived_mask": int((photo_only & masked).sum())},
+        })
+    return rows
+
+
+def audit_patchmatch(edge, work, images, alignment, score, thresholds, prior_geometric):
+    scores, hits = {}, {}
+    for kind in ("photometric", "masked_photometric", "geometric"):
+        points, meta = depth_points(work, images, alignment, kind)
+        result, covered = score(points)
+        del points
+        scores[kind] = {**result, **meta}
+        hits[kind] = covered
+        print(f"Scored {edge} px {kind} depths", flush=True)
+    if scores["geometric"] != prior_geometric:
+        raise ValueError(f"Geometric depth files, camera model or scores changed at {edge} px")
+    mask_views = scores["masked_photometric"]["per_view"]
+    pixel_counts = {key: sum(view[key] for view in mask_views) for key in
+                    ("common_valid_pixels", "photometric_only_pixels", "geometric_only_pixels")}
+    return {"long_edge_px": int(edge), **scores, "pixel_counts": pixel_counts,
+            "coverage_transitions": patchmatch_transitions(hits["photometric"], hits["masked_photometric"],
+                                                            hits["geometric"], thresholds)}
+
+
 def read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -101,6 +159,8 @@ def main() -> None:
     parser.add_argument("--depth-dir", required=True, type=Path)
     parser.add_argument("--alignment", required=True, type=Path)
     parser.add_argument("--baseline", required=True, type=Path, help="Existing paired visibility score JSON")
+    parser.add_argument("--patchmatch-baseline", type=Path,
+                        help="Compare both kinds of depth maps and validate geometric depth scores against this stage audit")
     parser.add_argument("--arm", required=True, type=prediction_argument, action="append", metavar="EDGE=PATH")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
@@ -130,12 +190,25 @@ def main() -> None:
         parser.error("Visible groups or individual depth files differ from the earlier visibility audit")
     visible_reference = reference[groups == 2]
     reference_tree = cKDTree(reference)
+    patchmatch_prior = None
+    visibility_digest = sha256_file(args.baseline)
+    if args.patchmatch_baseline:
+        patchmatch_prior = read_json(args.patchmatch_baseline)
+        if patchmatch_prior["prior_visibility_sha256"] != visibility_digest:
+            parser.error("PatchMatch baseline used a different visibility audit")
+        prior_depths = {str(arm["long_edge_px"]): arm["patchmatch_depth"] for arm in patchmatch_prior["arms"]}
+
+    def score(points):
+        return stage_scores(points, reference_tree, visible_reference, groups, thresholds, bound)
 
     results = []
     for edge, work in args.arm:
         print(f"Starting {edge} px stage audit", flush=True)
-        points, meta = geometric_depth_points(work, images, alignment)
-        depth, depth_hits = stage_scores(points, reference_tree, visible_reference, groups, thresholds, bound)
+        if patchmatch_prior is not None:
+            results.append(audit_patchmatch(edge, work, images, alignment, score, thresholds, prior_depths[edge]))
+            continue
+        points, meta = depth_points(work, images, alignment)
+        depth, depth_hits = score(points)
         del points
         depth.update(meta)
         print(f"Scored {edge} px geometric depths", flush=True)
@@ -143,7 +216,7 @@ def main() -> None:
         hits = []
         for label, filename in (("fused", "fused.ply"), ("poisson", "mesh.ply")):
             points, meta = load_samples(work / filename, samples, seed + 1, transform=alignment)
-            result, covered = stage_scores(points, reference_tree, visible_reference, groups, thresholds, bound)
+            result, covered = score(points)
             earlier = prior_scores[f"{label}{edge}"]
             if earlier["sha256"] != meta["sha256"] or result["thresholds"] != earlier["visible_region_scores"]["thresholds"]:
                 raise ValueError(f"Earlier visible-region counts differ: {edge} px {filename}")
@@ -154,11 +227,13 @@ def main() -> None:
         fusion_hits, mesh_hits = hits
         results.append({"long_edge_px": int(edge), "patchmatch_depth": depth, "fused": fusion, "poisson": mesh,
                         "coverage_transitions": transitions(depth_hits, fusion_hits, mesh_hits, thresholds)})
-    report = {"schema_version": 1, "prior_visibility_sha256": sha256_file(args.baseline), "reference": info,
+    report = {"schema_version": 1, "prior_visibility_sha256": visibility_digest, "reference": info,
               "visible_reference_count": len(visible_reference), "visibility_depth_tolerance_m": tolerance,
               "reference_frame": "ETH3D scan native coordinates", "geometry_thresholds_m": thresholds,
               "distance_summary_limit_m": max(thresholds), "mesh_samples": samples, "seed": seed, "images": images,
               "arms": results}
+    if args.patchmatch_baseline:
+        report["prior_stage_audit_sha256"] = sha256_file(args.patchmatch_baseline)
     args.output.write_text(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
 
 
