@@ -154,10 +154,10 @@ def create_job(
     # 不再静默把稠密任务降级为稀疏成功。
     capability: dict | None = None
     if mode == "colmap" and enable_dense:
-        capability = gpu_capability_report(resolved["colmap_bin"])
-        if not capability["colmap_has_cuda"]:
+        capability = gpu_capability_report(resolved["colmap_bin"], resolved["gpu_index"])
+        if not resolved["use_gpu"] or not capability["colmap_has_cuda"]:
             raise ValidationError(
-                "当前 COLMAP 为 CPU 构建（无 CUDA），无法执行稠密重建。"
+                "当前 GPU 未启用或 COLMAP 无 CUDA，无法执行稠密重建。"
                 "请安装 CUDA 版 COLMAP，或改用不需要稠密的稀疏任务",
                 code="CUDA_UNAVAILABLE",
             )
@@ -292,9 +292,7 @@ def _freeze_local_general(db: Session, model: Model, region: ModelRegion,
         "max_features": 8192,
         "dense_max_image_size": 1600,
         "patchmatch_iterations": settings.colmap_patchmatch_iterations,
-        "gpu_index": settings.colmap_gpu_index,
         "fusion_threads": settings.colmap_fusion_threads,
-        "use_gpu": True,
     }
     return {
         "parent_model_id": model.id,
@@ -326,6 +324,15 @@ def _sanitize_stem(filename: str) -> str:
     from app.utils.files import sanitize_filename
 
     return sanitize_filename(Path(filename).stem)
+
+
+def _local_engine_settings(use_gpu: bool) -> dict:
+    from app.reconstruction.profiles import freeze_executable
+
+    settings = get_settings()
+    binary, binary_sha = freeze_executable(settings.colmap_bin)
+    return {"colmap_bin": binary, "colmap_bin_sha256": binary_sha,
+            "gpu_index": settings.colmap_gpu_index.strip() or "0", "use_gpu": use_gpu}
 
 
 def submit_local_reconstruction(db: Session, model: Model, region: ModelRegion, image_ids: list[int]):
@@ -360,6 +367,7 @@ def submit_local_reconstruction(db: Session, model: Model, region: ModelRegion, 
         config.update(mode=mode, preset="standard", matcher="exhaustive", region_id=region.id,
                       use_gpu=True, enable_dense=True, enable_mesh=False)
         experiment_name = f"局部更新 · 新增 {len(selected)} 张照片 · #{model.id}"
+    config.setdefault("resolved", {}).update(_local_engine_settings(use_gpu=True))
     job = ReconstructionJob(project_id=model.project_id, status="QUEUED", pipeline_mode=mode,
                             experiment_name=experiment_name, config_json=json.dumps(config),
                             input_manifest=json.dumps({"images": [dict(e, stored_path=str(Path(e["stored_path"]).resolve()))
@@ -402,7 +410,7 @@ def submit_local_mesh(db: Session, model: Model):
         raise ValidationError("局部融合点云文件缺失")
     # D3 产品决策：低 trim 填洞。local_mesh_patch.py 会按同一常量执行，
     # 这里也必须冻结为 4，避免任务详情与实际 Worker 参数不一致。
-    resolved = {"poisson_depth": 8, "poisson_trim": 4, "poisson_threads": 4}
+    resolved = {"poisson_depth": 8, "poisson_trim": 4, "poisson_threads": 4, **_local_engine_settings(use_gpu=False)}
     config = {
         "mode": "local_mesh", "region_id": region.id,
         "parent_model_id": parent.id,

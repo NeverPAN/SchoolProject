@@ -106,22 +106,10 @@ class Settings(BaseSettings):
 
 
 def _detect_cuda() -> bool:
-    """检测 COLMAP 是否为 CUDA 构建（colmap -h 输出包含 'CUDA'）。"""
-    import shutil
-    import subprocess
+    """检测 COLMAP 是否报告 with CUDA。"""
+    from app.reconstruction.adapter import colmap_has_cuda
 
-    from app.core.config import get_settings
-
-    bin_path = shutil.which(get_settings().colmap_bin)
-    if not bin_path:
-        return False
-    try:
-        out = subprocess.run(
-            [bin_path, "-h"], capture_output=True, text=True, timeout=15
-        )
-        return "CUDA" in (out.stdout + out.stderr)
-    except Exception:
-        return False
+    return colmap_has_cuda(get_settings().colmap_bin)
 
 
 @lru_cache

@@ -77,6 +77,31 @@ def test_gpu_visibility_unknown_when_probe_missing(monkeypatch):
     assert gpu_capability_report("colmap")["all_requested_gpus_visible"] is None
 
 
+@pytest.mark.parametrize(("mask", "expected"), [(None, 2), ("0", 1), ("", 0), ("1,-1,0", 1), ("GPU-b", 1)])
+def test_gpu_count_accounts_for_worker_cuda_mask(monkeypatch, mask, expected):
+    from app.reconstruction.profiles import _visible_gpu_count
+
+    if mask is None:
+        monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    else:
+        monkeypatch.setenv("CUDA_VISIBLE_DEVICES", mask)
+    monkeypatch.setattr("shutil.which", lambda _: "nvidia-smi")
+    monkeypatch.setattr("subprocess.run", lambda *args, **kwargs: SimpleNamespace(
+        stdout="GPU 0: Test (UUID: GPU-aaaa)\nGPU 1: Test (UUID: GPU-bbbb)\n",
+    ))
+    assert _visible_gpu_count() == expected
+
+
+@pytest.mark.parametrize(("banner", "expected"), [("with CUDA", True), ("without CUDA", False)])
+def test_cuda_probe_distinguishes_cpu_build(monkeypatch, banner, expected):
+    from app.reconstruction.adapter import colmap_has_cuda
+
+    monkeypatch.setattr("subprocess.run", lambda *args, **kwargs: SimpleNamespace(
+        stdout=f"COLMAP 3.13.0\n(Commit Unknown on Unknown {banner})", stderr="",
+    ))
+    assert colmap_has_cuda("colmap") is expected
+
+
 def test_frozen_resolved_survives_env_drift(tmp_path, monkeypatch):
     """执行上下文优先读任务冻结的 resolved，不受运行环境变量变化影响。"""
     from app.reconstruction.pipeline import PipelineContext
@@ -98,17 +123,21 @@ def test_frozen_resolved_survives_env_drift(tmp_path, monkeypatch):
 
 def test_legacy_config_without_resolved_keeps_env_behavior(tmp_path, monkeypatch):
     """旧任务（无 resolved）退回环境变量与 PRESET_PARAMS，行为与历史一致。"""
+    from app.core.config import get_settings
     from app.reconstruction.pipeline import PipelineContext
     from app.services import image_service
 
     monkeypatch.setattr(image_service, "project_job_dir", lambda *_: tmp_path / "job")
     monkeypatch.setattr(image_service, "project_output_dir", lambda *_: tmp_path / "out")
+    monkeypatch.setattr(get_settings(), "colmap_bin", "legacy-worker-colmap")
+    monkeypatch.setattr(get_settings(), "colmap_gpu_index", "1")
     ctx = PipelineContext(SimpleNamespace(id=1, pipeline_mode="colmap", engine_version=None),
                           SimpleNamespace(id=1, owner_id=1), {"preset": "fast"}, {}, None)
     assert ctx.params["max_features"] == 4096
     assert ctx.params["poisson_depth"] == 8
     assert ctx.params["matcher_default"] == "sequential"
     assert ctx.patchmatch_iterations == 5
+    assert ctx.colmap_bin == "legacy-worker-colmap" and ctx.gpu_index == "1" and ctx.use_gpu is False
 
 
 class TestSubmissionGates:
@@ -151,7 +180,7 @@ class TestSubmissionGates:
         monkeypatch.setattr(job_service, "_resolve_mode", lambda _requested: "colmap")
         import app.reconstruction.profiles as profiles
 
-        monkeypatch.setattr(profiles, "gpu_capability_report", lambda _bin: {
+        monkeypatch.setattr(profiles, "gpu_capability_report", lambda _bin, _gpu: {
             "colmap_has_cuda": False, "requested_gpu_index": [0], "visible_gpu_count": None,
             "all_requested_gpus_visible": None,
         })
@@ -162,13 +191,15 @@ class TestSubmissionGates:
         assert "CUDA" in r.json()["message"]
 
     def test_dense_rejects_invisible_requested_gpu(self, client, auth_headers, project, upload_images, monkeypatch):
+        from app.core.config import get_settings
         from app.services import job_service
 
         upload_images(4)
         monkeypatch.setattr(job_service, "_resolve_mode", lambda _requested: "colmap")
+        monkeypatch.setattr(get_settings(), "recon_use_gpu", "1")
         import app.reconstruction.profiles as profiles
 
-        monkeypatch.setattr(profiles, "gpu_capability_report", lambda _bin: {
+        monkeypatch.setattr(profiles, "gpu_capability_report", lambda _bin, _gpu: {
             "colmap_has_cuda": True, "requested_gpu_index": [0, 1], "visible_gpu_count": 1,
             "all_requested_gpus_visible": False,
         })

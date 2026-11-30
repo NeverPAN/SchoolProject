@@ -44,9 +44,8 @@ def _run_claimed_job(job_id: int) -> dict:
 
     ctx = None
     try:
-        from app.reconstruction.adapter import ColmapAdapter, ColmapNotFoundError, get_colmap_version
         from app.reconstruction.mock_pipeline import MockPipeline
-        from app.reconstruction.pipeline import ColmapPipeline, PipelineContext
+        from app.reconstruction.pipeline import ColmapPipeline, PipelineContext, PipelineError
 
         with SessionLocal() as db:
             job = db.get(ReconstructionJob, job_id)
@@ -76,9 +75,6 @@ def _run_claimed_job(job_id: int) -> dict:
         if mode == "local_reconstruct":
             from app.reconstruction import local_reconstruction
 
-            with SessionLocal() as db:
-                db.get(ReconstructionJob, job_id).engine_version = get_colmap_version(get_settings().colmap_bin)
-                db.commit()
             records, manifest = local_reconstruction.run(ctx, config)
             ctx.check_cancel("EXPORTING")
             n_models = _publish(job_id, started, records, manifest)
@@ -88,9 +84,6 @@ def _run_claimed_job(job_id: int) -> dict:
             # 阶段 D1/D2：通用局部更新（任意新增照片注册 + 局部融合）
             from app.reconstruction import local_general
 
-            with SessionLocal() as db:
-                db.get(ReconstructionJob, job_id).engine_version = get_colmap_version(get_settings().colmap_bin)
-                db.commit()
             records, manifest = local_general.run(ctx, config)
             ctx.check_cancel("EXPORTING")
             n_models = _publish(job_id, started, records, manifest)
@@ -109,17 +102,23 @@ def _run_claimed_job(job_id: int) -> dict:
             pipeline = MockPipeline(ctx)
             engine_version = "mock-v2"
         else:
-            colmap_bin = get_settings().colmap_bin
-            engine_version = get_colmap_version(colmap_bin)
-            if not engine_version:
-                raise ColmapNotFoundError(f"COLMAP 不可用: {colmap_bin}")
-            adapter = ColmapAdapter(colmap_bin, config.get("use_gpu", False), engine_version,
-                                    gpu_index=get_settings().colmap_gpu_index)
-            pipeline = ColmapPipeline(ctx, adapter)
-            # A1：引擎二进制身份进入发布清单（路径/版本可能相同，哈希才是内容证据）。
-            from app.reconstruction.manifest import sha256_file
+            from app.reconstruction.adapter import get_colmap_version
+            from app.reconstruction.profiles import gpu_capability_report
 
-            ctx.engine_identity["binary_sha256"] = sha256_file(colmap_bin)
+            adapter = ctx.make_colmap_adapter()
+            engine_version = get_colmap_version(adapter.colmap_bin)
+            if not engine_version:
+                raise PipelineError("IMAGE_VALIDATION", "COLMAP_NOT_FOUND", f"COLMAP 不可用：{adapter.colmap_bin}")
+            if ctx.use_gpu and config.get("resolved"):
+                capability = gpu_capability_report(adapter.colmap_bin, ctx.gpu_index)
+                if not capability["colmap_has_cuda"]:
+                    raise PipelineError("IMAGE_VALIDATION", "CUDA_UNAVAILABLE", "任务冻结的 COLMAP 在 Worker 上无法使用 CUDA")
+                if capability["all_requested_gpus_visible"] is False:
+                    raise PipelineError("IMAGE_VALIDATION", "GPU_INDEX_UNAVAILABLE",
+                                        f"任务冻结的 GPU 索引 {ctx.gpu_index} 在 Worker 上不可见")
+            adapter.reapply_version(engine_version)
+            adapter.engine_identity["binary_sha256"] = adapter.engine_identity["executable_sha256"]
+            pipeline = ColmapPipeline(ctx, adapter)
 
         with SessionLocal() as db:
             db.get(ReconstructionJob, job_id).engine_version = engine_version
@@ -203,6 +202,7 @@ def _publish(job_id: int, started, records: list[dict], manifest: dict) -> int:
         if not changed:
             raise StageCancelled("EXPORTING")
         job = db.get(ReconstructionJob, job_id)
+        job.engine_version = manifest.get("engine_version", job.engine_version)
         models = model_service.register_job_models(db, job, records)
         path = Path(model_service.job_manifest_path(job))
         # Only the web models participate in the cross-job version chain.

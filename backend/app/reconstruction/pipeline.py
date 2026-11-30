@@ -113,7 +113,9 @@ class PipelineContext:
         )
         self.engine_identity: dict = {"mode": job.pipeline_mode, "version": job.engine_version}
         self.dense_max_image_size = resolved.get("dense_max_image_size", settings.colmap_dense_max_image_size)
-        self.gpu_index = resolved.get("gpu_index", settings.colmap_gpu_index)
+        self.gpu_index = str(resolved.get("gpu_index", settings.colmap_gpu_index)).strip() or "0"
+        self.colmap_bin = resolved.get("colmap_bin", settings.colmap_bin)
+        self.use_gpu = resolved.get("use_gpu", config.get("use_gpu", job.pipeline_mode in ("local_reconstruct", "local_general")))
         self.patchmatch_iterations = resolved.get("patchmatch_iterations", settings.colmap_patchmatch_iterations)
         self.fusion_threads = resolved.get("fusion_threads", settings.colmap_fusion_threads)
         self.texture_start_scale = resolved.get("texture_start_scale", settings.colmap_texture_start_scale)
@@ -121,6 +123,20 @@ class PipelineContext:
         self.poisson_trim = resolved.get("poisson_trim", POISSON_TRIM_DEFAULT)
         self.stage_fingerprints: dict[str, str] = {}
         self.completed_stages: set[str] = set()
+
+    def make_colmap_adapter(self):
+        from app.reconstruction.adapter import ColmapAdapter
+
+        resolved = self.config.get("resolved") or {}
+        expected_sha = resolved.get("colmap_bin_sha256")
+        if "colmap_bin_sha256" in resolved and expected_sha is None:
+            raise PipelineError("IMAGE_VALIDATION", "COLMAP_NOT_FOUND",
+                                f"提交任务时无法冻结 COLMAP：{self.colmap_bin}。请确认安装后创建任务")
+        adapter = ColmapAdapter(self.colmap_bin, self.use_gpu, gpu_index=self.gpu_index)
+        if expected_sha is not None and adapter.engine_identity["executable_sha256"] != expected_sha:
+            raise PipelineError("IMAGE_VALIDATION", "COLMAP_BINARY_MISMATCH",
+                                f"任务冻结的 COLMAP 已变更或不可读：{self.colmap_bin}")
+        return adapter
 
     def log_file(self, stage: str) -> Path:
         return self.logs_dir / f"stage-{stage.lower()}.log"
@@ -219,18 +235,18 @@ class PipelineContext:
         self.stage_fingerprints[stage] = checkpoint_fingerprint(manifest)
         return manifest
 
-    def try_resume_stage(self, stage: str, stage_dir: Path, required_hint, upstream=()) -> bool:
+    def try_resume_stage(self, stage: str, stage_dir: Path, required_hint, upstream=()) -> dict | None:
         self.check_cancel(stage)
         manifest = checked_manifest(stage_dir, stage, self.stage_params(stage),
                                     self.stage_inputs(stage, upstream), required_hint)
         if manifest is None:
             (stage_dir / "manifest.json").unlink(missing_ok=True)
             self.stage_fingerprints.pop(stage, None)
-            return False
+            return None
         self.stage_fingerprints[stage] = checkpoint_fingerprint(manifest)
         self.set_stage_result(stage, "skipped", message="检查点有效，跳过（断点恢复）")
         self.job_log(f"[{stage}] 检查点有效，跳过")
-        return True
+        return manifest
 
 
 def _now():
@@ -497,7 +513,17 @@ class ColmapPipeline:
         stage_dir = ctx.checkpoints_dir / stage
         stage_dir.mkdir(parents=True, exist_ok=True)
         upstream = ("STEREO_FUSION",)
-        if ctx.try_resume_stage(stage, stage_dir, ["meshed-poisson.ply"], upstream):
+        checkpoint = ctx.try_resume_stage(stage, stage_dir, ["meshed-poisson.ply"], upstream)
+        if checkpoint is not None:
+            saved = checkpoint.get("extra")
+            self._mesh_quality = dict(saved) if isinstance(saved, dict) else {}
+            warning = self._mesh_quality.get("top_view_warning")
+            self._mesh_warnings = [warning] if isinstance(warning, str) and warning else []
+            if not self._mesh_warnings and not any(self._mesh_quality.get(key) for key in ("selected", "diagnostic_error")):
+                self._mesh_quality["diagnostic_error"] = "网格检查点缺少质量诊断，顶部结果不可判定"
+                ctx.job_log(f"[{stage}] {self._mesh_quality['diagnostic_error']}")
+            for message in self._mesh_warnings:
+                ctx.job_log(f"[{stage}] 恢复质量告警：{message}")
             return stage_dir / "meshed-poisson.ply"
         ctx.set_stage_running(stage)
         out_ply = stage_dir / "meshed-poisson.ply"
@@ -563,11 +589,13 @@ class ColmapPipeline:
                     alt_ply.replace(out_ply)
             quality["selected"] = {"trim": conservative["trim"] if winner == "conservative" else aggressive["trim"],
                                    **support_metrics(out_ply, cloud_xyz, up=display_up)}
-            if model_dir is not None and (model_dir / "images.bin").is_file():
+            if model_dir is not None and (model_dir / "images.bin").is_file() and display_up and any(display_up):
                 warning = top_view_warning(read_camera_centers(model_dir / "images.bin"), cloud_xyz, display_up)
                 if warning:
                     warnings.append(warning)
                     quality["top_view_warning"] = warning
+            else:
+                quality["diagnostic_error"] = "缺少可用的相机位姿或朝上方向，顶部结果不可判定"
         except Exception as e:  # 诊断失败不阻断重建，但必须如实记录
             quality["diagnostic_error"] = str(e)
             ctx.job_log(f"[{stage}] 质量诊断失败（不阻断）: {e}")
@@ -597,7 +625,8 @@ class ColmapPipeline:
         stage = "TEXTURING"
         ctx.check_cancel(stage)
         stage_dir = ctx.checkpoints_dir / stage
-        configured_bin = get_settings().colmap_texturer_bin
+        resolved = ctx.config.get("resolved") or {}
+        configured_bin = (resolved["texturer_bin"] if "texturer_bin" in resolved else get_settings().colmap_texturer_bin)
         if not configured_bin or mesh_ply is None:
             reason = "未配置 COLMAP_TEXTURER_BIN" if not configured_bin else "无可贴图网格"
             result["photo_texture"] = {"status": "skipped", "reason": reason}
@@ -618,6 +647,8 @@ class ColmapPipeline:
                 # A2：贴图工具以内容哈希入库，路径/版本号相同不代表二进制相同
                 "binary_sha256": sha256_file(executable),
             }
+            if "texturer_bin_sha256" in resolved and implementation["binary_sha256"] != resolved["texturer_bin_sha256"]:
+                raise ValueError(f"任务冻结的贴图工具不可用或已变更：{configured_bin}")
             try:
                 saved = json.loads(metadata_path.read_text(encoding="utf-8"))
             except (OSError, ValueError):

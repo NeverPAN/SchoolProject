@@ -72,7 +72,7 @@ def read_camera_centers(images_bin: Path) -> np.ndarray:
                     raise ValueError("Truncated image name")
                 name.extend(ch)
             points, = struct.unpack("<Q", f.read(8))
-            f.seek(points * struct.calcsize("<ddi"), 1)
+            f.seek(points * struct.calcsize("<ddq"), 1)
             R = _quat_to_R((w, x, y, z))
             centers.append(-R.T @ np.array([tx, ty, tz]))
     if not centers:

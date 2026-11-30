@@ -44,7 +44,7 @@
 - 检查点目录 `checkpoints/{STAGE}/`：阶段产物 + manifest.json（params_sha / inputs_sha / 文件 sha256）；
 - `inputs_sha = sha256({input_manifest, config})`：图片清单或配置变化 → 全部检查点失效；
 - resume API 先比对当前项目图片 checksum 清单与任务 input_manifest，不一致返回 409 INPUT_CHANGED；
-- Worker 重新执行时逐阶段 `stage_checkpoint_valid()` 校验，有效则记 skipped 事件并跳过。
+- Worker 重新执行时逐阶段校验清单，有效则记 skipped 事件并跳过；MESHING 同时恢复已保存的质量诊断和顶部告警。缺少诊断的有效检查点允许复用几何，并在发布清单标为不可判定。
 
 ## 6. 取消
 
@@ -74,18 +74,18 @@
 
 ### 5.1 配置冻结（阶段 A1）
 
-- 任务创建时 `job_service.create_job` 经 `reconstruction/profiles.py` 一次性解析并冻结：preset 画像参数、最终匹配策略与 auto 决策理由、稠密最大边、PatchMatch 迭代、融合线程、Poisson 深度/线程/trim、贴图起始档、GPU 索引与二进制路径。执行与断点恢复只读 `config["resolved"]`，环境变量漂移不再改变行为；无 `resolved` 的旧任务回退历史行为。
+- 任务创建时 `job_service.create_job` 经 `reconstruction/profiles.py` 一次性解析并冻结：preset 画像参数、最终匹配策略与 auto 决策理由、稠密最大边、PatchMatch 迭代、融合线程、Poisson 深度/线程/trim、贴图起始档、GPU 开关和索引、COLMAP 和可选贴图二进制的绝对路径与 SHA-256。执行和断点恢复使用 `config["resolved"]`，旧任务仅对当时未保存的配置项使用历史回退。
 - 画像：`fast/standard/high` 语义不变；新增通用 `speed` 画像（PatchMatch 3 次、融合 16 线程、贴图 0.125 起，源自组合提速实测，非场景专用）。
-- 稠密任务的提交门槛：CUDA COLMAP 必须可用（否则 `CUDA_UNAVAILABLE`）；`COLMAP_GPU_INDEX` 请求的每张卡必须真实可见（否则 `GPU_INDEX_UNAVAILABLE`）。不再静默把稠密任务降级为稀疏成功。
+- 提交稠密任务须启用 GPU，且 CUDA COLMAP 可用。Worker 在启动 GPU 全量任务前复验冻结引擎的 CUDA 能力和进程可见索引。主引擎文件变更时报 `COLMAP_BINARY_MISMATCH`；能确定冻结索引不在可见范围时，报 `GPU_INDEX_UNAVAILABLE`。可见性计数无法探测时由实际 COLMAP 命令判断。
 - 提交预检 `_preflight_images` 记录文件缺失/分辨率/质量汇总；视角重叠如实记 `unknown_until_registration`（重叠只能在注册后判定）。
 - 发布清单新增：`engine.binary_sha256`（引擎二进制）、`resolved_params.matcher_decision/poisson_threads/poisson_trim`、`preflight`、`capability`、`mesh_quality`。
 
 ### 5.2 质量管线（阶段 A2）
 
 - MESHING 产出面支撑代理指标（`mesh_quality.py`：面质心到融合点云最近距离，半径 = 3× 中位最近邻间距），按 display_up 分 bottom/middle/top 带。
-- 上部带支撑 <0.7 且 trim>8 时自动生成 trim-1 候选；仅当"支撑更高且无支撑比例增长 ≤3pp"才采用（`choose_mesh_candidate`）。裁定理由与两个候选指标进入 MESHING manifest 与发布清单。
+- 上部带支撑 <0.7 且 trim>8 时自动生成 trim-1 候选。候选须有可比较的顶部带支撑、顶部支撑不下降、整体支撑提高且无支撑比例增长 ≤3pp。裁定理由与两个候选指标进入 MESHING manifest 与发布清单。
 - 相机最高高度未进入点云上部 20% 高度带 → 任务警告"顶部视角不足，顶部重建结果不可验证"。未观测表面不会被 trim 或外插冒充为已还原。
-- 贴图阶段元数据新增 `registered_photos` 与 `implementation.binary_sha256`；失败仍明确 fallback，不冒充完整。
+- 贴图阶段元数据包含 `registered_photos` 与 `implementation.binary_sha256`。冻结工具缺失、变更或执行失败时，保留基础模型并报告贴图失败原因。
 
 ### 5.3 局部更新（阶段 D）
 
