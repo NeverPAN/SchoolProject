@@ -1,0 +1,136 @@
+diff --git a/src/colmap/mvs/CMakeLists.txt b/src/colmap/mvs/CMakeLists.txt
+index ce395d6..c090150 100644
+--- a/src/colmap/mvs/CMakeLists.txt
++++ b/src/colmap/mvs/CMakeLists.txt
+@@ -38 +37,0 @@ COLMAP_ADD_LIBRARY(
+-        fusion.h fusion.cc
+@@ -41 +39,0 @@ COLMAP_ADD_LIBRARY(
+-        meshing.h meshing.cc
+@@ -53 +50,0 @@ COLMAP_ADD_LIBRARY(
+-        colmap_poisson_recon
+@@ -100,0 +98,7 @@ if(CUDA_ENABLED)
++
++    target_compile_definitions(colmap_mvs_cuda PRIVATE COLMAP_PIPES_AUDIT_ONLY)
++    COLMAP_ADD_EXECUTABLE(
++        NAME pipes_patchmatch_audit
++        SRCS pipes_patchmatch_audit.cc
++        LINK_LIBS PRIVATE colmap_mvs_cuda
++    )
+diff --git a/src/colmap/mvs/patch_match_cuda.cu b/src/colmap/mvs/patch_match_cuda.cu
+index b726731..1dd124a 100644
+--- a/src/colmap/mvs/patch_match_cuda.cu
++++ b/src/colmap/mvs/patch_match_cuda.cu
+@@ -34,0 +35 @@
++#include "colmap/util/file.h"
+@@ -40,0 +42,2 @@
++#include <cstdlib>
++#include <fstream>
+@@ -911 +914,3 @@ __global__ void SweepFromTopToBottom(
+-    const SweepOptions options) {
++    const SweepOptions options,
++    GpuMat<float> audit_depth,
++    GpuMat<uint8_t> audit_failures) {
+@@ -1224,0 +1230,20 @@ __global__ void SweepFromTopToBottom(
++      if (kFilterPhotoConsistency && kFilterGeomConsistency &&
++          audit_depth.GetWidth() != 0) {
++        audit_depth.Set(row, col, best_depth);
++        for (int image_idx = 0; image_idx < cost_map.GetDepth(); ++image_idx) {
++          float cos_tri;
++          float cos_inc;
++          ComputeViewingAngles(poses_texture, best_point, best_normal, image_idx,
++                               &cos_tri, &cos_inc);
++          const float geom_cost = ComputeGeomConsistencyCost(
++              poses_texture, src_depth_maps_texture, row, col, best_depth,
++              image_idx, options.geom_consistency_max_cost);
++          uint8_t failures = 0;
++          if (cos_tri > cos_min_triangulation_angle) failures |= 1;
++          if (cos_inc <= 0.0f) failures |= 2;
++          if (!(sel_prob_map.Get(row, col, image_idx) >= min_ncc_prob)) failures |= 4;
++          if (!(geom_cost <= options.filter_geom_consistency_max_cost)) failures |= 8;
++          audit_failures.Set(row, col, image_idx, failures);
++        }
++      }
++
+@@ -1262,0 +1288,5 @@ void PatchMatchCuda::Run() {
++#if defined(COLMAP_PIPES_AUDIT_ONLY)
++  THROW_CHECK_EQ(options_.window_radius, 5);
++  THROW_CHECK_EQ(options_.window_step, 1);
++  RunWithWindowSizeAndStep<11, 1>();
++#else
+@@ -1309,0 +1340 @@ void PatchMatchCuda::Run() {
++#endif
+@@ -1395,0 +1427,5 @@ void PatchMatchCuda::RunWithWindowSizeAndStep() {
++  const char* audit_dir = options_.geom_consistency && options_.filter
++                              ? std::getenv("COLMAP_FILTER_AUDIT_DIR")
++                              : nullptr;
++  auto audit_depth = std::make_unique<GpuMat<float>>(0, 0, 0);
++  auto audit_failures = std::make_unique<GpuMat<uint8_t>>(0, 0, 0);
+@@ -1410,0 +1447,5 @@ void PatchMatchCuda::RunWithWindowSizeAndStep() {
++      if (last_sweep && audit_dir != nullptr) {
++        audit_depth.reset(new GpuMat<float>(cost_map_->GetWidth(), cost_map_->GetHeight()));
++        audit_failures.reset(new GpuMat<uint8_t>(cost_map_->GetWidth(), cost_map_->GetHeight(),
++                                                  cost_map_->GetDepth()));
++      }
+@@ -1435 +1476 @@ void PatchMatchCuda::RunWithWindowSizeAndStep() {
+-          sweep_options);
++          sweep_options, *audit_depth, *audit_failures);
+@@ -1493,0 +1535,28 @@ void PatchMatchCuda::RunWithWindowSizeAndStep() {
++      if (last_sweep && audit_dir != nullptr) {
++        const std::string name = GetPathBaseName(
++            problem_.images->at(problem_.ref_image_idx).GetPath());
++        const std::string prefix = JoinPaths(audit_dir, name);
++        GpuMat<float> depth(ref_width_, ref_height_);
++        audit_depth->Rotate(&depth);
++        depth.CopyToMat().Write(prefix + ".pre.bin");
++
++        GpuMat<uint8_t> failures(ref_width_, ref_height_, audit_failures->GetDepth());
++        audit_failures->Rotate(&failures);
++        const Mat<uint8_t> host = failures.CopyToMat();
++        const std::string path = prefix + ".failures.bin";
++        std::ofstream file(path, std::ios::binary);
++        THROW_CHECK_FILE_OPEN(file, path);
++        file << host.GetWidth() << '&' << host.GetHeight() << '&' << host.GetDepth() << '&';
++        file.write(reinterpret_cast<const char*>(host.GetPtr()), host.GetNumBytes());
++        file.close();
++        THROW_CHECK(file.good()) << path;
++
++        const std::string sources_path = prefix + ".sources.txt";
++        std::ofstream sources(sources_path);
++        THROW_CHECK_FILE_OPEN(sources, sources_path);
++        for (int image_idx : problem_.src_image_idxs) {
++          sources << GetPathBaseName(problem_.images->at(image_idx).GetPath()) << '\n';
++        }
++        sources.close();
++        THROW_CHECK(sources.good()) << sources_path;
++      }
+diff --git a/src/colmap/mvs/pipes_patchmatch_audit.cc b/src/colmap/mvs/pipes_patchmatch_audit.cc
+new file mode 100644
+index 0000000..a9ec32b
+--- /dev/null
++++ b/src/colmap/mvs/pipes_patchmatch_audit.cc
+@@ -0,0 +1,25 @@
++#include "colmap/mvs/patch_match.h"
++#include "colmap/mvs/workspace.h"
++#include "colmap/util/logging.h"
++
++#include <cstdlib>
++#include <iostream>
++#include <string>
++
++int main(int argc, char** argv) {
++  google::InitGoogleLogging(argv[0]);
++  FLAGS_logtostderr = true;
++  if (argc != 3 || std::getenv("COLMAP_FILTER_AUDIT_DIR") == nullptr) {
++    std::cerr << "Usage: COLMAP_FILTER_AUDIT_DIR=DIR pipes_patchmatch_audit WORKSPACE EDGE\n";
++    return 2;
++  }
++  colmap::mvs::PatchMatchOptions options;
++  options.gpu_index = "0";
++  options.max_image_size = std::stoi(argv[2]);
++  options.geom_consistency = true;
++  options.filter = true;
++  options.num_iterations = 5;
++  colmap::mvs::PatchMatchController controller(options, argv[1], "colmap", "", "");
++  controller.Run();
++  return 0;
++}

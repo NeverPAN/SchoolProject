@@ -42,6 +42,7 @@
 | [28. Pipes 稠密分辨率对照](28-eth3d-pipes-resolution-ablation.md) | 同一照片与稀疏模型，1200／1600 px 的可见区质量、耗时与显存。 |
 | [29. Pipes 可见区逐阶段诊断](29-eth3d-pipes-stage-coverage.md) | 同一可见扫描区内几何深度、融合点云和 Poisson 网格的覆盖变化及双向距离误差。 |
 | [30. Pipes 光度与几何深度对照](30-eth3d-pipes-patchmatch-depth-comparison.md) | 在固定可见扫描区对比光度和几何估深，量化初始缺口与输出掩膜的覆盖影响。 |
+| [31. Pipes 几何筛选逐规则归因](31-eth3d-pipes-patchmatch-filter-rules.md) | 同一次几何估深的筛选前后深度、逐源视角拒绝标记及单规则放宽的覆盖和误差。 |
 
 ## 架构总图
 

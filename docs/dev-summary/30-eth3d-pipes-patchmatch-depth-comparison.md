@@ -75,6 +75,8 @@ COLMAP 3.13 在 `geom_consistency` 启用时先写入未做最终筛选的光度
 
 ## 本地复算
 
+第 31 篇使用同一次几何估深的末次扫描，直接保存筛选前后的深度和各源视角失败标记。 [逐规则诊断](31-eth3d-pipes-patchmatch-filter-rules.md)
+
 先按第 29 篇导出两组 `dense-camera-txt`。从仓库根目录调用已有 Python 环境。该命令只读现有照片对应的深度和相机记录，将诊断结果写到 F 盘数据目录。 [稠密相机导出](29-eth3d-pipes-stage-coverage.md#复算与证据)
 
 ```powershell

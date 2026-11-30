@@ -79,18 +79,30 @@ def distance_errors(distances: np.ndarray, limit: float) -> dict:
             "mean_capped_at_limit_m": float(np.minimum(distances, limit).mean()) if len(distances) else None}
 
 
-def stage_scores(points, reference_tree, visible_reference, groups, thresholds, bound):
+def stage_distances(points, reference_tree, visible_reference, groups, bound):
     nearest, index = reference_tree.query(points, workers=6, distance_upper_bound=bound)
     keep = visible_prediction_mask(groups, nearest, index)
     prediction_distances = nearest[keep]
+    excluded = int((~keep).sum())
+    unsupported = int((~np.isfinite(nearest)).sum())
+    del nearest, index
     distances = cKDTree(points[keep]).query(visible_reference, workers=6, distance_upper_bound=bound)[0]
+    return prediction_distances, distances, excluded, unsupported
+
+
+def summarize_distances(prediction_distances, distances, excluded, unsupported, thresholds):
     limit = max(thresholds)
-    result = {"reference_count": len(visible_reference), "prediction_count": len(prediction_distances),
-              "excluded_near_unconfirmed_reference_count": int((~keep).sum()),
-              "unsupported_prediction_count_kept": int((~np.isfinite(nearest)).sum()),
+    return {"reference_count": len(distances), "prediction_count": len(prediction_distances),
+              "excluded_near_unconfirmed_reference_count": excluded,
+              "unsupported_prediction_count_kept": unsupported,
               "thresholds": quality_rows(prediction_distances, distances, thresholds),
               "prediction_to_scan_error": distance_errors(prediction_distances, limit),
               "scan_to_prediction_error": distance_errors(distances, limit)}
+
+
+def stage_scores(points, reference_tree, visible_reference, groups, thresholds, bound):
+    prediction, distances, excluded, unsupported = stage_distances(points, reference_tree, visible_reference, groups, bound)
+    result = summarize_distances(prediction, distances, excluded, unsupported, thresholds)
     return result, np.less_equal(distances[None, :], np.asarray(thresholds)[:, None])
 
 
@@ -150,8 +162,7 @@ def read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+def add_visibility_input_args(parser):
     parser.add_argument("--reference", required=True, type=Path)
     parser.add_argument("--scan-pose", required=True, type=Path)
     parser.add_argument("--input-cameras", required=True, type=Path)
@@ -159,10 +170,37 @@ def main() -> None:
     parser.add_argument("--depth-dir", required=True, type=Path)
     parser.add_argument("--alignment", required=True, type=Path)
     parser.add_argument("--baseline", required=True, type=Path, help="Existing paired visibility score JSON")
-    parser.add_argument("--patchmatch-baseline", type=Path,
-                        help="Compare both kinds of depth maps and validate geometric depth scores against this stage audit")
     parser.add_argument("--arm", required=True, type=prediction_argument, action="append", metavar="EDGE=PATH")
     parser.add_argument("--output", required=True, type=Path)
+
+
+def load_fixed_visibility(args, prior):
+    prior_pass, = prior["visibility_results"]
+    tolerance = prior_pass["depth_tolerance_m"]
+    scan_to_world = load_scan_pose(args.scan_pose, args.reference.name)
+    if sha256_file(args.scan_pose) != prior["scan_pose_sha256"] or sha256_file(args.alignment) != prior["prediction_alignment_sha256"]:
+        raise ValueError("Scan pose and prediction alignment must match the earlier visibility audit")
+    alignment = np.asarray(read_json(args.alignment), dtype=float)
+    check_similarity(alignment)
+    for kind, folder in (("input", args.input_cameras), ("depth", args.depth_cameras)):
+        if {name: sha256_file(folder / name) for name in ("cameras.txt", "images.txt")} != prior["camera_files"][kind]:
+            raise ValueError(f"{kind} cameras differ from the earlier visibility audit")
+    reference, info = load_samples(args.reference, prior["mesh_samples"], prior["seed"])
+    if info != prior["reference"]:
+        raise ValueError("Reference scan must match the earlier visibility audit")
+    classes, views = count_views(reference, prior["images"], load_views(args.input_cameras, scan_to_world),
+                                 load_views(args.depth_cameras, scan_to_world), args.depth_dir, [tolerance])
+    groups, = classes
+    if group_records(groups) != prior_pass["scan_groups"] or views != prior["views"]:
+        raise ValueError("Visible groups or individual depth files differ from the earlier visibility audit")
+    return reference, groups, alignment
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    add_visibility_input_args(parser)
+    parser.add_argument("--patchmatch-baseline", type=Path,
+                        help="Compare both kinds of depth maps and validate geometric depth scores against this stage audit")
     args = parser.parse_args()
 
     prior = read_json(args.baseline)
@@ -172,22 +210,10 @@ def main() -> None:
     tolerance = prior_pass["depth_tolerance_m"]
     thresholds = [row["threshold_m"] for row in next(iter(prior_scores.values()))["visible_region_scores"]["thresholds"]]
     bound = np.nextafter(max(thresholds), np.inf)
-    scan_to_world = load_scan_pose(args.scan_pose, args.reference.name)
-    if sha256_file(args.scan_pose) != prior["scan_pose_sha256"] or sha256_file(args.alignment) != prior["prediction_alignment_sha256"]:
-        parser.error("Scan pose and prediction alignment must match the earlier visibility audit")
-    alignment = np.asarray(read_json(args.alignment), dtype=float)
-    check_similarity(alignment)
-    for kind, folder in (("input", args.input_cameras), ("depth", args.depth_cameras)):
-        if {name: sha256_file(folder / name) for name in ("cameras.txt", "images.txt")} != prior["camera_files"][kind]:
-            parser.error(f"{kind} cameras differ from the earlier visibility audit")
-    reference, info = load_samples(args.reference, samples, seed)
-    if info != prior["reference"]:
-        parser.error("Reference scan must match the earlier visibility audit")
-    classes, views = count_views(reference, images, load_views(args.input_cameras, scan_to_world),
-                                 load_views(args.depth_cameras, scan_to_world), args.depth_dir, [tolerance])
-    groups, = classes
-    if group_records(groups) != prior_pass["scan_groups"] or views != prior["views"]:
-        parser.error("Visible groups or individual depth files differ from the earlier visibility audit")
+    try:
+        reference, groups, alignment = load_fixed_visibility(args, prior)
+    except ValueError as exc:
+        parser.error(str(exc))
     visible_reference = reference[groups == 2]
     reference_tree = cKDTree(reference)
     patchmatch_prior = None
@@ -227,7 +253,7 @@ def main() -> None:
         fusion_hits, mesh_hits = hits
         results.append({"long_edge_px": int(edge), "patchmatch_depth": depth, "fused": fusion, "poisson": mesh,
                         "coverage_transitions": transitions(depth_hits, fusion_hits, mesh_hits, thresholds)})
-    report = {"schema_version": 1, "prior_visibility_sha256": visibility_digest, "reference": info,
+    report = {"schema_version": 1, "prior_visibility_sha256": visibility_digest, "reference": prior["reference"],
               "visible_reference_count": len(visible_reference), "visibility_depth_tolerance_m": tolerance,
               "reference_frame": "ETH3D scan native coordinates", "geometry_thresholds_m": thresholds,
               "distance_summary_limit_m": max(thresholds), "mesh_samples": samples, "seed": seed, "images": images,
