@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "method": "bidirectional Euclidean nearest sampled point",
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "trimesh": "5.2.2"
+  },
+  "unit": "m",
+  "thresholds": [
+    0.02,
+    0.05,
+    0.12
+  ],
+  "mesh_samples": 200000,
+  "seed": 42,
+  "bounds": null,
+  "alignment": {
+    "kind": "already_aligned",
+    "matrix": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "scale": 1.0
+  },
+  "reference": {
+    "id": "synthetic-two-unit-panels-v1",
+    "file": "reference.ply",
+    "sha256": "008dd8c8371ccfc3d6058a12625fa7996d72a4eaf6beef0887260ec50dd01783",
+    "kind": "mesh",
+    "triangles": 10,
+    "sample_seed": 42,
+    "surface_area": 2.0,
+    "nominal_sample_spacing": 0.0031622776601683794,
+    "sample_count_before_scope": 200000,
+    "sample_count": 200000
+  },
+  "predictions": [
+    {
+      "label": "perfect",
+      "file": "perfect.ply",
+      "sha256": "008dd8c8371ccfc3d6058a12625fa7996d72a4eaf6beef0887260ec50dd01783",
+      "kind": "mesh",
+      "triangles": 10,
+      "sample_seed": 43,
+      "surface_area": 2.0,
+      "nominal_sample_spacing": 0.0031622776601683794,
+      "sample_count_before_scope": 200000,
+      "sample_count": 200000,
+      "threshold_metrics": [
+        {
+          "threshold": 0.02,
+          "accurate_count": 200000,
+          "covered_count": 200000,
+          "accuracy": 1.0,
+          "completeness": 1.0,
+          "f_score": 1.0
+        },
+        {
+          "threshold": 0.05,
+          "accurate_count": 200000,
+          "covered_count": 200000,
+          "accuracy": 1.0,
+          "completeness": 1.0,
+          "f_score": 1.0
+        },
+        {
+          "threshold": 0.12,
+          "accurate_count": 200000,
+          "covered_count": 200000,
+          "accuracy": 1.0,
+          "completeness": 1.0,
+          "f_score": 1.0
+        }
+      ],
+      "prediction_to_reference": {
+        "mean": 0.0015854262050672512,
+        "median": 0.0014872614791585136,
+        "p95": 0.0031076341058817263
+      },
+      "reference_to_prediction": {
+        "mean": 0.0015817901442774535,
+        "median": 0.0014860946723254712,
+        "p95": 0.00308912384242376
+      }
+    },
+    {
+      "label": "missing",
+      "file": "missing.ply",
+      "sha256": "f77ae43f3884c47be06daa0e64a78e44ca6798d3f2c6877625a028bdc9997c57",
+      "kind": "mesh",
+      "triangles": 2,
+      "sample_seed": 43,
+      "surface_area": 1.0,
+      "nominal_sample_spacing": 0.00223606797749979,
+      "sample_count_before_scope": 200000,
+      "sample_count": 200000,
+      "threshold_metrics": [
+        {
+          "threshold": 0.02,
+          "accurate_count": 200000,
+          "covered_count": 99972,
+          "accuracy": 1.0,
+          "completeness": 0.49986,
+          "f_score": 0.6665422106063233
+        },
+        {
+          "threshold": 0.05,
+          "accurate_count": 200000,
+          "covered_count": 99972,
+          "accuracy": 1.0,
+          "completeness": 0.49986,
+          "f_score": 0.6665422106063233
+        },
+        {
+          "threshold": 0.12,
+          "accurate_count": 200000,
+          "covered_count": 99972,
+          "accuracy": 1.0,
+          "completeness": 0.49986,
+          "f_score": 0.6665422106063233
+        }
+      ],
+      "prediction_to_reference": {
+        "mean": 0.0015842737494969105,
+        "median": 0.0014863641978890452,
+        "p95": 0.003098237766509887
+      },
+      "reference_to_prediction": {
+        "mean": 1.250604483448615,
+        "median": 2.0003900199745535,
+        "p95": 2.900390157517225
+      }
+    },
+    {
+      "label": "extra",
+      "file": "extra.ply",
+      "sha256": "2f90a823f383bfbd34253f472225257c8cdc0cede0f27c4c37a58b7e93ad8704",
+      "kind": "mesh",
+      "triangles": 42,
+      "sample_seed": 43,
+      "surface_area": 3.0,
+      "nominal_sample_spacing": 0.003872983346207417,
+      "sample_count_before_scope": 200000,
+      "sample_count": 200000,
+      "threshold_metrics": [
+        {
+          "threshold": 0.02,
+          "accurate_count": 133482,
+          "covered_count": 200000,
+          "accuracy": 0.66741,
+          "completeness": 1.0,
+          "f_score": 0.8005349614072124
+        },
+        {
+          "threshold": 0.05,
+          "accurate_count": 133482,
+          "covered_count": 200000,
+          "accuracy": 0.66741,
+          "completeness": 1.0,
+          "f_score": 0.8005349614072124
+        },
+        {
+          "threshold": 0.12,
+          "accurate_count": 133482,
+          "covered_count": 200000,
+          "accuracy": 0.66741,
+          "completeness": 1.0,
+          "f_score": 0.8005349614072124
+        }
+      ],
+      "prediction_to_reference": {
+        "mean": 0.8325600932629996,
+        "median": 0.0020983201256277745,
+        "p95": 2.8495925836451046
+      },
+      "reference_to_prediction": {
+        "mean": 0.0019345588317411324,
+        "median": 0.001814242371542918,
+        "p95": 0.003786718099681414
+      }
+    },
+    {
+      "label": "mixed",
+      "file": "mixed.ply",
+      "sha256": "1c71f8972c02ea38af1339f810eb3b3ad7ea9cc9a759962a862ef2af68b5f162",
+      "kind": "mesh",
+      "triangles": 34,
+      "sample_seed": 43,
+      "surface_area": 2.0,
+      "nominal_sample_spacing": 0.0031622776601683794,
+      "sample_count_before_scope": 200000,
+      "sample_count": 200000,
+      "threshold_metrics": [
+        {
+          "threshold": 0.02,
+          "accurate_count": 100009,
+          "covered_count": 99972,
+          "accuracy": 0.500045,
+          "completeness": 0.49986,
+          "f_score": 0.4999524828858741
+        },
+        {
+          "threshold": 0.05,
+          "accurate_count": 100009,
+          "covered_count": 99972,
+          "accuracy": 0.500045,
+          "completeness": 0.49986,
+          "f_score": 0.4999524828858741
+        },
+        {
+          "threshold": 0.12,
+          "accurate_count": 100009,
+          "covered_count": 99972,
+          "accuracy": 0.500045,
+          "completeness": 0.49986,
+          "f_score": 0.4999524828858741
+        }
+      ],
+      "prediction_to_reference": {
+        "mean": 1.2511771507352483,
+        "median": 0.005335324990875969,
+        "p95": 2.901322922914493
+      },
+      "reference_to_prediction": {
+        "mean": 1.126178180926471,
+        "median": 2.000321252886757,
+        "p95": 2.450619115775574
+      }
+    },
+    {
+      "label": "shifted",
+      "file": "shifted.ply",
+      "sha256": "6a7ac1eac51b379583b82d58987f78803eb0620743b6764c85445714bbfbd822",
+      "kind": "mesh",
+      "triangles": 10,
+      "sample_seed": 43,
+      "surface_area": 2.0,
+      "nominal_sample_spacing": 0.0031622776601683794,
+      "sample_count_before_scope": 200000,
+      "sample_count": 200000,
+      "threshold_metrics": [
+        {
+          "threshold": 0.02,
+          "accurate_count": 0,
+          "covered_count": 0,
+          "accuracy": 0.0,
+          "completeness": 0.0,
+          "f_score": 0.0
+        },
+        {
+          "threshold": 0.05,
+          "accurate_count": 0,
+          "covered_count": 0,
+          "accuracy": 0.0,
+          "completeness": 0.0,
+          "f_score": 0.0
+        },
+        {
+          "threshold": 0.12,
+          "accurate_count": 200000,
+          "covered_count": 200000,
+          "accuracy": 1.0,
+          "completeness": 1.0,
+          "f_score": 1.0
+        }
+      ],
+      "prediction_to_reference": {
+        "mean": 0.10001602497303808,
+        "median": 0.10001106061196748,
+        "p95": 0.10004827678555699
+      },
+      "reference_to_prediction": {
+        "mean": 0.10001593913117562,
+        "median": 0.1000110432672231,
+        "p95": 0.10004770354254543
+      }
+    }
+  ]
+}
