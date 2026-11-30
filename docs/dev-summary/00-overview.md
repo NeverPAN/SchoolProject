@@ -44,6 +44,7 @@
 | [30. Pipes 光度与几何深度对照](30-eth3d-pipes-patchmatch-depth-comparison.md) | 在固定可见扫描区对比光度和几何估深，量化初始缺口与输出掩膜的覆盖影响。 |
 | [31. Pipes 几何筛选逐规则归因](31-eth3d-pipes-patchmatch-filter-rules.md) | 同一次几何估深的筛选前后深度、逐源视角拒绝标记及单规则放宽的覆盖和误差。 |
 | [32. Pipes 支持视角门槛的点云与网格对照](32-eth3d-pipes-support-fusion-mesh.md) | 固定深度与法向候选，追踪一致源视角门槛 2→1 的覆盖与误差在融合和网格阶段的变化。 |
+| [33. Pipes 网格精度退化定位与修复](33-eth3d-pipes-mesh-precision.md) | 固定融合点云拆分 Poisson 拟合与裁剪误差，验证基于点云支撑的高精度网格。 |
 
 ## 架构总图
 
