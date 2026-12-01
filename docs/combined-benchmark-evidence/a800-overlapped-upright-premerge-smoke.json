@@ -1,0 +1,114 @@
+{
+  "source": "040dd276ad4f97466341089efc369fdb7aa1b305",
+  "images": 38,
+  "dense_max_image_size": 1200,
+  "gpu_count": 2,
+  "cancel_seconds": 0.6578384544700384,
+  "cancelled_processes": [
+    "model_orientation_aligner",
+    "patch_match_stereo"
+  ],
+  "cancelled_without_publishing_models": true,
+  "orientation_scratch_cleaned": true,
+  "resumed_checkpoint_hashes": {
+    "IMAGE_VALIDATION": "3f651cb6d1a0473197af078504f1a204e036fc4126f5ac22a927176b13bf76e6",
+    "FEATURE_EXTRACTION": "2d562b0cc024464b458bb8821b6ee31bf3b31c2d9a8def094e32984468280bc4",
+    "SPARSE_RECONSTRUCTION": "dda1c30e70ab5f35bcc3a6205bb60de4baff6224d5ccb1e62a4d042efbf5aa8a",
+    "IMAGE_UNDISTORTION": "c7c9e4ababa448c27a15c37dff7837b64216dd31a0ed16c2bd28e397f8181634"
+  },
+  "resume_api_status": 200,
+  "injected_orientation_timeout_seconds": 2,
+  "photo_orientation": "native_manual",
+  "textured_faces": 86303,
+  "face_count": 88531,
+  "status": "SUCCEEDED",
+  "download_status": 200,
+  "download_bytes": 3711260,
+  "download_sha256": "e2f9730cedf541be28b666a26207bbfbf3d8b42f7ee0636ef2e7591acd8ad06a",
+  "stage_events": [
+    {
+      "stage": "IMAGE_VALIDATION",
+      "status": "completed",
+      "elapsed_ms": 1148
+    },
+    {
+      "stage": "FEATURE_EXTRACTION",
+      "status": "completed",
+      "elapsed_ms": 10820
+    },
+    {
+      "stage": "FEATURE_MATCHING",
+      "status": "completed",
+      "elapsed_ms": 6988
+    },
+    {
+      "stage": "SPARSE_RECONSTRUCTION",
+      "status": "completed",
+      "elapsed_ms": 128797
+    },
+    {
+      "stage": "IMAGE_UNDISTORTION",
+      "status": "completed",
+      "elapsed_ms": 12822
+    },
+    {
+      "stage": "DENSE_RECONSTRUCTION",
+      "status": "cancelled",
+      "elapsed_ms": 595
+    },
+    {
+      "stage": "IMAGE_VALIDATION",
+      "status": "skipped",
+      "elapsed_ms": 0
+    },
+    {
+      "stage": "FEATURE_EXTRACTION",
+      "status": "skipped",
+      "elapsed_ms": 0
+    },
+    {
+      "stage": "FEATURE_MATCHING",
+      "status": "skipped",
+      "elapsed_ms": 0
+    },
+    {
+      "stage": "SPARSE_RECONSTRUCTION",
+      "status": "skipped",
+      "elapsed_ms": 0
+    },
+    {
+      "stage": "IMAGE_UNDISTORTION",
+      "status": "skipped",
+      "elapsed_ms": 0
+    },
+    {
+      "stage": "DENSE_RECONSTRUCTION",
+      "status": "completed",
+      "elapsed_ms": 278806
+    },
+    {
+      "stage": "STEREO_FUSION",
+      "status": "completed",
+      "elapsed_ms": 9904
+    },
+    {
+      "stage": "MESHING",
+      "status": "completed",
+      "elapsed_ms": 17005
+    },
+    {
+      "stage": "TEXTURING",
+      "status": "completed",
+      "elapsed_ms": 9957
+    },
+    {
+      "stage": "EXPORTING",
+      "status": "completed",
+      "elapsed_ms": 830
+    }
+  ],
+  "main_baseline": "fbf837579a98042a81543ad9f5ac845b88b28248",
+  "backend_pytest_passed": 228,
+  "delivery": "direct isolated Worker process",
+  "suite": "pre-merge"
+}

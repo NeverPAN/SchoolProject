@@ -50,7 +50,7 @@
 | [36. Pipes 单 A800 上的 main 对照](36-eth3d-pipes-a800-main-comparison.md) | 固定照片与稀疏模型，对比 main `standard` 与新版离线配置的质量和运行代价。 |
 | [37. Bridge C01 双 A800 main 对照](37-bridge-a800-c01-main-vs-offline.md) | 历史原规格双 A800、100 张、3000 px 全链冷跑，实测网格退化及固定输入的离群裁剪复核。 |
 | [38. Bridge 半径对照与 Courtyard 独立扫描](38-bridge-radius-courtyard-validation.md) | 固定几何半径扫描、双 A800 Bridge 冷跑、Courtyard 完整跑与共用官方相机的独立评分。 |
-| [39 双 A800 照片朝向并行](39-a800-overlapped-photo-upright.md) | 双场景的真实 Worker 冷跑、固定几何产物等价验证和 Poisson 深度对照。 |
+| [39 双 A800 照片朝向并行](39-a800-overlapped-photo-upright.md) | 双场景的真实 Worker 冷跑、固定几何产物等价验证和 Poisson 深度对照及合入前发布冒烟。 |
 
 ## 架构总图
 

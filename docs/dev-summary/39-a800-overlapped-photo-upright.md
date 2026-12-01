@@ -58,6 +58,16 @@ Courtyard 冷跑网格的 2 cm 精度、完整度和 F-score 分别变化 **-6.2
 
 两次真实新 Worker 发布的照片 GLB 均经授权下载返回 200，下载字节和发布哈希一致。运行后端 `python -m pytest -q`，228 项通过，包括朝向确实提前执行、完整贴图和提前退出清理。当前数据覆盖两组场景，每臂一次冷跑，支持实际工程耗时对照。
 
+## 合入前 Worker 冒烟
+
+以当时 GitHub main `fbf8375` 为基线重跑后端 `python -m pytest -q`，228 项通过。冒烟使用本分支 `040dd276ad4f97466341089efc369fdb7aa1b305`，Courtyard 的 38 张原片、双 A800、估深长边 1200 px。独立 SQLite 和工作目录直接调用真实 Worker 入口，取消、恢复和下载经隔离 ASGI 接口验证。
+
+- PatchMatch 和 CPU 朝向进程同时运行时，从取消请求到 Worker 退出实测 **0.66 s**。子进程和朝向临时目录已清理，取消任务未登记模型。
+- 对同一任务调用恢复接口。输入校验、特征提取、稀疏模型和去畸变检查点的清单哈希一致。
+- 在恢复进程中把朝向超时临时设为 2 s，触发真实 CPU 工具超时。任务成功发布原朝向照片 GLB，共 86,303 个贴图面。授权下载返回 200，3,711,260 字节，SHA-256 与 Worker 发布文件一致。
+
+这是合入前验证。2 s 仅用于本次进程内测试，源代码的标准超时为 180 s。 [冒烟证据](../combined-benchmark-evidence/a800-overlapped-upright-premerge-smoke.json)
+
 ## 复查
 
 工作区 `a800-main-iteration-20261201/`。执行入口为 `python -u config/run_cold.py bridge` 和 `python -u config/run_cold.py courtyard`。用项目后端虚拟环境运行 `config/depth10.py`、`config/score.py`、`config/replay.py` 和 `config/fixed_dense.py candidate`。各跑次的精确参数、模型文件、阶段日志、15 秒资源采样和评分保留在工作区。 [机器可读证据](../combined-benchmark-evidence/a800-overlapped-photo-upright.json)
