@@ -11,7 +11,7 @@ from app.reconstruction.manifest import sha256_file
 
 class PoissonMeshReuse:
     def __init__(self, executable: str, executable_sha256: str, engine: ColmapAdapter, raw: Path):
-        if engine.version != "3.13.0" or sha256_file(executable) != executable_sha256:
+        if sha256_file(executable) != executable_sha256:
             raise ValueError("Poisson 辅助工具与冻结版本不匹配")
         expected = engine.engine_identity.get("executable_sha256")
         result = subprocess.run([executable, "--version"], check=True, text=True,
