@@ -13,7 +13,9 @@ import shutil
 import sqlite3
 import time
 from collections.abc import Callable
+from contextlib import ExitStack
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -36,6 +38,9 @@ from app.reconstruction.manifest import (
     write_manifest,
 )
 from app.utils.files import human_size, sanitize_filename
+
+if TYPE_CHECKING:
+    from app.reconstruction.texturer import UprightTask
 
 logger = get_logger("pipeline")
 
@@ -287,39 +292,42 @@ class ColmapPipeline:
         from app.reconstruction.orientation import estimate_display_up
 
         result["display_up"] = estimate_display_up(model_dir / "images.bin")
-        dense_dir = work / "dense"
-        fused_ply: Path | None = None
-        if self.enable_dense:
-            self._stage_undistort(work, model_dir, dense_dir)
-            self._stage_dense(dense_dir)
-            fused_ply = self._stage_fusion(dense_dir)
-        else:
-            if not self.has_cuda and ctx.config.get("enable_dense", True):
-                result["warnings"].append(
-                    "当前 COLMAP 为 CPU 构建（无 CUDA），patch_match_stereo 仅支持 GPU，已跳过稠密重建；"
-                    "如需稠密模型请安装 CUDA 版 COLMAP（见 docs/environment-report.md）"
-                )
-            ctx.set_stage_result("IMAGE_UNDISTORTION", "skipped", "未启用稠密重建（或无 CUDA）")
-            ctx.set_stage_result("DENSE_RECONSTRUCTION", "skipped", "未启用稠密重建（或无 CUDA）")
-            ctx.set_stage_result("STEREO_FUSION", "skipped", "未启用稠密重建（或无 CUDA）")
+        with ExitStack() as lifetime:
+            dense_dir = work / "dense"
+            fused_ply: Path | None = None
+            upright_task = None
+            if self.enable_dense:
+                self._stage_undistort(work, model_dir, dense_dir)
+                upright_task = self._prepare_photo_upright(lifetime, dense_dir, result["display_up"])
+                self._stage_dense(dense_dir)
+                fused_ply = self._stage_fusion(dense_dir)
+            else:
+                if not self.has_cuda and ctx.config.get("enable_dense", True):
+                    result["warnings"].append(
+                        "当前 COLMAP 为 CPU 构建（无 CUDA），patch_match_stereo 仅支持 GPU，已跳过稠密重建；"
+                        "如需稠密模型请安装 CUDA 版 COLMAP（见 docs/environment-report.md）"
+                    )
+                ctx.set_stage_result("IMAGE_UNDISTORTION", "skipped", "未启用稠密重建（或无 CUDA）")
+                ctx.set_stage_result("DENSE_RECONSTRUCTION", "skipped", "未启用稠密重建（或无 CUDA）")
+                ctx.set_stage_result("STEREO_FUSION", "skipped", "未启用稠密重建（或无 CUDA）")
 
-        mesh_ply: Path | None = None
-        if self.enable_mesh and fused_ply:
-            try:
-                mesh_ply = self._stage_meshing(fused_ply, model_dir, result.get("display_up"))
-                result["warnings"].extend(self._mesh_warnings)
-                result["mesh_quality"] = self._mesh_quality
-            except PipelineError as e:
-                if e.code == "CANCELLED":
-                    raise
-                # 网格生成失败/过慢不阻断任务：降级为点云产物并警告
-                result["warnings"].append(f"网格生成失败，已降级为点云导出: {e.message}")
-                ctx.job_log(f"[MESHING] 失败已降级: {e.message}")
-                ctx.set_stage_result("MESHING", "skipped", f"网格生成失败，已降级为点云导出（{e.message}）")
-        else:
-            ctx.set_stage_result("MESHING", "skipped", "未启用网格生成或无稠密点云输入")
+            mesh_ply: Path | None = None
+            if self.enable_mesh and fused_ply:
+                try:
+                    mesh_ply = self._stage_meshing(fused_ply, model_dir, result.get("display_up"))
+                    result["warnings"].extend(self._mesh_warnings)
+                    result["mesh_quality"] = self._mesh_quality
+                except PipelineError as e:
+                    if e.code == "CANCELLED":
+                        raise
+                    # 网格生成失败/过慢不阻断任务：降级为点云产物并警告
+                    result["warnings"].append(f"网格生成失败，已降级为点云导出: {e.message}")
+                    ctx.job_log(f"[MESHING] 失败已降级: {e.message}")
+                    ctx.set_stage_result("MESHING", "skipped", f"网格生成失败，已降级为点云导出（{e.message}）")
+            else:
+                ctx.set_stage_result("MESHING", "skipped", "未启用网格生成或无稠密点云输入")
 
-        photo_glb = self._stage_texturing(dense_dir, mesh_ply, result)
+            photo_glb = self._stage_texturing(dense_dir, mesh_ply, result, upright_task=upright_task)
         self._stage_export(model_dir, fused_ply, mesh_ply, result, photo_glb=photo_glb)
         return result
 
@@ -615,7 +623,38 @@ class ColmapPipeline:
         self._mesh_warnings = warnings
         return out_ply
 
-    def _stage_texturing(self, dense_dir: Path, mesh_ply: Path | None, result: dict) -> Path | None:
+    def _configured_texturer(self) -> str:
+        resolved = self.ctx.config.get("resolved") or {}
+        return resolved["texturer_bin"] if "texturer_bin" in resolved else get_settings().colmap_texturer_bin
+
+    def _prepare_photo_upright(
+        self, lifetime: ExitStack, dense_dir: Path, camera_up: list[float] | None,
+    ) -> UprightTask | None:
+        from app.reconstruction.texturer import TexturingUnavailable, prepare_upright, resolve_texturer
+
+        ctx = self.ctx
+        if not self.enable_mesh or camera_up is None or (ctx.checkpoints_dir / "TEXTURING/manifest.json").is_file():
+            return None
+        configured_bin = self._configured_texturer()
+        if not configured_bin:
+            return None
+        resolved = ctx.config.get("resolved") or {}
+        try:
+            executable = resolve_texturer(configured_bin)
+            digest = sha256_file(Path(executable))
+            if resolved.get("texturer_bin_sha256", digest) != digest:
+                return None
+            task = prepare_upright(lifetime, executable, digest, dense_dir, camera_up,
+                                   lambda: ctx.check_cancel("TEXTURING"))
+        except (OSError, RuntimeError, TexturingUnavailable) as exc:
+            ctx.job_log(f"[TEXTURING] 无法提前启动朝向估计: {exc}")
+            return None
+        ctx.job_log("[TEXTURING] 已提前启动 CPU 朝向估计")
+        return task
+
+    def _stage_texturing(
+        self, dense_dir: Path, mesh_ply: Path | None, result: dict, *, upright_task: UprightTask | None = None,
+    ) -> Path | None:
         from tempfile import TemporaryDirectory
 
         from app.reconstruction.photo_export import PHOTO_FILENAME, PHOTO_NATIVE, PHOTO_STAGE, photo_mesh_to_glb
@@ -626,7 +665,7 @@ class ColmapPipeline:
         ctx.check_cancel(stage)
         stage_dir = ctx.checkpoints_dir / stage
         resolved = ctx.config.get("resolved") or {}
-        configured_bin = (resolved["texturer_bin"] if "texturer_bin" in resolved else get_settings().colmap_texturer_bin)
+        configured_bin = self._configured_texturer()
         if not configured_bin or mesh_ply is None:
             reason = "未配置 COLMAP_TEXTURER_BIN" if not configured_bin else "无可贴图网格"
             result["photo_texture"] = {"status": "skipped", "reason": reason}
@@ -665,7 +704,11 @@ class ColmapPipeline:
                 textured = bake_texture(executable, dense_dir, mesh_ply, scratch / "texture", log, check_cancel,
                                         start_scale=ctx.texture_start_scale)
                 try:
-                    up = estimate_upright(executable, dense_dir, scratch, log, result.get("display_up"), check_cancel)
+                    if (upright_task is not None and upright_task.executable == executable
+                            and upright_task.binary_sha256 == implementation["binary_sha256"]):
+                        up = upright_task.wait(log)
+                    else:
+                        up = estimate_upright(executable, dense_dir, scratch, log, result.get("display_up"), check_cancel)
                 except Exception as exc:
                     if getattr(exc, "code", None) == "CANCELLED":
                         raise

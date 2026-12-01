@@ -5,11 +5,16 @@ import re
 import shutil
 import struct
 import subprocess
+from concurrent.futures import Future, ThreadPoolExecutor
+from contextlib import ExitStack
+from dataclasses import dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Event
 
 import numpy as np
 
-from app.reconstruction.adapter import ColmapAdapter
+from app.reconstruction.adapter import CancelledError, ColmapAdapter
 
 TEXTURING_OPTIONS = [
     "--MeshTextureMapping.num_threads", "8",
@@ -24,6 +29,41 @@ ORIENTATION_TIMEOUT_SECONDS = 180
 
 class TexturingUnavailable(Exception):
     pass
+
+
+@dataclass(frozen=True)
+class UprightTask:
+    executable: str
+    binary_sha256: str
+    output_log: Path
+    future: Future[list[float] | None]
+
+    def wait(self, stage_log: Path) -> list[float] | None:
+        try:
+            return self.future.result()
+        finally:
+            _append_log(self.output_log, stage_log)
+
+
+def prepare_upright(
+    lifetime: ExitStack, executable: str, binary_sha256: str, workspace: Path,
+    camera_up: list[float], cancel_check,
+) -> UprightTask:
+    """Run the existing orientation probe while the GPU estimates depth."""
+    scratch = Path(lifetime.enter_context(TemporaryDirectory(prefix="upright-", dir=workspace.parent)))
+    executor = lifetime.enter_context(ThreadPoolExecutor(max_workers=1, thread_name_prefix="photo-upright"))
+    stopped = Event()
+    # ExitStack signals the child before joining its thread and removing scratch.
+    lifetime.callback(stopped.set)
+
+    def check_cancel():
+        if stopped.is_set():
+            raise CancelledError("重建流程已结束")
+        cancel_check()
+
+    log = scratch / "captured.log"
+    future = executor.submit(estimate_upright, executable, workspace, scratch, log, camera_up, check_cancel)
+    return UprightTask(executable, binary_sha256, log, future)
 
 
 def resolve_texturer(configured_bin: str) -> str:
@@ -109,9 +149,13 @@ def estimate_upright(
         cancel_check()
         return _supported_up(orientation_log.read_text(encoding="utf-8"), camera_up)
     finally:
-        if orientation_log.is_file():
-            with orientation_log.open("rb") as src, log.open("ab") as dst:
-                shutil.copyfileobj(src, dst)
+        _append_log(orientation_log, log)
+
+
+def _append_log(source: Path, destination: Path) -> None:
+    if source.is_file():
+        with source.open("rb") as src, destination.open("ab") as dst:
+            shutil.copyfileobj(src, dst)
 
 
 _VIEW = re.compile(r"=== Processing image .*? \((\d+) / (\d+)\) ===")

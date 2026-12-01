@@ -1,6 +1,8 @@
 import json
 import struct
+from contextlib import ExitStack
 from pathlib import Path
+from threading import Event
 from types import SimpleNamespace
 
 import numpy as np
@@ -193,6 +195,67 @@ def test_texture_stage_registers_additive_artifact_and_reuses_verified_checkpoin
     glb.write_bytes(b"corrupt")
     assert stages._stage_texturing(tmp_path, source, {"warnings": []}) == glb
     assert len(bakes) == 2
+
+
+def test_pipeline_reuses_photo_orientation_started_before_dense(tmp_path, stages, meshes, monkeypatch):
+    from app.reconstruction import orientation
+
+    source, baked = meshes
+    stages.ctx.work_dir = tmp_path
+    stages.ctx.config = {"resolved": {"texturer_bin": str(source)}}
+    monkeypatch.setattr(texturer, "resolve_texturer", lambda name: name)
+    monkeypatch.setattr(orientation, "estimate_display_up", lambda images: [0, -1, 0])
+    monkeypatch.setattr(stages, "_stage_image_validation", lambda: None)
+    monkeypatch.setattr(stages, "_stage_feature_extraction", lambda work: None)
+    monkeypatch.setattr(stages, "_stage_sparse", lambda work: tmp_path / "model")
+    monkeypatch.setattr(stages, "_stage_undistort", lambda work, model, dense: dense.mkdir())
+    monkeypatch.setattr(stages, "_stage_fusion", lambda dense: source)
+    monkeypatch.setattr(stages, "_stage_meshing", lambda *args: source)
+    monkeypatch.setattr(stages, "_stage_export", lambda *args, **kwargs: None)
+    monkeypatch.setattr(texturer, "bake_texture", lambda *args, **kwargs: baked)
+    started, dense_ran = Event(), Event()
+    calls = []
+
+    def estimate(executable, dense, scratch, log, camera_up, check_cancel):
+        calls.append(executable)
+        started.set()
+        assert dense_ran.wait(timeout=2)
+        check_cancel()
+        log.write_text("orientation evidence\n")
+        return camera_up
+
+    def dense(dense_dir):
+        assert started.wait(timeout=2)
+        dense_ran.set()
+
+    monkeypatch.setattr(texturer, "estimate_upright", estimate)
+    monkeypatch.setattr(stages, "_stage_dense", dense)
+    result = stages.run()
+    assert result["photo_texture"]["origin"] == PHOTO_STAGE
+    assert calls == [str(source)]
+    assert stages.ctx.log_file("TEXTURING").read_text() == "orientation evidence\n"
+    assert not list((tmp_path / "work").glob("upright-*"))
+
+
+def test_exiting_early_stops_upright_before_clearing_scratch(tmp_path, monkeypatch):
+    started = Event()
+    tick = Event()
+
+    def estimate(executable, dense, scratch, log, camera_up, check_cancel):
+        started.set()
+        for _ in range(100):
+            assert scratch.is_dir()
+            check_cancel()
+            tick.wait(0.01)
+        pytest.fail("orientation did not receive the stop signal")
+
+    monkeypatch.setattr(texturer, "estimate_upright", estimate)
+    with ExitStack() as lifetime:
+        task = texturer.prepare_upright(lifetime, "fake", "fingerprint", tmp_path / "dense", [0, -1, 0], lambda: None)
+        assert started.wait(timeout=2)
+    with pytest.raises(texturer.CancelledError):
+        task.future.result()
+    assert not task.output_log.parent.exists()
 
 
 def test_texture_failure_keeps_baseline_and_never_registers_stale_photo(tmp_path, stages, meshes, monkeypatch):
