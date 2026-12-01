@@ -37,6 +37,19 @@
 | [23. 网格质量判定修复](23-mesh-quality-gates.md) | 顶部支撑防退步、零接地样本拒绝发布、Windows 本地回归。 |
 | [24. Worker 配置冻结与网格诊断恢复](24-frozen-worker-and-mesh-resume.md) | 冻结 GPU 与工具身份、恢复网格候选诊断和顶部告警、Windows Worker 回归。 |
 | [25. 独立几何质量评测](25-independent-geometry-evaluation.md) | 固定坐标下的精度、完整度和 F-score，合成真值、采样复测与本地参考核查。 |
+| [26. RTX 4050 和 ETH3D Pipes 扫描对照](26-eth3d-pipes-4050.md) | 14 张真实照片、CUDA 稠密重建、相机对齐与独立激光扫描评分。 |
+| [27. Pipes 可见区域完整度](27-eth3d-pipes-visible-coverage.md) | 同一重建的画面外、单视角、多视角可见与不确定缺失分解。 |
+| [28. Pipes 稠密分辨率对照](28-eth3d-pipes-resolution-ablation.md) | 同一照片与稀疏模型，1200／1600 px 的可见区质量、耗时与显存。 |
+| [29. Pipes 可见区逐阶段诊断](29-eth3d-pipes-stage-coverage.md) | 同一可见扫描区内几何深度、融合点云和 Poisson 网格的覆盖变化及双向距离误差。 |
+| [30. Pipes 光度与几何深度对照](30-eth3d-pipes-patchmatch-depth-comparison.md) | 在固定可见扫描区对比光度和几何估深，量化初始缺口与输出掩膜的覆盖影响。 |
+| [31. Pipes 几何筛选逐规则归因](31-eth3d-pipes-patchmatch-filter-rules.md) | 同一次几何估深的筛选前后深度、逐源视角拒绝标记及单规则放宽的覆盖和误差。 |
+| [32. Pipes 支持视角门槛的点云与网格对照](32-eth3d-pipes-support-fusion-mesh.md) | 固定深度与法向候选，追踪一致源视角门槛 2→1 的覆盖与误差在融合和网格阶段的变化。 |
+| [33. Pipes 网格精度退化定位与修复](33-eth3d-pipes-mesh-precision.md) | 固定融合点云拆分 Poisson 拟合与裁剪误差，验证基于点云支撑的高精度网格。 |
+| [34. Pipes 网格低开销精度调优](34-eth3d-pipes-fast-mesh-refinement.md) | 固定 Poisson 网格，引入方向感知支撑并配对记录精度、覆盖和耗时。 |
+| [35. Pipes 单 A800 复跑与网格同源对照](35-eth3d-pipes-a800-reproduction.md) | 14 张同源照片与 1600 px 四阶段计时，同次几何估深门槛配对、独立扫描评分和筛选重复计时。 |
+| [36. Pipes 单 A800 上的 main 对照](36-eth3d-pipes-a800-main-comparison.md) | 固定照片与稀疏模型，对比 main `standard` 与新版离线配置的质量和运行代价。 |
+| [37. Bridge C01 双 A800 main 对照](37-bridge-a800-c01-main-vs-offline.md) | 历史原规格双 A800、100 张、3000 px 全链冷跑，实测网格退化及固定输入的离群裁剪复核。 |
+| [38. Bridge 半径对照与 Courtyard 独立扫描](38-bridge-radius-courtyard-validation.md) | 固定几何半径扫描、双 A800 Bridge 冷跑、Courtyard 完整跑与共用官方相机的独立评分。 |
 
 ## 架构总图
 

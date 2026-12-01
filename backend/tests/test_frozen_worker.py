@@ -24,6 +24,7 @@ def submitted(client, auth_headers, project, upload_images, monkeypatch, tmp_pat
     main, texture, other = (tmp_path / name for name in ("main.exe", "texture.exe", "worker.exe"))
     for binary in (main, texture, other):
         binary.write_text(binary.name)
+        binary.chmod(binary.stat().st_mode | 0o111)
     settings = get_settings()
     for key, value in {"recon_mode": "colmap", "colmap_bin": str(main), "colmap_texturer_bin": str(texture),
                        "colmap_gpu_index": "0,1", "recon_use_gpu": "1"}.items():

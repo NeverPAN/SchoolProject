@@ -1,0 +1,1581 @@
+{
+  "protocol": {
+    "scene": "Bridge C01 counterpart at 100 photos, dual A800, max 3000 px",
+    "historical_C01_wall_s": 2879.995041,
+    "historical_C01_projection_coverage": 0.9419175613496932,
+    "working_max_slowdown_fraction": 0.05
+  },
+  "new_minus_main_wall_fraction": -0.0031782471711669026,
+  "new_minus_main_projection_percentage_points": {
+    "dense_coverage": 10.920283742331272,
+    "mesh_default_coverage": -95.89909253578732,
+    "mesh_default_point_support": -5.831668362053632,
+    "mesh_default_beyond_points": -10.83499830461303,
+    "photo_texture_face_coverage": -2.4092872254229403
+  },
+  "main": {
+    "source": "21db7bb8766fb30a3dce611b25a4d707151c787a",
+    "status": "SUCCEEDED",
+    "registered_images": 100,
+    "wall_seconds": 2904.267196,
+    "stages": [
+      {
+        "stage": "IMAGE_VALIDATION",
+        "status": "completed",
+        "seconds": 2.28,
+        "message": "校验完成：100 张有效"
+      },
+      {
+        "stage": "FEATURE_EXTRACTION",
+        "status": "completed",
+        "seconds": 21.693,
+        "message": "SIFT 特征提取完成"
+      },
+      {
+        "stage": "FEATURE_MATCHING",
+        "status": "completed",
+        "seconds": 49.718,
+        "message": "特征匹配完成（策略 exhaustive）"
+      },
+      {
+        "stage": "SPARSE_RECONSTRUCTION",
+        "status": "completed",
+        "seconds": 316.88,
+        "message": "稀疏重建完成：0"
+      },
+      {
+        "stage": "IMAGE_UNDISTORTION",
+        "status": "completed",
+        "seconds": 29.354,
+        "message": "图像去畸变完成"
+      },
+      {
+        "stage": "DENSE_RECONSTRUCTION",
+        "status": "completed",
+        "seconds": 2060.299,
+        "message": "稠密深度图完成（GPU）"
+      },
+      {
+        "stage": "STEREO_FUSION",
+        "status": "completed",
+        "seconds": 143.034,
+        "message": "点云融合完成（112.0 MB）"
+      },
+      {
+        "stage": "MESHING",
+        "status": "completed",
+        "seconds": 57.601,
+        "message": "Poisson 网格生成完成（7.8 MB）；面支撑代理 0.374；顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+      },
+      {
+        "stage": "TEXTURING",
+        "status": "completed",
+        "seconds": 215.791,
+        "message": "照片贴图完成，保留原朝向供手动调整"
+      },
+      {
+        "stage": "EXPORTING",
+        "status": "completed",
+        "seconds": 5.709,
+        "message": "导出 5 个产物"
+      }
+    ],
+    "projection": {
+      "work_scale": 1000,
+      "images": 12,
+      "point_radius": 2.0,
+      "support_dilate": 5,
+      "cloud_points": 4309575,
+      "mesh_default_faces": 359877,
+      "mesh_candidate_faces": 359877,
+      "aggregate": {
+        "dense_coverage": {
+          "mean": 0.8022635480572599,
+          "median": 0.8026648773006135,
+          "p10": 0.7228096625766871,
+          "min": 0.5337085889570552
+        },
+        "mesh_default_coverage": {
+          "mean": 0.959170245398773,
+          "median": 0.9680575153374233,
+          "p10": 0.9259220858895706,
+          "min": 0.8328128834355828
+        },
+        "mesh_candidate_coverage": {
+          "mean": 0.959170245398773,
+          "median": 0.9680575153374233,
+          "p10": 0.9259220858895706,
+          "min": 0.8328128834355828
+        },
+        "mesh_default_point_support": {
+          "mean": 0.8916500169538697,
+          "median": 0.9005821498206832,
+          "p10": 0.8486041622082405,
+          "min": 0.668479440358267
+        },
+        "mesh_default_beyond_points": {
+          "mean": 0.1083499830461303,
+          "median": 0.09941785017931676,
+          "p10": 0.03614604872200172,
+          "min": 0.027936756580778793
+        },
+        "mesh_candidate_point_support": {
+          "mean": 0.8916500169538697,
+          "median": 0.9005821498206832,
+          "p10": 0.8486041622082405,
+          "min": 0.668479440358267
+        },
+        "mesh_candidate_beyond_points": {
+          "mean": 0.1083499830461303,
+          "median": 0.09941785017931676,
+          "p10": 0.03614604872200172,
+          "min": 0.027936756580778793
+        }
+      },
+      "per_camera": [
+        {
+          "name": "img_0000_DSC_1174.jpg",
+          "dense_coverage": 0.770058282208589,
+          "mesh_default_coverage": 0.9679233128834356,
+          "mesh_candidate_coverage": 0.9679233128834356,
+          "mesh_default_point_support": 0.8633038920210557,
+          "mesh_default_beyond_points": 0.13669610797894424,
+          "mesh_candidate_point_support": 0.8633038920210557,
+          "mesh_candidate_beyond_points": 0.13669610797894424
+        },
+        {
+          "name": "img_0008_DSC_1183.jpg",
+          "dense_coverage": 0.8478711656441718,
+          "mesh_default_coverage": 0.9790168711656442,
+          "mesh_candidate_coverage": 0.9790168711656442,
+          "mesh_default_point_support": 0.9030563088361775,
+          "mesh_default_beyond_points": 0.09694369116382248,
+          "mesh_candidate_point_support": 0.9030563088361775,
+          "mesh_candidate_beyond_points": 0.09694369116382248
+        },
+        {
+          "name": "img_0016_DSC_1192.jpg",
+          "dense_coverage": 0.8552684049079755,
+          "mesh_default_coverage": 0.9643634969325153,
+          "mesh_candidate_coverage": 0.9643634969325153,
+          "mesh_default_point_support": 0.9335506906395872,
+          "mesh_default_beyond_points": 0.06644930936041288,
+          "mesh_candidate_point_support": 0.9335506906395872,
+          "mesh_candidate_beyond_points": 0.06644930936041288
+        },
+        {
+          "name": "img_0025_DSC_1204.jpg",
+          "dense_coverage": 0.7673174846625767,
+          "mesh_default_coverage": 0.8328128834355828,
+          "mesh_candidate_coverage": 0.8328128834355828,
+          "mesh_default_point_support": 0.9542296968290626,
+          "mesh_default_beyond_points": 0.04577030317093743,
+          "mesh_candidate_point_support": 0.9542296968290626,
+          "mesh_candidate_beyond_points": 0.04577030317093743
+        },
+        {
+          "name": "img_0033_DSC_1212.jpg",
+          "dense_coverage": 0.9329739263803681,
+          "mesh_default_coverage": 1.0,
+          "mesh_candidate_coverage": 1.0,
+          "mesh_default_point_support": 0.9649233128834356,
+          "mesh_default_beyond_points": 0.03507668711656442,
+          "mesh_candidate_point_support": 0.9649233128834356,
+          "mesh_candidate_beyond_points": 0.03507668711656442
+        },
+        {
+          "name": "img_0041_DSC_1220.jpg",
+          "dense_coverage": 0.9383834355828221,
+          "mesh_default_coverage": 0.9751978527607362,
+          "mesh_candidate_coverage": 0.9751978527607362,
+          "mesh_default_point_support": 0.9720632434192212,
+          "mesh_default_beyond_points": 0.027936756580778793,
+          "mesh_candidate_point_support": 0.9720632434192212,
+          "mesh_candidate_beyond_points": 0.027936756580778793
+        },
+        {
+          "name": "img_0050_DSC_1229.jpg",
+          "dense_coverage": 0.9120812883435583,
+          "mesh_default_coverage": 0.9808542944785276,
+          "mesh_candidate_coverage": 0.9808542944785276,
+          "mesh_default_point_support": 0.9513617308062178,
+          "mesh_default_beyond_points": 0.04863826919378218,
+          "mesh_candidate_point_support": 0.9513617308062178,
+          "mesh_candidate_beyond_points": 0.04863826919378218
+        },
+        {
+          "name": "img_0058_DSC_1237.jpg",
+          "dense_coverage": 0.7886319018404908,
+          "mesh_default_coverage": 0.9647684049079754,
+          "mesh_candidate_coverage": 0.9647684049079754,
+          "mesh_default_point_support": 0.8706307658311461,
+          "mesh_default_beyond_points": 0.1293692341688539,
+          "mesh_candidate_point_support": 0.8706307658311461,
+          "mesh_candidate_beyond_points": 0.1293692341688539
+        },
+        {
+          "name": "img_0066_DSC_1245.jpg",
+          "dense_coverage": 0.7204907975460123,
+          "mesh_default_coverage": 0.9227883435582822,
+          "mesh_candidate_coverage": 0.9227883435582822,
+          "mesh_default_point_support": 0.8731222721213713,
+          "mesh_default_beyond_points": 0.12687772787862872,
+          "mesh_candidate_point_support": 0.8731222721213713,
+          "mesh_candidate_beyond_points": 0.12687772787862872
+        },
+        {
+          "name": "img_0075_DSC_1257.jpg",
+          "dense_coverage": 0.5337085889570552,
+          "mesh_default_coverage": 0.968191717791411,
+          "mesh_candidate_coverage": 0.968191717791411,
+          "mesh_default_point_support": 0.668479440358267,
+          "mesh_default_beyond_points": 0.331520559641733,
+          "mesh_candidate_point_support": 0.668479440358267,
+          "mesh_candidate_beyond_points": 0.331520559641733
+        },
+        {
+          "name": "img_0083_DSC_1265.jpg",
+          "dense_coverage": 0.8166978527607361,
+          "mesh_default_coverage": 0.9541257668711657,
+          "mesh_candidate_coverage": 0.9541257668711657,
+          "mesh_default_point_support": 0.898107990805189,
+          "mesh_default_beyond_points": 0.10189200919481103,
+          "mesh_candidate_point_support": 0.898107990805189,
+          "mesh_candidate_beyond_points": 0.10189200919481103
+        },
+        {
+          "name": "img_0091_DSC_1273.jpg",
+          "dense_coverage": 0.7436794478527607,
+          "mesh_default_coverage": 1.0,
+          "mesh_candidate_coverage": 1.0,
+          "mesh_default_point_support": 0.8469708588957056,
+          "mesh_default_beyond_points": 0.15302914110429447,
+          "mesh_candidate_point_support": 0.8469708588957056,
+          "mesh_candidate_beyond_points": 0.15302914110429447
+        }
+      ]
+    },
+    "resources": {
+      "samples": 195,
+      "gpu_max_used_mib": {
+        "0": 6057,
+        "1": 6081
+      },
+      "gpu_mean_utilization_percent": {
+        "0": 60.13333333333333,
+        "1": 63
+      },
+      "colmap_max_rss_mib": 13899.1640625,
+      "max_work_bytes": 21771097278
+    },
+    "glb": {
+      "bytes": 30857108,
+      "mesh_objects": 2,
+      "textures": 1
+    },
+    "models": [
+      {
+        "type": "sparse_pointcloud",
+        "format": "ply",
+        "origin": "EXPORTING",
+        "name": "sparse_pointcloud.ply",
+        "bytes": 1845299,
+        "sha256": "c6ed30f22d1706a343d0effbbe00122988e49e2be6423019dc0f455e9bfdd9fa"
+      },
+      {
+        "type": "dense_pointcloud",
+        "format": "ply",
+        "origin": "STEREO_FUSION",
+        "name": "dense_pointcloud.ply",
+        "bytes": 117437302,
+        "sha256": "4ba85ba4a6a99c9a0362bb0add79fb94ba82f7eb07b78d9f269fcc1c45af5593"
+      },
+      {
+        "type": "mesh",
+        "format": "ply",
+        "origin": "MESHING",
+        "name": "mesh.ply",
+        "bytes": 8187129,
+        "sha256": "6634edc9b416975c2bb044c23e973a45a932bb2630e6594de30bd44f729893f7"
+      },
+      {
+        "type": "web",
+        "format": "glb",
+        "origin": "EXPORTING",
+        "name": "model.glb",
+        "bytes": 11703864,
+        "sha256": "18efe9c6302b8006343d00afb8eec7ec0805f19c277fc27e4447ea8e8d0d0b7a"
+      },
+      {
+        "type": "web",
+        "format": "glb",
+        "origin": "PHOTO_TEXTURE",
+        "name": "model_photo.glb",
+        "bytes": 30857108,
+        "sha256": "1e4cd18ea4f5df159dda5900def6225e113478fbd19f36220082e27361151937"
+      }
+    ],
+    "mesh_quality": {
+      "mesh_candidates": [
+        {
+          "role": "conservative",
+          "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+          "support_radius_model_units": 0.00566744119248397,
+          "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+          "face_samples": 200000,
+          "mesh_faces_total": 359877,
+          "supported_face_fraction": 0.37365,
+          "unsupported_face_fraction": 0.62635,
+          "height_axis_source": "display_up",
+          "bands": {
+            "bottom": 0.7839638922076199,
+            "middle": 0.36407453716774896,
+            "top": 0.24079149260747323
+          },
+          "height_edges_model_units": [
+            -0.41208442201912854,
+            0.16406767350578758
+          ],
+          "trim": 10
+        },
+        {
+          "role": "aggressive",
+          "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+          "support_radius_model_units": 0.00566744119248397,
+          "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+          "face_samples": 200000,
+          "mesh_faces_total": 431525,
+          "supported_face_fraction": 0.314545,
+          "unsupported_face_fraction": 0.685455,
+          "height_axis_source": "display_up",
+          "bands": {
+            "bottom": 0.7589612289685442,
+            "middle": 0.34167692518123377,
+            "top": 0.1866678559265686
+          },
+          "height_edges_model_units": [
+            -0.41208442201912854,
+            0.16406767350578758
+          ],
+          "trim": 9
+        }
+      ],
+      "decision": {
+        "winner": "conservative",
+        "reason": "保留保守候选：低 trim 候选顶部支撑率下降（0.2408 → 0.1867）"
+      },
+      "selected": {
+        "trim": 10,
+        "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+        "support_radius_model_units": 0.00566744119248397,
+        "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+        "face_samples": 200000,
+        "mesh_faces_total": 359877,
+        "supported_face_fraction": 0.37365,
+        "unsupported_face_fraction": 0.62635,
+        "height_axis_source": "display_up",
+        "bands": {
+          "bottom": 0.7839638922076199,
+          "middle": 0.36407453716774896,
+          "top": 0.24079149260747323
+        },
+        "height_edges_model_units": [
+          -0.41208442201912854,
+          0.16406767350578758
+        ]
+      },
+      "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+    },
+    "photo_texture": {
+      "status": "completed",
+      "face_count": 359877,
+      "face_coverage": 0.9064458134307,
+      "textured_faces": 326209,
+      "atlas_size": [
+        8192,
+        4165
+      ],
+      "orientation": "native_manual",
+      "registered_photos": 100
+    },
+    "resolved": {
+      "max_features": 8192,
+      "poisson_depth": 10,
+      "matcher": "exhaustive",
+      "dense_max_image_size": 3000,
+      "patchmatch_iterations": 3,
+      "fusion_threads": 16,
+      "texture_start_scale": 0.125,
+      "gpu_index": "0,1",
+      "poisson_threads": 4,
+      "poisson_trim": 10,
+      "colmap_bin_sha256": "03cae2ba2a7d1bb2fb19616894b1bf2d67b5bfd6df31b674efdb2be7612459a7",
+      "texturer_bin_sha256": "da261072aee8e12f07150d41c24479fc4b45d9f84e09463aa36576b06aab88dd",
+      "use_gpu": true
+    },
+    "photo_download_check": {
+      "model_id": 5,
+      "status_code": 200,
+      "sha256": "1e4cd18ea4f5df159dda5900def6225e113478fbd19f36220082e27361151937",
+      "bytes": 30857108
+    },
+    "offline_candidate": null
+  },
+  "new": {
+    "source": "d2089194337bfb3b6d8863b092384d55ea81a39d",
+    "status": "SUCCEEDED",
+    "registered_images": 100,
+    "wall_seconds": 2895.036717,
+    "stages": [
+      {
+        "stage": "IMAGE_VALIDATION",
+        "status": "completed",
+        "seconds": 2.484,
+        "message": "校验完成：100 张有效"
+      },
+      {
+        "stage": "FEATURE_EXTRACTION",
+        "status": "completed",
+        "seconds": 21.5,
+        "message": "SIFT 特征提取完成"
+      },
+      {
+        "stage": "FEATURE_MATCHING",
+        "status": "completed",
+        "seconds": 49.804,
+        "message": "特征匹配完成（策略 exhaustive）"
+      },
+      {
+        "stage": "SPARSE_RECONSTRUCTION",
+        "status": "completed",
+        "seconds": 324.266,
+        "message": "稀疏重建完成：0"
+      },
+      {
+        "stage": "IMAGE_UNDISTORTION",
+        "status": "completed",
+        "seconds": 31.094,
+        "message": "图像去畸变完成"
+      },
+      {
+        "stage": "DENSE_RECONSTRUCTION",
+        "status": "completed",
+        "seconds": 2054.135,
+        "message": "稠密深度图完成（GPU）"
+      },
+      {
+        "stage": "STEREO_FUSION",
+        "status": "completed",
+        "seconds": 151.496,
+        "message": "点云融合完成（294.5 MB）"
+      },
+      {
+        "stage": "MESHING",
+        "status": "completed",
+        "seconds": 54.877,
+        "message": "方向感知点云支撑筛选完成"
+      },
+      {
+        "stage": "TEXTURING",
+        "status": "completed",
+        "seconds": 199.041,
+        "message": "照片贴图完成，保留原朝向供手动调整"
+      },
+      {
+        "stage": "EXPORTING",
+        "status": "completed",
+        "seconds": 3.901,
+        "message": "导出 5 个产物"
+      }
+    ],
+    "projection": {
+      "work_scale": 1000,
+      "images": 12,
+      "point_radius": 2.0,
+      "support_dilate": 5,
+      "cloud_points": 11435899,
+      "mesh_default_faces": 17,
+      "mesh_candidate_faces": 17,
+      "aggregate": {
+        "dense_coverage": {
+          "mean": 0.9114663854805726,
+          "median": 0.9159455521472393,
+          "p10": 0.866495245398773,
+          "min": 0.773111963190184
+        },
+        "mesh_default_coverage": {
+          "mean": 0.00017932004089979552,
+          "median": 7.592024539877302e-05,
+          "p10": 6.134969325153379e-07,
+          "min": 0.0
+        },
+        "mesh_candidate_coverage": {
+          "mean": 0.00017932004089979552,
+          "median": 7.592024539877302e-05,
+          "p10": 6.134969325153379e-07,
+          "min": 0.0
+        },
+        "mesh_default_point_support": {
+          "mean": 0.8333333333333334,
+          "median": 1.0,
+          "p10": 0.10000000000000009,
+          "min": 0.0
+        },
+        "mesh_default_beyond_points": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p10": 0.0,
+          "min": 0.0
+        },
+        "mesh_candidate_point_support": {
+          "mean": 0.8333333333333334,
+          "median": 1.0,
+          "p10": 0.10000000000000009,
+          "min": 0.0
+        },
+        "mesh_candidate_beyond_points": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p10": 0.0,
+          "min": 0.0
+        }
+      },
+      "per_camera": [
+        {
+          "name": "img_0000_DSC_1174.jpg",
+          "dense_coverage": 0.8971671779141104,
+          "mesh_default_coverage": 0.00014723926380368098,
+          "mesh_candidate_coverage": 0.00014723926380368098,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 1.0,
+          "mesh_candidate_beyond_points": 0.0
+        },
+        {
+          "name": "img_0008_DSC_1183.jpg",
+          "dense_coverage": 0.9251273006134969,
+          "mesh_default_coverage": 0.00027607361963190183,
+          "mesh_candidate_coverage": 0.00027607361963190183,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 1.0,
+          "mesh_candidate_beyond_points": 0.0
+        },
+        {
+          "name": "img_0016_DSC_1192.jpg",
+          "dense_coverage": 0.937638036809816,
+          "mesh_default_coverage": 7.515337423312884e-05,
+          "mesh_candidate_coverage": 7.515337423312884e-05,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 1.0,
+          "mesh_candidate_beyond_points": 0.0
+        },
+        {
+          "name": "img_0025_DSC_1204.jpg",
+          "dense_coverage": 0.864569018404908,
+          "mesh_default_coverage": 0.0003297546012269939,
+          "mesh_candidate_coverage": 0.0003297546012269939,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 1.0,
+          "mesh_candidate_beyond_points": 0.0
+        },
+        {
+          "name": "img_0033_DSC_1212.jpg",
+          "dense_coverage": 0.9722776073619632,
+          "mesh_default_coverage": 0.0,
+          "mesh_candidate_coverage": 0.0,
+          "mesh_default_point_support": 0.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 0.0,
+          "mesh_candidate_beyond_points": 0.0
+        },
+        {
+          "name": "img_0041_DSC_1220.jpg",
+          "dense_coverage": 0.9861380368098159,
+          "mesh_default_coverage": 7.668711656441718e-05,
+          "mesh_candidate_coverage": 7.668711656441718e-05,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 1.0,
+          "mesh_candidate_beyond_points": 0.0
+        },
+        {
+          "name": "img_0050_DSC_1229.jpg",
+          "dense_coverage": 0.9580061349693252,
+          "mesh_default_coverage": 0.0003773006134969325,
+          "mesh_candidate_coverage": 0.0003773006134969325,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 1.0,
+          "mesh_candidate_beyond_points": 0.0
+        },
+        {
+          "name": "img_0058_DSC_1237.jpg",
+          "dense_coverage": 0.9178527607361964,
+          "mesh_default_coverage": 2.607361963190184e-05,
+          "mesh_candidate_coverage": 2.607361963190184e-05,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 1.0,
+          "mesh_candidate_beyond_points": 0.0
+        },
+        {
+          "name": "img_0066_DSC_1245.jpg",
+          "dense_coverage": 0.8838312883435583,
+          "mesh_default_coverage": 0.0007622699386503068,
+          "mesh_candidate_coverage": 0.0007622699386503068,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 1.0,
+          "mesh_candidate_beyond_points": 0.0
+        },
+        {
+          "name": "img_0075_DSC_1257.jpg",
+          "dense_coverage": 0.773111963190184,
+          "mesh_default_coverage": 6.134969325153374e-06,
+          "mesh_candidate_coverage": 6.134969325153374e-06,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 1.0,
+          "mesh_candidate_beyond_points": 0.0
+        },
+        {
+          "name": "img_0083_DSC_1265.jpg",
+          "dense_coverage": 0.9140383435582822,
+          "mesh_default_coverage": 7.515337423312884e-05,
+          "mesh_candidate_coverage": 7.515337423312884e-05,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 1.0,
+          "mesh_candidate_beyond_points": 0.0
+        },
+        {
+          "name": "img_0091_DSC_1273.jpg",
+          "dense_coverage": 0.9078389570552148,
+          "mesh_default_coverage": 0.0,
+          "mesh_candidate_coverage": 0.0,
+          "mesh_default_point_support": 0.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 0.0,
+          "mesh_candidate_beyond_points": 0.0
+        }
+      ]
+    },
+    "resources": {
+      "samples": 194,
+      "gpu_max_used_mib": {
+        "0": 6057,
+        "1": 6081
+      },
+      "gpu_mean_utilization_percent": {
+        "0": 61.154639175257735,
+        "1": 60.5360824742268
+      },
+      "colmap_max_rss_mib": 13935.7890625,
+      "max_work_bytes": 22045269221
+    },
+    "glb": {
+      "bytes": 13044,
+      "mesh_objects": 2,
+      "textures": 1
+    },
+    "models": [
+      {
+        "type": "sparse_pointcloud",
+        "format": "ply",
+        "origin": "EXPORTING",
+        "name": "sparse_pointcloud.ply",
+        "bytes": 1860282,
+        "sha256": "ef4ffeb2d125c4f68fa74ebf058e4fb7785c85db26a8c3a6f61127c8b8d6a22e"
+      },
+      {
+        "type": "dense_pointcloud",
+        "format": "ply",
+        "origin": "STEREO_FUSION",
+        "name": "dense_pointcloud.ply",
+        "bytes": 308769509,
+        "sha256": "49e8c46f77e4037fb2520a615836759a9d2137578bcf320ead781ce7b762c394"
+      },
+      {
+        "type": "mesh",
+        "format": "ply",
+        "origin": "MESHING",
+        "name": "mesh.ply",
+        "bytes": 1203,
+        "sha256": "0260c34b0748f4b43e1f58dbfc5f592d21385c77367819c866b317f022b0ffce"
+      },
+      {
+        "type": "web",
+        "format": "glb",
+        "origin": "EXPORTING",
+        "name": "model.glb",
+        "bytes": 3348,
+        "sha256": "586db85e64a954f49f7834a80c9526718cccae0d50f4f7cfac9065404699b91c"
+      },
+      {
+        "type": "web",
+        "format": "glb",
+        "origin": "PHOTO_TEXTURE",
+        "name": "model_photo.glb",
+        "bytes": 13044,
+        "sha256": "790878467d328284a0ced5b75fd7d6323270316ed2e939159117fa7dc1cf69f4"
+      }
+    ],
+    "mesh_quality": {
+      "offline_candidate": {
+        "support_views": 1,
+        "fusion_min_pixels": 3,
+        "poisson_depth": 11,
+        "trim": 10,
+        "point_weight": 1,
+        "poisson_threads": 4,
+        "normal_weight": 3,
+        "radius_factor": 2.65
+      },
+      "filter": {
+        "input_faces": 72699,
+        "retained_faces": 17,
+        "retained_area_fraction": 8.628245371662591e-05,
+        "radius_factor": 2.65
+      },
+      "selected": {
+        "trim": 10,
+        "depth": 11
+      }
+    },
+    "photo_texture": {
+      "status": "completed",
+      "face_count": 17,
+      "face_coverage": 0.8823529411764706,
+      "textured_faces": 15,
+      "atlas_size": [
+        256,
+        118
+      ],
+      "orientation": "native_manual",
+      "registered_photos": 100
+    },
+    "resolved": {
+      "max_features": 8192,
+      "poisson_depth": 11,
+      "matcher": "exhaustive",
+      "dense_max_image_size": 3000,
+      "patchmatch_iterations": 3,
+      "fusion_threads": 16,
+      "texture_start_scale": 0.125,
+      "gpu_index": "0,1",
+      "poisson_threads": 4,
+      "poisson_trim": 10,
+      "colmap_bin_sha256": "03cae2ba2a7d1bb2fb19616894b1bf2d67b5bfd6df31b674efdb2be7612459a7",
+      "texturer_bin_sha256": "da261072aee8e12f07150d41c24479fc4b45d9f84e09463aa36576b06aab88dd",
+      "use_gpu": true
+    },
+    "photo_download_check": {
+      "model_id": 5,
+      "status_code": 200,
+      "sha256": "790878467d328284a0ced5b75fd7d6323270316ed2e939159117fa7dc1cf69f4",
+      "bytes": 13044
+    },
+    "offline_candidate": {
+      "support_views": 1,
+      "fusion_min_pixels": 3,
+      "poisson_depth": 11,
+      "trim": 10,
+      "point_weight": 1,
+      "poisson_threads": 4,
+      "normal_weight": 3,
+      "radius_factor": 2.65
+    }
+  },
+  "common_projection": {
+    "work_scale": 1000,
+    "images": 12,
+    "point_radius": 2.0,
+    "support_dilate": 5,
+    "cloud_points": 4309575,
+    "mesh_default_faces": 359877,
+    "mesh_candidate_faces": 17,
+    "aggregate": {
+      "dense_coverage": {
+        "mean": 0.8022635480572599,
+        "median": 0.8026648773006135,
+        "p10": 0.7228096625766871,
+        "min": 0.5337085889570552
+      },
+      "mesh_default_coverage": {
+        "mean": 0.959170245398773,
+        "median": 0.9680575153374233,
+        "p10": 0.9259220858895706,
+        "min": 0.8328128834355828
+      },
+      "mesh_candidate_coverage": {
+        "mean": 0.00017523006134969327,
+        "median": 7.668711656441718e-05,
+        "p10": 4.601226993865035e-07,
+        "min": 0.0
+      },
+      "mesh_default_point_support": {
+        "mean": 0.8916500169538697,
+        "median": 0.9005821498206832,
+        "p10": 0.8486041622082405,
+        "min": 0.668479440358267
+      },
+      "mesh_default_beyond_points": {
+        "mean": 0.1083499830461303,
+        "median": 0.09941785017931676,
+        "p10": 0.03614604872200172,
+        "min": 0.027936756580778793
+      },
+      "mesh_candidate_point_support": {
+        "mean": 0.7285868642272524,
+        "median": 0.9349400947339093,
+        "p10": 0.026839826839826865,
+        "min": 0.0
+      },
+      "mesh_candidate_beyond_points": {
+        "mean": 0.10474646910608099,
+        "median": 0.007393665158371041,
+        "p10": 0.0,
+        "min": 0.0
+      }
+    },
+    "per_camera": [
+      {
+        "name": "img_0000_DSC_1174.jpg",
+        "dense_coverage": 0.770058282208589,
+        "mesh_default_coverage": 0.9679233128834356,
+        "mesh_candidate_coverage": 0.00014877300613496932,
+        "mesh_default_point_support": 0.8633038920210557,
+        "mesh_default_beyond_points": 0.13669610797894424,
+        "mesh_candidate_point_support": 0.8969072164948454,
+        "mesh_candidate_beyond_points": 0.10309278350515463
+      },
+      {
+        "name": "img_0008_DSC_1183.jpg",
+        "dense_coverage": 0.8478711656441718,
+        "mesh_default_coverage": 0.9790168711656442,
+        "mesh_candidate_coverage": 0.00029754601226993863,
+        "mesh_default_point_support": 0.9030563088361775,
+        "mesh_default_beyond_points": 0.09694369116382248,
+        "mesh_candidate_point_support": 0.9948453608247423,
+        "mesh_candidate_beyond_points": 0.005154639175257732
+      },
+      {
+        "name": "img_0016_DSC_1192.jpg",
+        "dense_coverage": 0.8552684049079755,
+        "mesh_default_coverage": 0.9643634969325153,
+        "mesh_candidate_coverage": 7.668711656441718e-05,
+        "mesh_default_point_support": 0.9335506906395872,
+        "mesh_default_beyond_points": 0.06644930936041288,
+        "mesh_candidate_point_support": 0.86,
+        "mesh_candidate_beyond_points": 0.14
+      },
+      {
+        "name": "img_0025_DSC_1204.jpg",
+        "dense_coverage": 0.7673174846625767,
+        "mesh_default_coverage": 0.8328128834355828,
+        "mesh_candidate_coverage": 0.00035429447852760736,
+        "mesh_default_point_support": 0.9542296968290626,
+        "mesh_default_beyond_points": 0.04577030317093743,
+        "mesh_candidate_point_support": 0.2683982683982684,
+        "mesh_candidate_beyond_points": 0.7316017316017316
+      },
+      {
+        "name": "img_0033_DSC_1212.jpg",
+        "dense_coverage": 0.9329739263803681,
+        "mesh_default_coverage": 1.0,
+        "mesh_candidate_coverage": 0.0,
+        "mesh_default_point_support": 0.9649233128834356,
+        "mesh_default_beyond_points": 0.03507668711656442,
+        "mesh_candidate_point_support": 0.0,
+        "mesh_candidate_beyond_points": 0.0
+      },
+      {
+        "name": "img_0041_DSC_1220.jpg",
+        "dense_coverage": 0.9383834355828221,
+        "mesh_default_coverage": 0.9751978527607362,
+        "mesh_candidate_coverage": 7.668711656441718e-05,
+        "mesh_default_point_support": 0.9720632434192212,
+        "mesh_default_beyond_points": 0.027936756580778793,
+        "mesh_candidate_point_support": 1.0,
+        "mesh_candidate_beyond_points": 0.0
+      },
+      {
+        "name": "img_0050_DSC_1229.jpg",
+        "dense_coverage": 0.9120812883435583,
+        "mesh_default_coverage": 0.9808542944785276,
+        "mesh_candidate_coverage": 0.0003834355828220859,
+        "mesh_default_point_support": 0.9513617308062178,
+        "mesh_default_beyond_points": 0.04863826919378218,
+        "mesh_candidate_point_support": 0.992,
+        "mesh_candidate_beyond_points": 0.008
+      },
+      {
+        "name": "img_0058_DSC_1237.jpg",
+        "dense_coverage": 0.7886319018404908,
+        "mesh_default_coverage": 0.9647684049079754,
+        "mesh_candidate_coverage": 2.607361963190184e-05,
+        "mesh_default_point_support": 0.8706307658311461,
+        "mesh_default_beyond_points": 0.1293692341688539,
+        "mesh_candidate_point_support": 0.7647058823529411,
+        "mesh_candidate_beyond_points": 0.23529411764705882
+      },
+      {
+        "name": "img_0066_DSC_1245.jpg",
+        "dense_coverage": 0.7204907975460123,
+        "mesh_default_coverage": 0.9227883435582822,
+        "mesh_candidate_coverage": 0.0006779141104294479,
+        "mesh_default_point_support": 0.8731222721213713,
+        "mesh_default_beyond_points": 0.12687772787862872,
+        "mesh_candidate_point_support": 0.9932126696832579,
+        "mesh_candidate_beyond_points": 0.006787330316742082
+      },
+      {
+        "name": "img_0075_DSC_1257.jpg",
+        "dense_coverage": 0.5337085889570552,
+        "mesh_default_coverage": 0.968191717791411,
+        "mesh_candidate_coverage": 4.601226993865031e-06,
+        "mesh_default_point_support": 0.668479440358267,
+        "mesh_default_beyond_points": 0.331520559641733,
+        "mesh_candidate_point_support": 1.0,
+        "mesh_candidate_beyond_points": 0.0
+      },
+      {
+        "name": "img_0083_DSC_1265.jpg",
+        "dense_coverage": 0.8166978527607361,
+        "mesh_default_coverage": 0.9541257668711657,
+        "mesh_candidate_coverage": 5.674846625766871e-05,
+        "mesh_default_point_support": 0.898107990805189,
+        "mesh_default_beyond_points": 0.10189200919481103,
+        "mesh_candidate_point_support": 0.972972972972973,
+        "mesh_candidate_beyond_points": 0.02702702702702703
+      },
+      {
+        "name": "img_0091_DSC_1273.jpg",
+        "dense_coverage": 0.7436794478527607,
+        "mesh_default_coverage": 1.0,
+        "mesh_candidate_coverage": 0.0,
+        "mesh_default_point_support": 0.8469708588957056,
+        "mesh_default_beyond_points": 0.15302914110429447,
+        "mesh_candidate_point_support": 0.0,
+        "mesh_candidate_beyond_points": 0.0
+      }
+    ]
+  },
+  "common_alignment": {
+    "camera_count": 100,
+    "rmse_in_main_units": 0.0037781798233796245,
+    "p95_in_main_units": 0.007486090619296746,
+    "main_camera_span": 12.016338288271978,
+    "transform_new_to_main": [
+      [
+        0.6896621028092634,
+        0.03577789430626784,
+        0.7094621191946516,
+        0.002145414452384257
+      ],
+      [
+        -0.05658473304413822,
+        0.9884441958272883,
+        0.005158688410768267,
+        -0.00020141369718010976
+      ],
+      [
+        -0.7081064356998037,
+        -0.044140529661585604,
+        0.6905702438609459,
+        -0.006288939199808975
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "crop_control": {
+    "control": {
+      "changed_factor": "main percentile crop (0.5/99.5 with 5% margin) on the Poisson input only",
+      "input_fused_sha256": "49e8c46f77e4037fb2520a615836759a9d2137578bcf320ead781ce7b762c394",
+      "input_fused_points": 11435899,
+      "removed_points": 144010,
+      "original_bbox_min": [
+        -250.778564453125,
+        -13.946611404418945,
+        -125.66238403320312
+      ],
+      "original_bbox_max": [
+        52.84626770019531,
+        14.244969367980957,
+        35.15491485595703
+      ],
+      "cropped_bbox_min": [
+        -7.932523727416992,
+        -1.5088376998901367,
+        -5.741082191467285
+      ],
+      "cropped_bbox_max": [
+        13.381503105163574,
+        0.8604048490524292,
+        10.13812255859375
+      ],
+      "filter": {
+        "input_faces": 2588665,
+        "retained_faces": 1763529,
+        "retained_area_fraction": 0.6701496635713144,
+        "radius_factor": 2.65
+      },
+      "mesh_s": 96.93899891339242,
+      "crop_s": 1.5576549172401428,
+      "poisson_s": 68.97570474259555,
+      "filter_s": 25.994342492893338,
+      "texture_s": 245.66839841008186,
+      "export_s": 7.259569637477398,
+      "tail_wall_s": 349.86696966551244,
+      "photo_texture": {
+        "status": "completed",
+        "face_count": 1763529,
+        "face_coverage": 0.9680067637107187,
+        "textured_faces": 1707108,
+        "atlas_size": [
+          8192,
+          4199
+        ],
+        "orientation": "native_manual",
+        "registered_photos": 100
+      },
+      "warnings": []
+    },
+    "original_tail_stage_sum_seconds": 257.819,
+    "estimated_full_wall_s_from_measured_tail": 2987.0846866655124,
+    "estimand_is_cold_run": false,
+    "same_new_cloud_projection": {
+      "work_scale": 1000,
+      "images": 12,
+      "point_radius": 2.0,
+      "support_dilate": 5,
+      "cloud_points": 11435899,
+      "mesh_default_faces": 17,
+      "mesh_candidate_faces": 1763529,
+      "aggregate": {
+        "dense_coverage": {
+          "mean": 0.9114663854805726,
+          "median": 0.9159455521472393,
+          "p10": 0.866495245398773,
+          "min": 0.773111963190184
+        },
+        "mesh_default_coverage": {
+          "mean": 0.00017932004089979552,
+          "median": 7.592024539877302e-05,
+          "p10": 6.134969325153379e-07,
+          "min": 0.0
+        },
+        "mesh_candidate_coverage": {
+          "mean": 0.809325664621677,
+          "median": 0.8243657975460124,
+          "p10": 0.7307716257668712,
+          "min": 0.6755460122699386
+        },
+        "mesh_default_point_support": {
+          "mean": 0.8333333333333334,
+          "median": 1.0,
+          "p10": 0.10000000000000009,
+          "min": 0.0
+        },
+        "mesh_default_beyond_points": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p10": 0.0,
+          "min": 0.0
+        },
+        "mesh_candidate_point_support": {
+          "mean": 0.9977034817864849,
+          "median": 0.998504845324458,
+          "p10": 0.9957783870136455,
+          "min": 0.9898128303394663
+        },
+        "mesh_candidate_beyond_points": {
+          "mean": 0.002296518213515189,
+          "median": 0.001495154675541986,
+          "p10": 0.0003164764761960444,
+          "min": 0.00027544270581457447
+        }
+      },
+      "per_camera": [
+        {
+          "name": "img_0000_DSC_1174.jpg",
+          "dense_coverage": 0.8971671779141104,
+          "mesh_default_coverage": 0.00014723926380368098,
+          "mesh_candidate_coverage": 0.8164401840490798,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 0.9987394776440442,
+          "mesh_candidate_beyond_points": 0.0012605223559557332
+        },
+        {
+          "name": "img_0008_DSC_1183.jpg",
+          "dense_coverage": 0.9251273006134969,
+          "mesh_default_coverage": 0.00027607361963190183,
+          "mesh_candidate_coverage": 0.8398128834355828,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 0.9981371836408198,
+          "mesh_candidate_beyond_points": 0.0018628163591802146
+        },
+        {
+          "name": "img_0016_DSC_1192.jpg",
+          "dense_coverage": 0.937638036809816,
+          "mesh_default_coverage": 7.515337423312884e-05,
+          "mesh_candidate_coverage": 0.8334877300613497,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 0.99937802934671,
+          "mesh_candidate_beyond_points": 0.0006219706532900039
+        },
+        {
+          "name": "img_0025_DSC_1204.jpg",
+          "dense_coverage": 0.864569018404908,
+          "mesh_default_coverage": 0.0003297546012269939,
+          "mesh_candidate_coverage": 0.7294447852760736,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 0.9997245572941854,
+          "mesh_candidate_beyond_points": 0.00027544270581457447
+        },
+        {
+          "name": "img_0033_DSC_1212.jpg",
+          "dense_coverage": 0.9722776073619632,
+          "mesh_default_coverage": 0.0,
+          "mesh_candidate_coverage": 0.8542530674846626,
+          "mesh_default_point_support": 0.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 0.9993356949080117,
+          "mesh_candidate_beyond_points": 0.000664305091988301
+        },
+        {
+          "name": "img_0041_DSC_1220.jpg",
+          "dense_coverage": 0.9861380368098159,
+          "mesh_default_coverage": 7.668711656441718e-05,
+          "mesh_candidate_coverage": 0.8794248466257669,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 0.9997174673212589,
+          "mesh_candidate_beyond_points": 0.00028253267874115995
+        },
+        {
+          "name": "img_0050_DSC_1229.jpg",
+          "dense_coverage": 0.9580061349693252,
+          "mesh_default_coverage": 0.0003773006134969325,
+          "mesh_candidate_coverage": 0.8941855828220859,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 0.9982658929793536,
+          "mesh_candidate_beyond_points": 0.0017341070206463366
+        },
+        {
+          "name": "img_0058_DSC_1237.jpg",
+          "dense_coverage": 0.9178527607361964,
+          "mesh_default_coverage": 2.607361963190184e-05,
+          "mesh_candidate_coverage": 0.8014539877300614,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 0.9986221361482581,
+          "mesh_candidate_beyond_points": 0.0013778638517418496
+        },
+        {
+          "name": "img_0066_DSC_1245.jpg",
+          "dense_coverage": 0.8838312883435583,
+          "mesh_default_coverage": 0.0007622699386503068,
+          "mesh_candidate_coverage": 0.7427131901840491,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 0.9966380932123763,
+          "mesh_candidate_beyond_points": 0.0033619067876237223
+        },
+        {
+          "name": "img_0075_DSC_1257.jpg",
+          "dense_coverage": 0.773111963190184,
+          "mesh_default_coverage": 6.134969325153374e-06,
+          "mesh_candidate_coverage": 0.6755460122699386,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 0.9898128303394663,
+          "mesh_candidate_beyond_points": 0.010187169660533629
+        },
+        {
+          "name": "img_0083_DSC_1265.jpg",
+          "dense_coverage": 0.9140383435582822,
+          "mesh_default_coverage": 7.515337423312884e-05,
+          "mesh_candidate_coverage": 0.8322914110429448,
+          "mesh_default_point_support": 1.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 0.9983875545006579,
+          "mesh_candidate_beyond_points": 0.0016124454993421222
+        },
+        {
+          "name": "img_0091_DSC_1273.jpg",
+          "dense_coverage": 0.9078389570552148,
+          "mesh_default_coverage": 0.0,
+          "mesh_candidate_coverage": 0.8128542944785276,
+          "mesh_default_point_support": 0.0,
+          "mesh_default_beyond_points": 0.0,
+          "mesh_candidate_point_support": 0.9956828641026754,
+          "mesh_candidate_beyond_points": 0.0043171358973246214
+        }
+      ]
+    },
+    "common_main_cloud_projection": {
+      "work_scale": 1000,
+      "images": 12,
+      "point_radius": 2.0,
+      "support_dilate": 5,
+      "cloud_points": 4309575,
+      "mesh_default_faces": 359877,
+      "mesh_candidate_faces": 1763529,
+      "aggregate": {
+        "dense_coverage": {
+          "mean": 0.8022635480572599,
+          "median": 0.8026648773006135,
+          "p10": 0.7228096625766871,
+          "min": 0.5337085889570552
+        },
+        "mesh_default_coverage": {
+          "mean": 0.959170245398773,
+          "median": 0.9680575153374233,
+          "p10": 0.9259220858895706,
+          "min": 0.8328128834355828
+        },
+        "mesh_candidate_coverage": {
+          "mean": 0.8095062627811861,
+          "median": 0.8243274539877301,
+          "p10": 0.7308141104294479,
+          "min": 0.6782622699386504
+        },
+        "mesh_default_point_support": {
+          "mean": 0.8916500169538697,
+          "median": 0.9005821498206832,
+          "p10": 0.8486041622082405,
+          "min": 0.668479440358267
+        },
+        "mesh_default_beyond_points": {
+          "mean": 0.1083499830461303,
+          "median": 0.09941785017931676,
+          "p10": 0.03614604872200172,
+          "min": 0.027936756580778793
+        },
+        "mesh_candidate_point_support": {
+          "mean": 0.9542288892915219,
+          "median": 0.9684594886816908,
+          "p10": 0.9064114317436474,
+          "min": 0.807691524940811
+        },
+        "mesh_candidate_beyond_points": {
+          "mean": 0.04577111070847809,
+          "median": 0.0315405113183092,
+          "p10": 0.011551089547213435,
+          "min": 0.009553423695602355
+        }
+      },
+      "per_camera": [
+        {
+          "name": "img_0000_DSC_1174.jpg",
+          "dense_coverage": 0.770058282208589,
+          "mesh_default_coverage": 0.9679233128834356,
+          "mesh_candidate_coverage": 0.8162530674846625,
+          "mesh_default_point_support": 0.8633038920210557,
+          "mesh_default_beyond_points": 0.13669610797894424,
+          "mesh_candidate_point_support": 0.9581358030954703,
+          "mesh_candidate_beyond_points": 0.041864196904529714
+        },
+        {
+          "name": "img_0008_DSC_1183.jpg",
+          "dense_coverage": 0.8478711656441718,
+          "mesh_default_coverage": 0.9790168711656442,
+          "mesh_candidate_coverage": 0.8386334355828221,
+          "mesh_default_point_support": 0.9030563088361775,
+          "mesh_default_beyond_points": 0.09694369116382248,
+          "mesh_candidate_point_support": 0.9726091783119265,
+          "mesh_candidate_beyond_points": 0.027390821688073462
+        },
+        {
+          "name": "img_0016_DSC_1192.jpg",
+          "dense_coverage": 0.8552684049079755,
+          "mesh_default_coverage": 0.9643634969325153,
+          "mesh_candidate_coverage": 0.8336503067484663,
+          "mesh_default_point_support": 0.9335506906395872,
+          "mesh_default_beyond_points": 0.06644930936041288,
+          "mesh_candidate_point_support": 0.9884553114766162,
+          "mesh_candidate_beyond_points": 0.011544688523383743
+        },
+        {
+          "name": "img_0025_DSC_1204.jpg",
+          "dense_coverage": 0.7673174846625767,
+          "mesh_default_coverage": 0.8328128834355828,
+          "mesh_candidate_coverage": 0.729510736196319,
+          "mesh_default_point_support": 0.9542296968290626,
+          "mesh_default_beyond_points": 0.04577030317093743,
+          "mesh_candidate_point_support": 0.9904465763043977,
+          "mesh_candidate_beyond_points": 0.009553423695602355
+        },
+        {
+          "name": "img_0033_DSC_1212.jpg",
+          "dense_coverage": 0.9329739263803681,
+          "mesh_default_coverage": 1.0,
+          "mesh_candidate_coverage": 0.8536334355828221,
+          "mesh_default_point_support": 0.9649233128834356,
+          "mesh_default_beyond_points": 0.03507668711656442,
+          "mesh_candidate_point_support": 0.9853908500114091,
+          "mesh_candidate_beyond_points": 0.014609149988590813
+        },
+        {
+          "name": "img_0041_DSC_1220.jpg",
+          "dense_coverage": 0.9383834355828221,
+          "mesh_default_coverage": 0.9751978527607362,
+          "mesh_candidate_coverage": 0.8792592024539877,
+          "mesh_default_point_support": 0.9720632434192212,
+          "mesh_default_beyond_points": 0.027936756580778793,
+          "mesh_candidate_point_support": 0.9883913012383193,
+          "mesh_candidate_beyond_points": 0.011608698761680653
+        },
+        {
+          "name": "img_0050_DSC_1229.jpg",
+          "dense_coverage": 0.9120812883435583,
+          "mesh_default_coverage": 0.9808542944785276,
+          "mesh_candidate_coverage": 0.8940874233128835,
+          "mesh_default_point_support": 0.9513617308062178,
+          "mesh_default_beyond_points": 0.04863826919378218,
+          "mesh_candidate_point_support": 0.986962749487516,
+          "mesh_candidate_beyond_points": 0.013037250512484026
+        },
+        {
+          "name": "img_0058_DSC_1237.jpg",
+          "dense_coverage": 0.7886319018404908,
+          "mesh_default_coverage": 0.9647684049079754,
+          "mesh_candidate_coverage": 0.8028236196319019,
+          "mesh_default_point_support": 0.8706307658311461,
+          "mesh_default_beyond_points": 0.1293692341688539,
+          "mesh_candidate_point_support": 0.9505044503583021,
+          "mesh_candidate_beyond_points": 0.04949554964169792
+        },
+        {
+          "name": "img_0066_DSC_1245.jpg",
+          "dense_coverage": 0.7204907975460123,
+          "mesh_default_coverage": 0.9227883435582822,
+          "mesh_candidate_coverage": 0.7425444785276074,
+          "mesh_default_point_support": 0.8731222721213713,
+          "mesh_default_beyond_points": 0.12687772787862872,
+          "mesh_candidate_point_support": 0.9563369197689093,
+          "mesh_candidate_beyond_points": 0.04366308023109066
+        },
+        {
+          "name": "img_0075_DSC_1257.jpg",
+          "dense_coverage": 0.5337085889570552,
+          "mesh_default_coverage": 0.968191717791411,
+          "mesh_candidate_coverage": 0.6782622699386504,
+          "mesh_default_point_support": 0.668479440358267,
+          "mesh_default_beyond_points": 0.331520559641733,
+          "mesh_candidate_point_support": 0.807691524940811,
+          "mesh_candidate_beyond_points": 0.19230847505918905
+        },
+        {
+          "name": "img_0083_DSC_1265.jpg",
+          "dense_coverage": 0.8166978527607361,
+          "mesh_default_coverage": 0.9541257668711657,
+          "mesh_candidate_coverage": 0.8324018404907976,
+          "mesh_default_point_support": 0.898107990805189,
+          "mesh_default_beyond_points": 0.10189200919481103,
+          "mesh_candidate_point_support": 0.9643097990514551,
+          "mesh_candidate_beyond_points": 0.035690200948544935
+        },
+        {
+          "name": "img_0091_DSC_1273.jpg",
+          "dense_coverage": 0.7436794478527607,
+          "mesh_default_coverage": 1.0,
+          "mesh_candidate_coverage": 0.8130153374233129,
+          "mesh_default_point_support": 0.8469708588957056,
+          "mesh_default_beyond_points": 0.15302914110429447,
+          "mesh_candidate_point_support": 0.9015122074531302,
+          "mesh_candidate_beyond_points": 0.09848779254686975
+        }
+      ]
+    },
+    "directional_filter_ablation": {
+      "work_scale": 1000,
+      "images": 12,
+      "point_radius": 2.0,
+      "support_dilate": 5,
+      "cloud_points": 11435899,
+      "mesh_default_faces": 2588665,
+      "mesh_candidate_faces": 1763529,
+      "aggregate": {
+        "dense_coverage": {
+          "mean": 0.9114663854805726,
+          "median": 0.9159455521472393,
+          "p10": 0.866495245398773,
+          "min": 0.773111963190184
+        },
+        "mesh_default_coverage": {
+          "mean": 0.9573326942740286,
+          "median": 0.9722139570552146,
+          "p10": 0.9140802147239264,
+          "min": 0.8241518404907976
+        },
+        "mesh_candidate_coverage": {
+          "mean": 0.809325664621677,
+          "median": 0.8243657975460124,
+          "p10": 0.7307716257668712,
+          "min": 0.6755460122699386
+        },
+        "mesh_default_point_support": {
+          "mean": 0.9673089844031333,
+          "median": 0.966087904101796,
+          "p10": 0.9540434704483544,
+          "min": 0.9054453931216587
+        },
+        "mesh_default_beyond_points": {
+          "mean": 0.03269101559686668,
+          "median": 0.03391209589820393,
+          "p10": 0.010547847205817345,
+          "min": 0.003512252584590108
+        },
+        "mesh_candidate_point_support": {
+          "mean": 0.9977034817864849,
+          "median": 0.998504845324458,
+          "p10": 0.9957783870136455,
+          "min": 0.9898128303394663
+        },
+        "mesh_candidate_beyond_points": {
+          "mean": 0.002296518213515189,
+          "median": 0.001495154675541986,
+          "p10": 0.0003164764761960444,
+          "min": 0.00027544270581457447
+        }
+      },
+      "per_camera": [
+        {
+          "name": "img_0000_DSC_1174.jpg",
+          "dense_coverage": 0.8971671779141104,
+          "mesh_default_coverage": 0.9172453987730061,
+          "mesh_candidate_coverage": 0.8164401840490798,
+          "mesh_default_point_support": 0.9873236751810903,
+          "mesh_default_beyond_points": 0.012676324818909646,
+          "mesh_candidate_point_support": 0.9987394776440442,
+          "mesh_candidate_beyond_points": 0.0012605223559557332
+        },
+        {
+          "name": "img_0008_DSC_1183.jpg",
+          "dense_coverage": 0.9251273006134969,
+          "mesh_default_coverage": 0.9837453987730062,
+          "mesh_candidate_coverage": 0.8398128834355828,
+          "mesh_default_point_support": 0.9534862691416616,
+          "mesh_default_beyond_points": 0.04651373085833845,
+          "mesh_candidate_point_support": 0.9981371836408198,
+          "mesh_candidate_beyond_points": 0.0018628163591802146
+        },
+        {
+          "name": "img_0016_DSC_1192.jpg",
+          "dense_coverage": 0.937638036809816,
+          "mesh_default_coverage": 0.9677116564417177,
+          "mesh_candidate_coverage": 0.8334877300613497,
+          "mesh_default_point_support": 0.9615895446217438,
+          "mesh_default_beyond_points": 0.038410455378256214,
+          "mesh_candidate_point_support": 0.99937802934671,
+          "mesh_candidate_beyond_points": 0.0006219706532900039
+        },
+        {
+          "name": "img_0025_DSC_1204.jpg",
+          "dense_coverage": 0.864569018404908,
+          "mesh_default_coverage": 0.8241518404907976,
+          "mesh_candidate_coverage": 0.7294447852760736,
+          "mesh_default_point_support": 0.9843639212650298,
+          "mesh_default_beyond_points": 0.01563607873497014,
+          "mesh_candidate_point_support": 0.9997245572941854,
+          "mesh_candidate_beyond_points": 0.00027544270581457447
+        },
+        {
+          "name": "img_0033_DSC_1212.jpg",
+          "dense_coverage": 0.9722776073619632,
+          "mesh_default_coverage": 1.0,
+          "mesh_candidate_coverage": 0.8542530674846626,
+          "mesh_default_point_support": 0.9896886503067485,
+          "mesh_default_beyond_points": 0.010311349693251533,
+          "mesh_candidate_point_support": 0.9993356949080117,
+          "mesh_candidate_beyond_points": 0.000664305091988301
+        },
+        {
+          "name": "img_0041_DSC_1220.jpg",
+          "dense_coverage": 0.9861380368098159,
+          "mesh_default_coverage": 0.9895245398773006,
+          "mesh_candidate_coverage": 0.8794248466257669,
+          "mesh_default_point_support": 0.9964877474154099,
+          "mesh_default_beyond_points": 0.003512252584590108,
+          "mesh_candidate_point_support": 0.9997174673212589,
+          "mesh_candidate_beyond_points": 0.00028253267874115995
+        },
+        {
+          "name": "img_0050_DSC_1229.jpg",
+          "dense_coverage": 0.9580061349693252,
+          "mesh_default_coverage": 0.9825950920245399,
+          "mesh_candidate_coverage": 0.8941855828220859,
+          "mesh_default_point_support": 0.9763647034583518,
+          "mesh_default_beyond_points": 0.023635296541648195,
+          "mesh_candidate_point_support": 0.9982658929793536,
+          "mesh_candidate_beyond_points": 0.0017341070206463366
+        },
+        {
+          "name": "img_0058_DSC_1237.jpg",
+          "dense_coverage": 0.9178527607361964,
+          "mesh_default_coverage": 0.9767162576687116,
+          "mesh_candidate_coverage": 0.8014539877300614,
+          "mesh_default_point_support": 0.9617238179137243,
+          "mesh_default_beyond_points": 0.038276182086275694,
+          "mesh_candidate_point_support": 0.9986221361482581,
+          "mesh_candidate_beyond_points": 0.0013778638517418496
+        },
+        {
+          "name": "img_0066_DSC_1245.jpg",
+          "dense_coverage": 0.8838312883435583,
+          "mesh_default_coverage": 0.913728527607362,
+          "mesh_candidate_coverage": 0.7427131901840491,
+          "mesh_default_point_support": 0.96838779960084,
+          "mesh_default_beyond_points": 0.03161220039916005,
+          "mesh_candidate_point_support": 0.9966380932123763,
+          "mesh_candidate_beyond_points": 0.0033619067876237223
+        },
+        {
+          "name": "img_0075_DSC_1257.jpg",
+          "dense_coverage": 0.773111963190184,
+          "mesh_default_coverage": 0.9676947852760737,
+          "mesh_candidate_coverage": 0.6755460122699386,
+          "mesh_default_point_support": 0.9054453931216587,
+          "mesh_default_beyond_points": 0.09455460687834126,
+          "mesh_candidate_point_support": 0.9898128303394663,
+          "mesh_candidate_beyond_points": 0.010187169660533629
+        },
+        {
+          "name": "img_0083_DSC_1265.jpg",
+          "dense_coverage": 0.9140383435582822,
+          "mesh_default_coverage": 0.9648788343558282,
+          "mesh_candidate_coverage": 0.8322914110429448,
+          "mesh_default_point_support": 0.9637880086027522,
+          "mesh_default_beyond_points": 0.03621199139724782,
+          "mesh_candidate_point_support": 0.9983875545006579,
+          "mesh_candidate_beyond_points": 0.0016124454993421222
+        },
+        {
+          "name": "img_0091_DSC_1273.jpg",
+          "dense_coverage": 0.9078389570552148,
+          "mesh_default_coverage": 1.0,
+          "mesh_candidate_coverage": 0.8128542944785276,
+          "mesh_default_point_support": 0.9590582822085889,
+          "mesh_default_beyond_points": 0.04094171779141104,
+          "mesh_candidate_point_support": 0.9956828641026754,
+          "mesh_candidate_beyond_points": 0.0043171358973246214
+        }
+      ]
+    }
+  }
+}

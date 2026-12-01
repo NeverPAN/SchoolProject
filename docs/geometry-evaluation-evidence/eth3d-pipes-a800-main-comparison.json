@@ -1,0 +1,940 @@
+{
+  "protocol": {
+    "main_source": "21db7bb8766fb30a3dce611b25a4d707151c787a",
+    "candidate_source": "d2089194337bfb3b6d8863b092384d55ea81a39d",
+    "main_profile": "standard",
+    "geometry_scope": "wall time from undistortion through the selected mesh, starting at a fixed shared sparse model",
+    "excluded": [
+      "data transfer",
+      "SfM",
+      "queue",
+      "photo texturing",
+      "GLB export",
+      "scan evaluation",
+      "artifact archival"
+    ],
+    "images": 14,
+    "patchmatch_long_edge": 1600,
+    "full_pair_runs_per_arm": 1,
+    "warmup_tail_runs_per_arm": 1,
+    "measured_tail_runs_per_arm": 5,
+    "criterion": {
+      "maximum_relative_wall_time_increase": 0.05,
+      "primary_geometry_tolerance_m": 0.02,
+      "requirements": "Mesh precision, completeness and F-score improve at 2 cm. Report all three at 5 cm and 10 cm."
+    }
+  },
+  "main": {
+    "source_sha": "21db7bb8766fb30a3dce611b25a4d707151c787a",
+    "wall_s": 419.3693000674248,
+    "standard_frozen_settings": {
+      "max_features": 8192,
+      "poisson_depth": 10,
+      "matcher": "exhaustive",
+      "dense_max_image_size": 1600,
+      "patchmatch_iterations": 5,
+      "fusion_threads": -1,
+      "texture_start_scale": 0.5,
+      "gpu_index": "0",
+      "poisson_threads": 4,
+      "poisson_trim": 10,
+      "colmap_bin_sha256": "03cae2ba2a7d1bb2fb19616894b1bf2d67b5bfd6df31b674efdb2be7612459a7",
+      "texturer_bin_sha256": null,
+      "use_gpu": true
+    },
+    "main_selected_mesh": {
+      "mesh_candidates": [
+        {
+          "role": "conservative",
+          "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+          "support_radius_model_units": 0.052755549090295846,
+          "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+          "face_samples": 110919,
+          "mesh_faces_total": 110919,
+          "supported_face_fraction": 0.6787114921699618,
+          "unsupported_face_fraction": 0.32128850783003815,
+          "height_axis_source": "display_up",
+          "bands": {
+            "bottom": 0.7310877506064747,
+            "middle": 0.7225421263183416,
+            "top": 0.5996671421778412
+          },
+          "height_edges_model_units": [
+            -0.1386011815627206,
+            3.0948777672514667
+          ],
+          "trim": 10
+        },
+        {
+          "role": "aggressive",
+          "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+          "support_radius_model_units": 0.052755549090295846,
+          "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+          "face_samples": 200000,
+          "mesh_faces_total": 225924,
+          "supported_face_fraction": 0.51845,
+          "unsupported_face_fraction": 0.48155,
+          "height_axis_source": "display_up",
+          "bands": {
+            "bottom": 0.5560778530500637,
+            "middle": 0.5710568594579492,
+            "top": 0.448099537603524
+          },
+          "height_edges_model_units": [
+            -0.1386011815627206,
+            3.0948777672514667
+          ],
+          "trim": 9
+        }
+      ],
+      "decision": {
+        "winner": "conservative",
+        "reason": "\u4fdd\u7559\u4fdd\u5b88\u5019\u9009\uff1a\u4f4e trim \u5019\u9009\u9876\u90e8\u652f\u6491\u7387\u4e0b\u964d\uff080.5997 \u2192 0.4481\uff09"
+      },
+      "selected": {
+        "trim": 10,
+        "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+        "support_radius_model_units": 0.052755549090295846,
+        "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+        "face_samples": 110919,
+        "mesh_faces_total": 110919,
+        "supported_face_fraction": 0.6787114921699618,
+        "unsupported_face_fraction": 0.32128850783003815,
+        "height_axis_source": "display_up",
+        "bands": {
+          "bottom": 0.7310877506064747,
+          "middle": 0.7225421263183416,
+          "top": 0.5996671421778412
+        },
+        "height_edges_model_units": [
+          -0.1386011815627206,
+          3.0948777672514667
+        ]
+      },
+      "top_view_warning": "\u9876\u90e8\u89c6\u89d2\u4e0d\u8db3\uff1a\u76f8\u673a\u6700\u9ad8\u4f4d\u7f6e\u672a\u8fdb\u5165\u70b9\u4e91\u4e0a\u90e8 20% \u9ad8\u5ea6\u5e26\uff0c\u9876\u90e8\u91cd\u5efa\u7ed3\u679c\u4e0d\u53ef\u9a8c\u8bc1\uff08\u672a\u89c2\u6d4b\u8868\u9762\u65e0\u6cd5\u88ab\u4fdd\u8bc1\u8fd8\u539f\uff09"
+    },
+    "stages": [
+      {
+        "stage": "undistort",
+        "stage_seconds": 0.5306010935455561
+      },
+      {
+        "stage": "patchmatch",
+        "stage_seconds": 403.3860021289438
+      },
+      {
+        "stage": "fusion",
+        "stage_seconds": 5.0819496382027864
+      },
+      {
+        "stage": "mesh",
+        "stage_seconds": 10.370724156498909
+      }
+    ],
+    "command_sum_s": 415.9701240994036,
+    "commands": [
+      {
+        "stage": "main-image_undistorter-0",
+        "seconds": 0.30850939080119133,
+        "exit_code": 0,
+        "cpu_user_seconds": 0.019802,
+        "cpu_system_seconds": 0.137374,
+        "max_rss_kib": 73032,
+        "filesystem_input_ops": 0,
+        "filesystem_output_ops": 292264,
+        "gpu_device": {
+          "sampling_interval_ms": 200,
+          "samples": 0,
+          "peak_memory_mib": null,
+          "mean_gpu_utilization_percent": null
+        }
+      },
+      {
+        "stage": "main-patch_match_stereo-1",
+        "seconds": 402.54157070815563,
+        "exit_code": 0,
+        "cpu_user_seconds": 358.876875,
+        "cpu_system_seconds": 5.481258,
+        "max_rss_kib": 1098880,
+        "filesystem_input_ops": 0,
+        "filesystem_output_ops": 1492408,
+        "gpu_device": {
+          "sampling_interval_ms": 200,
+          "samples": 1800,
+          "peak_memory_mib": 1101,
+          "mean_gpu_utilization_percent": 86.89888888888889
+        }
+      },
+      {
+        "stage": "main-stereo_fusion-2",
+        "seconds": 4.895646719262004,
+        "exit_code": 0,
+        "cpu_user_seconds": 15.992847,
+        "cpu_system_seconds": 45.315221,
+        "max_rss_kib": 1413488,
+        "filesystem_input_ops": 0,
+        "filesystem_output_ops": 21040,
+        "gpu_device": {
+          "sampling_interval_ms": 200,
+          "samples": 21,
+          "peak_memory_mib": 70,
+          "mean_gpu_utilization_percent": 0.0
+        }
+      },
+      {
+        "stage": "main-poisson_mesher-3",
+        "seconds": 4.093696719035506,
+        "exit_code": 0,
+        "cpu_user_seconds": 11.653299,
+        "cpu_system_seconds": 0.22233699999999998,
+        "max_rss_kib": 216296,
+        "filesystem_input_ops": 0,
+        "filesystem_output_ops": 41224,
+        "gpu_device": {
+          "sampling_interval_ms": 200,
+          "samples": 20,
+          "peak_memory_mib": 70,
+          "mean_gpu_utilization_percent": 0.0
+        }
+      },
+      {
+        "stage": "main-poisson_mesher-4",
+        "seconds": 4.130700562149286,
+        "exit_code": 0,
+        "cpu_user_seconds": 11.630743,
+        "cpu_system_seconds": 0.23127099999999998,
+        "max_rss_kib": 222016,
+        "filesystem_input_ops": 0,
+        "filesystem_output_ops": 46320,
+        "gpu_device": {
+          "sampling_interval_ms": 200,
+          "samples": 21,
+          "peak_memory_mib": 70,
+          "mean_gpu_utilization_percent": 0.0
+        }
+      }
+    ],
+    "tail_repeats": {
+      "seconds": [
+        13.953940650448203,
+        14.046231554821134,
+        13.991095192730427,
+        13.588494293391705,
+        13.939290748909116
+      ],
+      "median_s": 13.953940650448203,
+      "range_s": [
+        13.588494293391705,
+        14.046231554821134
+      ],
+      "fusion_command_seconds": [
+        3.8209711089730263,
+        3.9309973809868097,
+        3.6121266093105078,
+        3.5767138730734587,
+        3.676445633172989
+      ],
+      "main_selected_trims": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ]
+    }
+  },
+  "new": {
+    "source_sha": "d2089194337bfb3b6d8863b092384d55ea81a39d",
+    "wall_s": 374.80474777147174,
+    "standard_frozen_settings": {},
+    "main_selected_mesh": null,
+    "stages": null,
+    "command_sum_s": 373.9389576930553,
+    "commands": [
+      {
+        "stage": "new-undistort",
+        "seconds": 3.059221215546131,
+        "exit_code": 0,
+        "cpu_user_seconds": 39.754736,
+        "cpu_system_seconds": 0.566372,
+        "max_rss_kib": 2519544,
+        "filesystem_input_ops": 0,
+        "filesystem_output_ops": 27408,
+        "gpu_device": {
+          "sampling_interval_ms": 200,
+          "samples": 14,
+          "peak_memory_mib": 70,
+          "mean_gpu_utilization_percent": 0.0
+        }
+      },
+      {
+        "stage": "new-patchmatch",
+        "seconds": 353.6050350051373,
+        "exit_code": 0,
+        "cpu_user_seconds": 325.149902,
+        "cpu_system_seconds": 5.535528,
+        "max_rss_kib": 1360548,
+        "filesystem_input_ops": 0,
+        "filesystem_output_ops": 1492288,
+        "gpu_device": {
+          "sampling_interval_ms": 200,
+          "samples": 1596,
+          "peak_memory_mib": 1109,
+          "mean_gpu_utilization_percent": 91.0031328320802
+        }
+      },
+      {
+        "stage": "new-fusion",
+        "seconds": 9.525574062019587,
+        "exit_code": 0,
+        "cpu_user_seconds": 9.566415,
+        "cpu_system_seconds": 0.885824,
+        "max_rss_kib": 715636,
+        "filesystem_input_ops": 0,
+        "filesystem_output_ops": 48984,
+        "gpu_device": {
+          "sampling_interval_ms": 200,
+          "samples": 41,
+          "peak_memory_mib": 70,
+          "mean_gpu_utilization_percent": 0.14634146341463414
+        }
+      },
+      {
+        "stage": "new-poisson",
+        "seconds": 5.884856477379799,
+        "exit_code": 0,
+        "cpu_user_seconds": 15.519612,
+        "cpu_system_seconds": 0.341997,
+        "max_rss_kib": 223856,
+        "filesystem_input_ops": 0,
+        "filesystem_output_ops": 49176,
+        "gpu_device": {
+          "sampling_interval_ms": 200,
+          "samples": 27,
+          "peak_memory_mib": 70,
+          "mean_gpu_utilization_percent": 0.0
+        }
+      },
+      {
+        "stage": "new-directional",
+        "seconds": 1.8642709329724312,
+        "exit_code": 0,
+        "cpu_user_seconds": 3.007912,
+        "cpu_system_seconds": 0.117128,
+        "max_rss_kib": 333536,
+        "filesystem_input_ops": 632,
+        "filesystem_output_ops": 7536,
+        "gpu_device": {
+          "sampling_interval_ms": 200,
+          "samples": 8,
+          "peak_memory_mib": 70,
+          "mean_gpu_utilization_percent": 0.0
+        }
+      }
+    ],
+    "tail_repeats": {
+      "seconds": [
+        17.776486704126,
+        17.657761117443442,
+        17.695137482136488,
+        18.12999272160232,
+        17.51210142672062
+      ],
+      "median_s": 17.695137482136488,
+      "range_s": [
+        17.51210142672062,
+        18.12999272160232
+      ],
+      "fusion_command_seconds": [
+        9.641376197338104,
+        9.5240235067904,
+        9.49522758089006,
+        9.668149415403605,
+        9.625448551028967
+      ],
+      "main_selected_trims": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  "quality": {
+    "reference": {
+      "file": "scan1.ply",
+      "sha256": "3e16ff05d895ab8377729bc1e72e560e9548f539972653a1ce3056dd9000e36b",
+      "kind": "point_cloud",
+      "input_points": 11482717,
+      "sample_count_before_scope": 11482717,
+      "sample_count": 11482717
+    },
+    "visible_reference_count": 11372580,
+    "thresholds_m": [
+      0.02,
+      0.05,
+      0.1
+    ],
+    "alignment_sha256": "4511a110cbd3190f64df00ab8b91fdff31ab3d85945fc8a9fa138ab968aaeab5",
+    "mesh_samples": 500000,
+    "mesh_seed": 43,
+    "results": {
+      "main_cloud": {
+        "file": "fused.ply",
+        "sha256": "370e910f7e9f07b34fb482c3e51276ab1788ccac7b9ef40971ad6e9546f2c984",
+        "kind": "point_cloud",
+        "input_points": 219761,
+        "sample_count_before_scope": 219761,
+        "sample_count": 219761,
+        "reference_count": 11372580,
+        "prediction_count": 219520,
+        "excluded_near_unconfirmed_reference_count": 241,
+        "unsupported_prediction_count_kept": 12603,
+        "thresholds": [
+          {
+            "threshold_m": 0.02,
+            "accurate_count": 180521,
+            "covered_count": 2338935,
+            "accuracy": 0.8223442055393586,
+            "completeness": 0.2056644138797001,
+            "f_score": 0.3290379785632453
+          },
+          {
+            "threshold_m": 0.05,
+            "accurate_count": 197868,
+            "covered_count": 3451383,
+            "accuracy": 0.9013666180758018,
+            "completeness": 0.30348285085706145,
+            "f_score": 0.45408047722893613
+          },
+          {
+            "threshold_m": 0.1,
+            "accurate_count": 206917,
+            "covered_count": 4236569,
+            "accuracy": 0.9425883746355685,
+            "completeness": 0.3725248800184303,
+            "f_score": 0.5340036227682389
+          }
+        ],
+        "prediction_to_scan_error": {
+          "within_limit_count": 206917,
+          "outside_limit_count": 12603,
+          "median_within_limit_m": 0.006434871907163623,
+          "p95_within_limit_m": 0.04589712044780365,
+          "mean_capped_at_limit_m": 0.016144200409167444
+        },
+        "scan_to_prediction_error": {
+          "within_limit_count": 4236569,
+          "outside_limit_count": 7136011,
+          "median_within_limit_m": 0.016748198453160685,
+          "p95_within_limit_m": 0.08254909651316286,
+          "mean_capped_at_limit_m": 0.07275369039185789
+        }
+      },
+      "new_cloud": {
+        "file": "fused.ply",
+        "sha256": "eabce63216b8497bd8c7a34def36f34aec1010e9da662f03368c4e012cec7c9a",
+        "kind": "point_cloud",
+        "input_points": 555349,
+        "sample_count_before_scope": 555349,
+        "sample_count": 555349,
+        "reference_count": 11372580,
+        "prediction_count": 554652,
+        "excluded_near_unconfirmed_reference_count": 697,
+        "unsupported_prediction_count_kept": 38247,
+        "thresholds": [
+          {
+            "threshold_m": 0.02,
+            "accurate_count": 421928,
+            "covered_count": 3558746,
+            "accuracy": 0.7607076148648161,
+            "completeness": 0.3129233647949718,
+            "f_score": 0.44343576327144896
+          },
+          {
+            "threshold_m": 0.05,
+            "accurate_count": 488387,
+            "covered_count": 5165951,
+            "accuracy": 0.8805286918644484,
+            "completeness": 0.4542461780879976,
+            "f_score": 0.5993172361575847
+          },
+          {
+            "threshold_m": 0.1,
+            "accurate_count": 516405,
+            "covered_count": 6421200,
+            "accuracy": 0.9310432487397503,
+            "completeness": 0.5646212205146062,
+            "f_score": 0.7029474675124107
+          }
+        ],
+        "prediction_to_scan_error": {
+          "within_limit_count": 516405,
+          "outside_limit_count": 38247,
+          "median_within_limit_m": 0.00754214347666329,
+          "p95_within_limit_m": 0.05235098565974297,
+          "mean_capped_at_limit_m": 0.019380998727528728
+        },
+        "scan_to_prediction_error": {
+          "within_limit_count": 6421200,
+          "outside_limit_count": 4951380,
+          "median_within_limit_m": 0.01684380185345083,
+          "p95_within_limit_m": 0.08492820065964167,
+          "mean_capped_at_limit_m": 0.059087325158698766
+        }
+      },
+      "main_mesh": {
+        "file": "meshed-poisson.ply",
+        "sha256": "948606f8248814f64b8322a25c74963098ab25e160614867c1ac6a57708262ac",
+        "kind": "mesh",
+        "triangles": 110919,
+        "sample_seed": 43,
+        "surface_area": 11.413919568575022,
+        "nominal_sample_spacing": 0.00477784879806279,
+        "sample_count_before_scope": 500000,
+        "sample_count": 500000,
+        "reference_count": 11372580,
+        "prediction_count": 499622,
+        "excluded_near_unconfirmed_reference_count": 378,
+        "unsupported_prediction_count_kept": 44603,
+        "thresholds": [
+          {
+            "threshold_m": 0.02,
+            "accurate_count": 329242,
+            "covered_count": 1525435,
+            "accuracy": 0.6589821905360452,
+            "completeness": 0.13413271219019782,
+            "f_score": 0.22289599703095508
+          },
+          {
+            "threshold_m": 0.05,
+            "accurate_count": 403898,
+            "covered_count": 1715614,
+            "accuracy": 0.8084071558097922,
+            "completeness": 0.15085530284245088,
+            "f_score": 0.254263064732113
+          },
+          {
+            "threshold_m": 0.1,
+            "accurate_count": 455019,
+            "covered_count": 1926669,
+            "accuracy": 0.9107265092409862,
+            "completeness": 0.16941353677002052,
+            "f_score": 0.2856840638962071
+          }
+        ],
+        "prediction_to_scan_error": {
+          "within_limit_count": 455019,
+          "outside_limit_count": 44603,
+          "median_within_limit_m": 0.008472318387402464,
+          "p95_within_limit_m": 0.07258064202129731,
+          "mean_capped_at_limit_m": 0.025474691705298716
+        },
+        "scan_to_prediction_error": {
+          "within_limit_count": 1926669,
+          "outside_limit_count": 9445911,
+          "median_within_limit_m": 0.007680848598197053,
+          "p95_within_limit_m": 0.07693279287666556,
+          "mean_capped_at_limit_m": 0.08588735848490299
+        },
+        "mesh_sample_distance_to_fused_points": [
+          {
+            "cloud_distance_min_m": 0.0,
+            "cloud_distance_max_m": 0.01,
+            "samples": 318541,
+            "within_2cm_of_scan": 261044
+          },
+          {
+            "cloud_distance_min_m": 0.01,
+            "cloud_distance_max_m": 0.02,
+            "samples": 72610,
+            "within_2cm_of_scan": 44141
+          },
+          {
+            "cloud_distance_min_m": 0.02,
+            "cloud_distance_max_m": 0.05,
+            "samples": 71326,
+            "within_2cm_of_scan": 23321
+          },
+          {
+            "cloud_distance_min_m": 0.05,
+            "cloud_distance_max_m": null,
+            "samples": 37145,
+            "within_2cm_of_scan": 736
+          }
+        ]
+      },
+      "new_raw_mesh": {
+        "file": "d11-t10-w1.ply",
+        "sha256": "048ebbb7f9d1451ee2117d83f7411ae110311e426195a9157a3e93cb9e243e33",
+        "kind": "mesh",
+        "triangles": 284578,
+        "sample_seed": 43,
+        "surface_area": 91.90670406257863,
+        "nominal_sample_spacing": 0.013557780353920669,
+        "sample_count_before_scope": 500000,
+        "sample_count": 500000,
+        "reference_count": 11372580,
+        "prediction_count": 497683,
+        "excluded_near_unconfirmed_reference_count": 2317,
+        "unsupported_prediction_count_kept": 110288,
+        "thresholds": [
+          {
+            "threshold_m": 0.02,
+            "accurate_count": 201799,
+            "covered_count": 4384443,
+            "accuracy": 0.40547698032683455,
+            "completeness": 0.3855275583904444,
+            "f_score": 0.3952507035229734
+          },
+          {
+            "threshold_m": 0.05,
+            "accurate_count": 306553,
+            "covered_count": 5300982,
+            "accuracy": 0.615960360309675,
+            "completeness": 0.4661195612605055,
+            "f_score": 0.5306653735609259
+          },
+          {
+            "threshold_m": 0.1,
+            "accurate_count": 387395,
+            "covered_count": 5635124,
+            "accuracy": 0.7783970921249068,
+            "completeness": 0.4955009329457344,
+            "f_score": 0.6055374570955162
+          }
+        ],
+        "prediction_to_scan_error": {
+          "within_limit_count": 387395,
+          "outside_limit_count": 110288,
+          "median_within_limit_m": 0.018688554688575575,
+          "p95_within_limit_m": 0.08579569387788946,
+          "mean_capped_at_limit_m": 0.04506704208117064
+        },
+        "scan_to_prediction_error": {
+          "within_limit_count": 5635124,
+          "outside_limit_count": 5737456,
+          "median_within_limit_m": 0.012223910004835551,
+          "p95_within_limit_m": 0.05510908725804248,
+          "mean_capped_at_limit_m": 0.05909247569088602
+        },
+        "mesh_sample_distance_to_fused_points": [
+          {
+            "cloud_distance_min_m": 0.0,
+            "cloud_distance_max_m": 0.01,
+            "samples": 140132,
+            "within_2cm_of_scan": 99935
+          },
+          {
+            "cloud_distance_min_m": 0.01,
+            "cloud_distance_max_m": 0.02,
+            "samples": 88806,
+            "within_2cm_of_scan": 45929
+          },
+          {
+            "cloud_distance_min_m": 0.02,
+            "cloud_distance_max_m": 0.05,
+            "samples": 130400,
+            "within_2cm_of_scan": 39721
+          },
+          {
+            "cloud_distance_min_m": 0.05,
+            "cloud_distance_max_m": null,
+            "samples": 138345,
+            "within_2cm_of_scan": 16214
+          }
+        ]
+      },
+      "new_mesh": {
+        "file": "directional.ply",
+        "sha256": "eef4b94784480fda49d32fbe990bcf68b725c931b1bf1d91d99239e19611a20f",
+        "kind": "mesh",
+        "triangles": 170699,
+        "sample_seed": 43,
+        "surface_area": 50.03425847489513,
+        "nominal_sample_spacing": 0.010003425260868913,
+        "sample_count_before_scope": 500000,
+        "sample_count": 500000,
+        "reference_count": 11372580,
+        "prediction_count": 499197,
+        "excluded_near_unconfirmed_reference_count": 803,
+        "unsupported_prediction_count_kept": 40816,
+        "thresholds": [
+          {
+            "threshold_m": 0.02,
+            "accurate_count": 297006,
+            "covered_count": 3792667,
+            "accuracy": 0.5949675178336409,
+            "completeness": 0.33349222427980285,
+            "f_score": 0.4274111884375717
+          },
+          {
+            "threshold_m": 0.05,
+            "accurate_count": 413344,
+            "covered_count": 4815701,
+            "accuracy": 0.8280177965813096,
+            "completeness": 0.42344841715776016,
+            "f_score": 0.5603392588494067
+          },
+          {
+            "threshold_m": 0.1,
+            "accurate_count": 458381,
+            "covered_count": 5376167,
+            "accuracy": 0.9182366881211225,
+            "completeness": 0.4727306380786066,
+            "f_score": 0.6241391976742311
+          }
+        ],
+        "prediction_to_scan_error": {
+          "within_limit_count": 458381,
+          "outside_limit_count": 40816,
+          "median_within_limit_m": 0.014522527749200617,
+          "p95_within_limit_m": 0.06805393121052515,
+          "mean_capped_at_limit_m": 0.028149048980315713
+        },
+        "scan_to_prediction_error": {
+          "within_limit_count": 5376167,
+          "outside_limit_count": 5996413,
+          "median_within_limit_m": 0.012329075185175812,
+          "p95_within_limit_m": 0.07118482345288288,
+          "mean_capped_at_limit_m": 0.06242422341865238
+        },
+        "mesh_sample_distance_to_fused_points": [
+          {
+            "cloud_distance_min_m": 0.0,
+            "cloud_distance_max_m": 0.01,
+            "samples": 241056,
+            "within_2cm_of_scan": 174095
+          },
+          {
+            "cloud_distance_min_m": 0.01,
+            "cloud_distance_max_m": 0.02,
+            "samples": 138477,
+            "within_2cm_of_scan": 74663
+          },
+          {
+            "cloud_distance_min_m": 0.02,
+            "cloud_distance_max_m": 0.05,
+            "samples": 115487,
+            "within_2cm_of_scan": 46870
+          },
+          {
+            "cloud_distance_min_m": 0.05,
+            "cloud_distance_max_m": null,
+            "samples": 4177,
+            "within_2cm_of_scan": 1378
+          }
+        ]
+      },
+      "new_mesh_on_main_cloud": {
+        "file": "directional.ply",
+        "sha256": "14672d9813b74de5f2eeec69df0145e4a0e17f56e655072fdda66016d43877e3",
+        "kind": "mesh",
+        "triangles": 288910,
+        "sample_seed": 43,
+        "surface_area": 8.357647412626243,
+        "nominal_sample_spacing": 0.004088434275520702,
+        "sample_count_before_scope": 500000,
+        "sample_count": 500000,
+        "reference_count": 11372580,
+        "prediction_count": 499728,
+        "excluded_near_unconfirmed_reference_count": 272,
+        "unsupported_prediction_count_kept": 16640,
+        "thresholds": [
+          {
+            "threshold_m": 0.02,
+            "accurate_count": 410310,
+            "covered_count": 1484512,
+            "accuracy": 0.8210666602631832,
+            "completeness": 0.1305343202685758,
+            "f_score": 0.2252569734275664
+          },
+          {
+            "threshold_m": 0.05,
+            "accurate_count": 462536,
+            "covered_count": 1693462,
+            "accuracy": 0.925575513079115,
+            "completeness": 0.14890745987278173,
+            "f_score": 0.2565421733848693
+          },
+          {
+            "threshold_m": 0.1,
+            "accurate_count": 483088,
+            "covered_count": 1941990,
+            "accuracy": 0.9667018858258892,
+            "completeness": 0.17076072447940574,
+            "f_score": 0.29025079661287606
+          }
+        ],
+        "prediction_to_scan_error": {
+          "within_limit_count": 483088,
+          "outside_limit_count": 16640,
+          "median_within_limit_m": 0.007361833639182523,
+          "p95_within_limit_m": 0.044687920490446516,
+          "mean_capped_at_limit_m": 0.014693250517779179
+        },
+        "scan_to_prediction_error": {
+          "within_limit_count": 1941990,
+          "outside_limit_count": 9430590,
+          "median_within_limit_m": 0.007908726478641326,
+          "p95_within_limit_m": 0.07970301480864897,
+          "mean_capped_at_limit_m": 0.08602147992120272
+        },
+        "mesh_sample_distance_to_fused_points": [
+          {
+            "cloud_distance_min_m": 0.0,
+            "cloud_distance_max_m": 0.01,
+            "samples": 417915,
+            "within_2cm_of_scan": 353414
+          },
+          {
+            "cloud_distance_min_m": 0.01,
+            "cloud_distance_max_m": 0.02,
+            "samples": 64201,
+            "within_2cm_of_scan": 45349
+          },
+          {
+            "cloud_distance_min_m": 0.02,
+            "cloud_distance_max_m": 0.05,
+            "samples": 17335,
+            "within_2cm_of_scan": 11443
+          },
+          {
+            "cloud_distance_min_m": 0.05,
+            "cloud_distance_max_m": null,
+            "samples": 277,
+            "within_2cm_of_scan": 104
+          }
+        ]
+      }
+    },
+    "coverage_transitions": {
+      "main_cloud_to_new_cloud": [
+        {
+          "threshold_m": 0.02,
+          "retained": 2295800,
+          "lost": 43135,
+          "gained": 1262946,
+          "missed_in_both": 7770699
+        },
+        {
+          "threshold_m": 0.05,
+          "retained": 3437413,
+          "lost": 13970,
+          "gained": 1728538,
+          "missed_in_both": 6192659
+        },
+        {
+          "threshold_m": 0.1,
+          "retained": 4230150,
+          "lost": 6419,
+          "gained": 2191050,
+          "missed_in_both": 4944961
+        }
+      ],
+      "main_mesh_to_new_mesh": [
+        {
+          "threshold_m": 0.02,
+          "retained": 1434255,
+          "lost": 91180,
+          "gained": 2358412,
+          "missed_in_both": 7488733
+        },
+        {
+          "threshold_m": 0.05,
+          "retained": 1674574,
+          "lost": 41040,
+          "gained": 3141127,
+          "missed_in_both": 6515839
+        },
+        {
+          "threshold_m": 0.1,
+          "retained": 1876836,
+          "lost": 49833,
+          "gained": 3499331,
+          "missed_in_both": 5946580
+        }
+      ],
+      "main_cloud_to_main_mesh": [
+        {
+          "threshold_m": 0.02,
+          "retained": 1394220,
+          "lost": 944715,
+          "gained": 131215,
+          "missed_in_both": 8902430
+        },
+        {
+          "threshold_m": 0.05,
+          "retained": 1662308,
+          "lost": 1789075,
+          "gained": 53306,
+          "missed_in_both": 7867891
+        },
+        {
+          "threshold_m": 0.1,
+          "retained": 1885415,
+          "lost": 2351154,
+          "gained": 41254,
+          "missed_in_both": 7094757
+        }
+      ],
+      "new_cloud_to_new_mesh": [
+        {
+          "threshold_m": 0.02,
+          "retained": 3155436,
+          "lost": 403310,
+          "gained": 637231,
+          "missed_in_both": 7176603
+        },
+        {
+          "threshold_m": 0.05,
+          "retained": 4551729,
+          "lost": 614222,
+          "gained": 263972,
+          "missed_in_both": 5942657
+        },
+        {
+          "threshold_m": 0.1,
+          "retained": 5268602,
+          "lost": 1152598,
+          "gained": 107565,
+          "missed_in_both": 4843815
+        }
+      ],
+      "main_mesh_to_new_mesh_on_main_cloud": [
+        {
+          "threshold_m": 0.02,
+          "retained": 1376731,
+          "lost": 148704,
+          "gained": 107781,
+          "missed_in_both": 9739364
+        },
+        {
+          "threshold_m": 0.05,
+          "retained": 1551409,
+          "lost": 164205,
+          "gained": 142053,
+          "missed_in_both": 9514913
+        },
+        {
+          "threshold_m": 0.1,
+          "retained": 1762975,
+          "lost": 163694,
+          "gained": 179015,
+          "missed_in_both": 9266896
+        }
+      ]
+    },
+    "invalid_controls": {
+      "main_mesh_on_new_cloud": "\u51e0\u4f55\u4e3a\u7a7a\u6216\u542b\u975e\u6709\u9650\u5750\u6807\uff1ameshed-poisson.ply"
+    }
+  },
+  "observed_wall_increase_fraction": -0.10626565246618695,
+  "mesh_2cm_delta_percentage_points": {
+    "accuracy": -6.401467270240435,
+    "completeness": 19.935951208960503,
+    "f_score": 20.451519140661663
+  },
+  "meets_single_pair_engineering_criterion": false
+}
