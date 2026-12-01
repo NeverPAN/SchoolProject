@@ -1,0 +1,3365 @@
+{
+  "main": "5fa1a8344706feef85cd87a99c4879629d687560",
+  "area": {
+    "bridge": {
+      "synthetic": {
+        "supported": {
+          "total": 0.03125,
+          "unsupported_bounds": [
+            0.0,
+            8.881784197001252e-16
+          ],
+          "unknown_fraction": 2.842170943040401e-14,
+          "queries": 1,
+          "status": "resolved"
+        },
+        "outside": {
+          "total": 0.03125,
+          "unsupported_bounds": [
+            0.031249999999999112,
+            0.03125
+          ],
+          "unknown_fraction": 2.842170943040401e-14,
+          "queries": 1,
+          "status": "resolved"
+        },
+        "thin": {
+          "total": 0.0009999999999999994,
+          "unsupported_bounds": [
+            0.0,
+            2.842170943040399e-17
+          ],
+          "unknown_fraction": 2.842170943040401e-14,
+          "queries": 1,
+          "status": "resolved"
+        },
+        "crossing": {
+          "total": 8.0,
+          "unsupported_bounds": [
+            3.8437499999997726,
+            5.937500000000227
+          ],
+          "unknown_fraction": 0.26171875000005684,
+          "queries": 213,
+          "status": "unresolved"
+        },
+        "subdivided_crossing": {
+          "total": 8.0,
+          "unsupported_bounds": [
+            4.304687499999773,
+            5.359375000000227
+          ],
+          "unknown_fraction": 0.13183593750005684,
+          "queries": 480,
+          "status": "unresolved"
+        }
+      },
+      "scene": "bridge",
+      "roles": [
+        "trim10",
+        "trim9"
+      ],
+      "sha256": [
+        "f687af385c881d02572ea49d1364e79aba29474738ce58c4feb6cb017d623e48",
+        "30460587caae7ef63833c145a2edc85ddba1a5dfbae8b25d7b166e079acccbc2",
+        "39d8caed68eeb6146e77ddf5bfa12f27d8ddaf74dc83b2254cf1a5841cb3a805"
+      ],
+      "radius": 0.00578427100309809,
+      "old_metrics": [
+        {
+          "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+          "support_radius_model_units": 0.00578427100309809,
+          "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+          "face_samples": 200000,
+          "mesh_faces_total": 342990,
+          "supported_face_fraction": 0.38687,
+          "unsupported_face_fraction": 0.61313,
+          "height_axis_source": "display_up",
+          "bands": {
+            "bottom": 0.7948283823303063,
+            "middle": 0.37557413001199985,
+            "top": 0.2505857087075361
+          },
+          "height_edges_model_units": [
+            -0.41422728436808126,
+            0.17016974359742437
+          ]
+        },
+        {
+          "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+          "support_radius_model_units": 0.00578427100309809,
+          "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+          "face_samples": 200000,
+          "mesh_faces_total": 398475,
+          "supported_face_fraction": 0.334645,
+          "unsupported_face_fraction": 0.665355,
+          "height_axis_source": "display_up",
+          "bands": {
+            "bottom": 0.7710661519259238,
+            "middle": 0.33970721988825847,
+            "top": 0.20673362877080698
+          },
+          "height_edges_model_units": [
+            -0.41422728436808126,
+            0.17016974359742437
+          ]
+        }
+      ],
+      "old_winner": "conservative",
+      "old_reason": "保留保守候选：低 trim 候选顶部支撑率下降（0.2506 → 0.2067）",
+      "area_intervals": [
+        {
+          "total": 100.60157062185156,
+          "unsupported_bounds": [
+            22.326119643388548,
+            100.59852076233084
+          ],
+          "unknown_fraction": 0.7780435298883973,
+          "queries": 523214,
+          "status": "budget"
+        },
+        {
+          "total": 121.870453789308,
+          "unsupported_bounds": [
+            48.77143431561367,
+            121.85874671324747
+          ],
+          "unknown_fraction": 0.5997131390352297,
+          "queries": 1503055,
+          "status": "unresolved"
+        }
+      ],
+      "area_gate_accepts": false,
+      "candidate_winner": "conservative",
+      "timings_s": [
+        5.001483127474785,
+        5.00694864243269,
+        5.009013349190354,
+        5.015714759007096,
+        5.009390288963914
+      ],
+      "timing_median_s": 5.009013349190354
+    },
+    "courtyard": {
+      "scene": "courtyard-official",
+      "roles": [
+        "trim10",
+        "trim9"
+      ],
+      "sha256": [
+        "8e4058df231a8c02e74305c38a65add1650de9a09ab771cb6acc9c176a842105",
+        "0632af1b046cd03e06201c5db6bc3f8a84fa01e405f56ad18d3eed63aee44aa8",
+        "56e17b1f5c1b1c024bf9fe7d9481df2f1ac0f93cd77bb0bf4c8e370e875513e4"
+      ],
+      "radius": 0.02367330454175348,
+      "old_metrics": [
+        {
+          "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+          "support_radius_model_units": 0.02367330454175348,
+          "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+          "face_samples": 200000,
+          "mesh_faces_total": 1745579,
+          "supported_face_fraction": 0.8984,
+          "unsupported_face_fraction": 0.1016,
+          "height_axis_source": "display_up",
+          "bands": {
+            "bottom": 0.8395345496336734,
+            "middle": 0.8612825657441301,
+            "top": 0.9509269121934949
+          },
+          "height_edges_model_units": [
+            1.112473973324802,
+            4.3635807855419575
+          ]
+        },
+        {
+          "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+          "support_radius_model_units": 0.02367330454175348,
+          "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+          "face_samples": 200000,
+          "mesh_faces_total": 3971954,
+          "supported_face_fraction": 0.77824,
+          "unsupported_face_fraction": 0.22176,
+          "height_axis_source": "display_up",
+          "bands": {
+            "bottom": 0.7332966604781224,
+            "middle": 0.740892952677399,
+            "top": 0.8085796839885813
+          },
+          "height_edges_model_units": [
+            1.112473973324802,
+            4.3635807855419575
+          ]
+        }
+      ],
+      "old_winner": "conservative",
+      "old_reason": "保留保守候选：低 trim 候选顶部支撑率下降（0.9509 → 0.8086）",
+      "area_intervals": [
+        {
+          "total": 623.5862338752556,
+          "unsupported_bounds": [
+            0.0,
+            623.5862338752556
+          ],
+          "unknown_fraction": 1.0,
+          "queries": 0,
+          "status": "budget"
+        },
+        {
+          "total": 1404.1415715992355,
+          "unsupported_bounds": [
+            15.036342458225374,
+            1397.6865632562988
+          ],
+          "unknown_fraction": 0.9846943134254728,
+          "queries": 524288,
+          "status": "budget"
+        }
+      ],
+      "area_gate_accepts": false,
+      "candidate_winner": "conservative",
+      "timings_s": [
+        6.364191448315978,
+        7.716972820460796,
+        6.348942982032895,
+        7.555533492937684,
+        6.2105095237493515
+      ],
+      "timing_median_s": 6.364191448315978,
+      "synthetic": {
+        "supported": {
+          "total": 0.03125,
+          "unsupported_bounds": [
+            0.0,
+            8.881784197001252e-16
+          ],
+          "unknown_fraction": 2.842170943040401e-14,
+          "queries": 1,
+          "status": "resolved"
+        },
+        "outside": {
+          "total": 0.03125,
+          "unsupported_bounds": [
+            0.031249999999999112,
+            0.03125
+          ],
+          "unknown_fraction": 2.842170943040401e-14,
+          "queries": 1,
+          "status": "resolved"
+        },
+        "thin": {
+          "total": 0.0009999999999999994,
+          "unsupported_bounds": [
+            0.0,
+            2.842170943040399e-17
+          ],
+          "unknown_fraction": 2.842170943040401e-14,
+          "queries": 1,
+          "status": "resolved"
+        },
+        "crossing": {
+          "total": 8.0,
+          "unsupported_bounds": [
+            3.8437499999997726,
+            5.937500000000227
+          ],
+          "unknown_fraction": 0.26171875000005684,
+          "queries": 213,
+          "status": "unresolved"
+        },
+        "subdivided_crossing": {
+          "total": 8.0,
+          "unsupported_bounds": [
+            4.304687499999773,
+            5.359375000000227
+          ],
+          "unknown_fraction": 0.13183593750005684,
+          "queries": 480,
+          "status": "unresolved"
+        }
+      },
+      "diagnostic_untriggered": true,
+      "invalid": [
+        {
+          "trim": 10,
+          "nonfinite_vertices": 0,
+          "removed_faces": 0,
+          "original_sha256": "0632af1b046cd03e06201c5db6bc3f8a84fa01e405f56ad18d3eed63aee44aa8"
+        },
+        {
+          "trim": 9,
+          "nonfinite_vertices": 3,
+          "removed_faces": 12,
+          "original_sha256": "7bd343180fa1c83ea1f65b2a52df869d3b64095784a1d91310ff7263c14b4bd1"
+        }
+      ]
+    },
+    "adopted": false
+  },
+  "fusion": {
+    "measurements": {
+      "input_identity": {
+        "views": 38,
+        "sha256_by_file": {
+          "stereo/fusion.cfg": "065a7d256c8e1633814872d31e6b8a44381950f9fa74dfeb4dd20d15cb01ef75",
+          "sparse/cameras.bin": "f3bfa21d184345814ddf5d966316ca55a2ab1e476031baf38fb082d4a1fbcdbc",
+          "sparse/frames.bin": "7664e299267465d7918db6bc7a2df8a83741b50899da8ae6c4b6aac622977cc8",
+          "sparse/images.bin": "09b2f1bd68557c647b8b4be26e81d7c0e2dd65e71eb7d3e443267643291de9be",
+          "sparse/points3D.bin": "0bfeb44976264bfcf2394834554904b62c65fea8f1fcacff91f6ba27cc7bbd6b",
+          "sparse/rigs.bin": "441fb79faa686cac7461063c0b528607db78f2ce73fae3b0a7c162c3e3ad8b7c",
+          "images/dslr_images/DSC_0307.JPG": "50fdd914ceeaaf81d271d12f04b61a3180726f3c12c845c44552562e7c10a7e8",
+          "stereo/depth_maps/dslr_images/DSC_0307.JPG.geometric.bin": "cb1169c24f98ab7c652068ebd90c8c4674792b002c02b33712e0fcfa505e6169",
+          "stereo/normal_maps/dslr_images/DSC_0307.JPG.geometric.bin": "10e371b9e0596f420a3363d7f6a8856c33a62eb92ec75af2ecc1684c9dd7120c",
+          "images/dslr_images/DSC_0306.JPG": "a8291f27a30d8b1eb0f542c929e5c1950eb383a8a609a363dcb2e436313e374e",
+          "stereo/depth_maps/dslr_images/DSC_0306.JPG.geometric.bin": "859fd0c6a02eff74b7c7fddb29fb531279b1a7fdbd9a53772250149528d13f59",
+          "stereo/normal_maps/dslr_images/DSC_0306.JPG.geometric.bin": "ed88325611cb5afa1a2cf5c18e012e40c24fc3f63f9d4e748f21f2b48df20d04",
+          "images/dslr_images/DSC_0305.JPG": "5d9e42debcfe82bfec6ca048e4933f533882f89ecedc8256e71b2f94dcb6164b",
+          "stereo/depth_maps/dslr_images/DSC_0305.JPG.geometric.bin": "045c09f973cf7af1d7da848ac31fe24de2d1ff4d33b178b3113924c9cb5aecb9",
+          "stereo/normal_maps/dslr_images/DSC_0305.JPG.geometric.bin": "af16d00e2271e32c9b62de02a6324c41811b31c98af63e4fe717774a92935c8c",
+          "images/dslr_images/DSC_0304.JPG": "a5dca599a92cbb75d602dbe7a0ab1a8732463ab1c1ac737d0189315553847f43",
+          "stereo/depth_maps/dslr_images/DSC_0304.JPG.geometric.bin": "c05078b4dd257559e60c2ff8e02e03720b878009f46f64b8d825d86a99efb637",
+          "stereo/normal_maps/dslr_images/DSC_0304.JPG.geometric.bin": "3384a7341724c79949f0f4cd29317c90592cbfa469c6270f6bcc3bd21b375463",
+          "images/dslr_images/DSC_0303.JPG": "586382ad364c69820311a43dce642d2dd543be2d664938c08816ba041cd60d0f",
+          "stereo/depth_maps/dslr_images/DSC_0303.JPG.geometric.bin": "00436c43961a753e10128d2aba44550b2a31408909d73090c917982fb2fe20ab",
+          "stereo/normal_maps/dslr_images/DSC_0303.JPG.geometric.bin": "c908ffb581169b959a76c0b324796cfa9c986d7918d58c7878d95c7fc198e41d",
+          "images/dslr_images/DSC_0302.JPG": "0d8424076851dfc8912f49e40f004e79b697ac1b6aa9141baa49581db09ffa8f",
+          "stereo/depth_maps/dslr_images/DSC_0302.JPG.geometric.bin": "fb6ee0f55116cf376324848915b4caca703ba4e9790b53ee07982a25b068477f",
+          "stereo/normal_maps/dslr_images/DSC_0302.JPG.geometric.bin": "ef70b50bdbea9f5ff3a7d182a23f91d58e0bf9a40b69b5255a20e07b5d2e9e66",
+          "images/dslr_images/DSC_0301.JPG": "82b26f71d5f4341cb1a8cc017446756d3880e6f32bbee778fd2adf2cc6827b7d",
+          "stereo/depth_maps/dslr_images/DSC_0301.JPG.geometric.bin": "a70e2047c897d7919876b53573bb9f49c6907fa49eb598745e1f0e6ab614aa7c",
+          "stereo/normal_maps/dslr_images/DSC_0301.JPG.geometric.bin": "ef7da179f2c30b2789ba2833d3e69a4367408d1039056b390b19c6822eaef3f3",
+          "images/dslr_images/DSC_0300.JPG": "3bb3f8c67f5960f97ddcdecd0f7a54d6d4074cb11f7e32f619c736660ffc2dc5",
+          "stereo/depth_maps/dslr_images/DSC_0300.JPG.geometric.bin": "c9ad67b1695ca7ba8c6bb3b8487019f5eac92949e3f5bfeecd3f3a42ede60723",
+          "stereo/normal_maps/dslr_images/DSC_0300.JPG.geometric.bin": "b9644488e0cc8f11d1285912d5916e43cd414067a761ea97180f301b0ab78058",
+          "images/dslr_images/DSC_0299.JPG": "1ca8cece7d43a05e2b2e5c6b8486d475c9c1bd15b948bf17e561d6d2bfc3e932",
+          "stereo/depth_maps/dslr_images/DSC_0299.JPG.geometric.bin": "9812af397ef425ef10f720034d314866c559e72dd28588a101ee85b2212e2cdf",
+          "stereo/normal_maps/dslr_images/DSC_0299.JPG.geometric.bin": "d00906ffb7c41a22cf1555a0aa66179009ce428b940a3458a2fcfa1577fbafcf",
+          "images/dslr_images/DSC_0298.JPG": "ad8bc36cae78ac42afb5939ed0ac8a6c4cc0e8dd4bcaeb758d9302e9b095fa6d",
+          "stereo/depth_maps/dslr_images/DSC_0298.JPG.geometric.bin": "1bc6d0b57f12ed2c3f54beb86cae73c9384b309de787813c82ec57438db3ba55",
+          "stereo/normal_maps/dslr_images/DSC_0298.JPG.geometric.bin": "b30c90575a3eadf374243ec042c83e38740102996a180c9633787ffb6d1c1458",
+          "images/dslr_images/DSC_0297.JPG": "2d41208a95866f074dc953ce2a8f8eec1e5961ec7d8320e8d30146e2fdbbb263",
+          "stereo/depth_maps/dslr_images/DSC_0297.JPG.geometric.bin": "64d4ee20da1d81f70f286d8b34a555b8732d3afc805840091d14b9940545b5c1",
+          "stereo/normal_maps/dslr_images/DSC_0297.JPG.geometric.bin": "b5fdd829dade4421b738faa57d08be54fd88c39c44c107d7a41ca9f76bbb2934",
+          "images/dslr_images/DSC_0296.JPG": "c48367624b0f27f57216c4644562a75213d33a93fcac0486c3e4f01a3b72ba8f",
+          "stereo/depth_maps/dslr_images/DSC_0296.JPG.geometric.bin": "e7876f100cff949607ec1d401e0d2e8a94158d5d9069db93aa4651bbcd85943f",
+          "stereo/normal_maps/dslr_images/DSC_0296.JPG.geometric.bin": "19f36414a1dca93f0036653af1a9408b991900746c7a85b1855990086a5a5a07",
+          "images/dslr_images/DSC_0286.JPG": "0007eea3275c6f9b94add23721de8f403c81a87488e30a9dc85aedb401090fa5",
+          "stereo/depth_maps/dslr_images/DSC_0286.JPG.geometric.bin": "3823c5081afedb08f3515604270676561e2e5853dccfcd846a58c2a9a204cbdf",
+          "stereo/normal_maps/dslr_images/DSC_0286.JPG.geometric.bin": "d9376678c7c2f654d39ad260d5d6cd409758ebb6f43f627708df0fa6b0af2b09",
+          "images/dslr_images/DSC_0287.JPG": "bd5f9aa35f420dd77fa8a82b1cb6b6c8cb1b19179bb49c3ae32081e978cd4036",
+          "stereo/depth_maps/dslr_images/DSC_0287.JPG.geometric.bin": "74c8b90388c79eeb63c546a9991382563f0eb2e641685526f2948ca9cae495c5",
+          "stereo/normal_maps/dslr_images/DSC_0287.JPG.geometric.bin": "2444b65c90c88286831efb7b104dffd7603f6ca9d1f0debea921968e2299c564",
+          "images/dslr_images/DSC_0288.JPG": "d1b455b101c0e7819d5cd29b3e39355a38e1454e80df06ae9fea39ecc5efe881",
+          "stereo/depth_maps/dslr_images/DSC_0288.JPG.geometric.bin": "49ac5c584b9589a5603dfd63b23c4602ccc4052679b7331ac652fdb41afb3c7c",
+          "stereo/normal_maps/dslr_images/DSC_0288.JPG.geometric.bin": "44a9f3928e1153abe42f7839d62e3782388bae033d60d9c44f60cdbbe048b898",
+          "images/dslr_images/DSC_0289.JPG": "19d1940367d5b8c91105f9fc7e7098524e806c516fb7a58ded03bf6965f3c06f",
+          "stereo/depth_maps/dslr_images/DSC_0289.JPG.geometric.bin": "6cb9e8dcdbd1d3734caece07038341cf3de34a45395160f7d0fbaf11b0c21145",
+          "stereo/normal_maps/dslr_images/DSC_0289.JPG.geometric.bin": "672c8cf849ae639dd3b2042b28b1e9b89b076fcb391a4530f6fbbb925bcdc52c",
+          "images/dslr_images/DSC_0290.JPG": "2d4c1dce246779b97bf0c58d23442612551278db325e009346942faea80b0e41",
+          "stereo/depth_maps/dslr_images/DSC_0290.JPG.geometric.bin": "b46c320e30835a192ada4965d6651377d653c2f2348580adf1b6d0638a76abd9",
+          "stereo/normal_maps/dslr_images/DSC_0290.JPG.geometric.bin": "cb5b72f554960c34cad3957653a7ad01274aa2d8e4805022b9d471592a277a4b",
+          "images/dslr_images/DSC_0291.JPG": "13417f85d91c22d057f568641d4fb0a30031441587685252a4b50b6d6a074243",
+          "stereo/depth_maps/dslr_images/DSC_0291.JPG.geometric.bin": "ab695b0af0d70f8e7e5371034d8f2c57acb98d3ffbd0adffbd4fa520c571d45f",
+          "stereo/normal_maps/dslr_images/DSC_0291.JPG.geometric.bin": "24184212ef5a1726c5e6257201811d99dac27848bf30d6f6a70bd6bd421ed4da",
+          "images/dslr_images/DSC_0292.JPG": "d680169021ca57f3321b32b655b9eef158d8269e765c70e5a4bd89bb52c0a1b2",
+          "stereo/depth_maps/dslr_images/DSC_0292.JPG.geometric.bin": "927fd4ca4f9babfd123ebe897dae9814d0dac65938434b5de4182a064e65baa0",
+          "stereo/normal_maps/dslr_images/DSC_0292.JPG.geometric.bin": "ec3900ccf41d43d9d1ae037e5039dd26505f13761334e59a3df212eae7749881",
+          "images/dslr_images/DSC_0293.JPG": "ca67a573b7dc0223b7aedf32a0e39410d64fb1eb75075d76a92d9686de367bad",
+          "stereo/depth_maps/dslr_images/DSC_0293.JPG.geometric.bin": "9fc73e09b4b23cb89135667f0ec51e5f5b1b0d8f15248e73637da15019396290",
+          "stereo/normal_maps/dslr_images/DSC_0293.JPG.geometric.bin": "ca267148c3f7b03edfb30a834cffa18edba4b55bfaf6262c95c99e6d799f4b79",
+          "images/dslr_images/DSC_0294.JPG": "0a64c04c0ef7f8e5620ec648af60be5094f47ee6a4a32eb227be5587ad889e40",
+          "stereo/depth_maps/dslr_images/DSC_0294.JPG.geometric.bin": "6149f27d3be75728843c69261e8d8af1fce6ceca86d076083b0d108f338747ee",
+          "stereo/normal_maps/dslr_images/DSC_0294.JPG.geometric.bin": "d0c6bbb129d65f90feb0a7aa54f83744fb502da521b2ffb91115f8f86fcce50a",
+          "images/dslr_images/DSC_0295.JPG": "1a66d581245d7a036e2531ac802b09e55dc390a2811c8a589cde45b8ecd02df7",
+          "stereo/depth_maps/dslr_images/DSC_0295.JPG.geometric.bin": "b8c627a9cb2432046f98676c0887fdf8ec0a459b7aea105be5157545f94fe71b",
+          "stereo/normal_maps/dslr_images/DSC_0295.JPG.geometric.bin": "66b3fbd21ec2e473d0a5c57e4516b03027addce48c174a84c74048980d408298",
+          "images/dslr_images/DSC_0308.JPG": "f06a4b4e2e934bfbd722114fbc6c6ecc3844150e0260ce6b521309ac2834b845",
+          "stereo/depth_maps/dslr_images/DSC_0308.JPG.geometric.bin": "df9715beb55b744bf17ede14bc7da7e17c1024129d7987aed62bff6f7b008f59",
+          "stereo/normal_maps/dslr_images/DSC_0308.JPG.geometric.bin": "a205c01e28649edc63492fe283c6a27f71d7a8d07c9745b38c57164c5dc2e749",
+          "images/dslr_images/DSC_0309.JPG": "e2a9b5cbd990e3060673ddf7dbbf2b45db437cfc47b4dbeb0d1e532cdf4a6443",
+          "stereo/depth_maps/dslr_images/DSC_0309.JPG.geometric.bin": "8e7d45933b15fb146c3779a210f6cac3888a64b0532ab77e2031a1e6ff56f17e",
+          "stereo/normal_maps/dslr_images/DSC_0309.JPG.geometric.bin": "54e89679dd1dc5cbef192665f07e834d6df2200bc04c43fe8391bcb44c118cfa",
+          "images/dslr_images/DSC_0310.JPG": "5b4c05b2e2311b75f63b3cb8a811b5639ac48376a790499e282f0c1869be4d0b",
+          "stereo/depth_maps/dslr_images/DSC_0310.JPG.geometric.bin": "c9521e790f2b81067d7a35fe9904f27e6059c22afeb8c40f8e481afbccb56fef",
+          "stereo/normal_maps/dslr_images/DSC_0310.JPG.geometric.bin": "1f6714f8bc414a8cd1782dd8b3f50ee9cd0de050b1c479da7e3354f2f89e41aa",
+          "images/dslr_images/DSC_0311.JPG": "1ea83f1d739763adfcedd1dd07402aa9bb862c3e16bb996f61bdc449e6a13676",
+          "stereo/depth_maps/dslr_images/DSC_0311.JPG.geometric.bin": "6b26df3df6dc9dd7bdca01d979c3a1eae4ce3581e1e2437dcc3fafb471718774",
+          "stereo/normal_maps/dslr_images/DSC_0311.JPG.geometric.bin": "b75a39040fc1720683b321134dcb6cb40c58628732d8cf93471e08064bbc78bb",
+          "images/dslr_images/DSC_0312.JPG": "a0f5ca4cc59f35d0d57b703e5f7ba74aef0a44af8bf8162003c3e3279dcbc86a",
+          "stereo/depth_maps/dslr_images/DSC_0312.JPG.geometric.bin": "d17a5b61003aa054bf957c3dba72300d2681d123ada289348c6b006c9f005e54",
+          "stereo/normal_maps/dslr_images/DSC_0312.JPG.geometric.bin": "3b63790ce19f5233f06829fc8aa59508d3c2ae666c01708cf1ba48fd162130bd",
+          "images/dslr_images/DSC_0313.JPG": "2952ed14e47f755f24de814be84f7942a6264aecf8b105d0c86f612b17e50c61",
+          "stereo/depth_maps/dslr_images/DSC_0313.JPG.geometric.bin": "717b11f4ea84d5247ec1ffce2cb3b9598e2313325bcbe9ab62f96178aab36629",
+          "stereo/normal_maps/dslr_images/DSC_0313.JPG.geometric.bin": "784c71ccf09ba1b8c1f97f39bb21277263ab06ab5dc222d3c21cd2eb8b091e12",
+          "images/dslr_images/DSC_0314.JPG": "cf73c7434e773c8bfc70f0471fbe0b94fa2769cb3d463a9903ea6cd4e29e96de",
+          "stereo/depth_maps/dslr_images/DSC_0314.JPG.geometric.bin": "bd31aaa6c757647f5f38027ad5082fa1875c7e6ef08452f3351f537edaa2f321",
+          "stereo/normal_maps/dslr_images/DSC_0314.JPG.geometric.bin": "a0341198fc9c8212c3ca7a3a6a4d1b9edb2e548a2ad5da383d7f5fbec1e9a96c",
+          "images/dslr_images/DSC_0315.JPG": "02a8d038023643e4941b4ea85a96ef11e09db7c07d7fb0e27dfd503b38d99b61",
+          "stereo/depth_maps/dslr_images/DSC_0315.JPG.geometric.bin": "58157f51aa87a6bc825e7357439a7e0bb94ecf2a50c1a5f727bd03b8e95e7164",
+          "stereo/normal_maps/dslr_images/DSC_0315.JPG.geometric.bin": "95bd64986854d66c40fb6487c4ca927a8219cedb445d471fcca47262ee34036b",
+          "images/dslr_images/DSC_0316.JPG": "a95b244a949fd4c529bde9522c8c70287ccb4c31ec5bdd0f50ad8228830787b7",
+          "stereo/depth_maps/dslr_images/DSC_0316.JPG.geometric.bin": "54efe5f45fe3dc8e4b4ed093c2919c88dc29c12c47a5765bd982c305606c5e5a",
+          "stereo/normal_maps/dslr_images/DSC_0316.JPG.geometric.bin": "a0badd3939ae4f52cd8b9fa397f5ae1d2afaff2a4e4051374253b59b7b456cd0",
+          "images/dslr_images/DSC_0317.JPG": "f0ce9bea2642fc03d3dad2b83b82d8a0b1e441aaf76300ccc4dd01c9d10cfd4e",
+          "stereo/depth_maps/dslr_images/DSC_0317.JPG.geometric.bin": "a744e6453b0ee232ebcca10d6ccc721510b353e0ea5133d025558945e2c62528",
+          "stereo/normal_maps/dslr_images/DSC_0317.JPG.geometric.bin": "943b5dc00269c9dc3b113414423a9330cf496a01a60f832d8e3767305cf520a4",
+          "images/dslr_images/DSC_0318.JPG": "28d50ed65bde35d393d65feb24208c7ca5a888432928654d8636cd7c2df7beaf",
+          "stereo/depth_maps/dslr_images/DSC_0318.JPG.geometric.bin": "2e3832c26ae8898c2e1fdc5c9dc755eaead8b72f9f5199caf8df396c1acf09a9",
+          "stereo/normal_maps/dslr_images/DSC_0318.JPG.geometric.bin": "8f7ac7bbaa1bf2709082fd6e3cf58b092824fb13dcea81a6918ea00b2f630bc5",
+          "images/dslr_images/DSC_0319.JPG": "a668fd51d13ca4d936ec39ae73a7d0111f1bde2dc85ca1849d79087481659927",
+          "stereo/depth_maps/dslr_images/DSC_0319.JPG.geometric.bin": "67f8d36f2375587879f193094a130e46b305f15c4152473fe7822d778a219383",
+          "stereo/normal_maps/dslr_images/DSC_0319.JPG.geometric.bin": "c83d0f57d4badfba847312a375fbf6a407a64783c94f3fc4a84fc88686242baa",
+          "images/dslr_images/DSC_0320.JPG": "81cdaad6a699937146f30158095d986a8a55c9814cf440a15afc5585c2c5281b",
+          "stereo/depth_maps/dslr_images/DSC_0320.JPG.geometric.bin": "bcc3e2aa3bedcfbbe29d4856cca2f30b8b204f848300aa04df8ac4ce230def4b",
+          "stereo/normal_maps/dslr_images/DSC_0320.JPG.geometric.bin": "38568e8840238f1b431caaa6d87163dc8d97b91ddd4f0ab4d03ccca91cac8a8f",
+          "images/dslr_images/DSC_0321.JPG": "52ade99fbbcc3bfcb249982dc06184c5ace5146220393100382d3f63c99e074a",
+          "stereo/depth_maps/dslr_images/DSC_0321.JPG.geometric.bin": "b15c3a57d8f4e06b2885150cde6afa4430c488b50f62379e6805b5589390da5e",
+          "stereo/normal_maps/dslr_images/DSC_0321.JPG.geometric.bin": "c5e4a4c24ec11f8fef182c3ab3e28be19c2df8458b95d34ea2aafa3a9f2644ce",
+          "images/dslr_images/DSC_0322.JPG": "f41eee121e5ef87be02744b9482d355d94dbb9252eb808d25c4295a9aac517bd",
+          "stereo/depth_maps/dslr_images/DSC_0322.JPG.geometric.bin": "d31fe8438f5889009334aeebdadb4934e6cd3dbcaa9d62b7fca0d7e00877c4ab",
+          "stereo/normal_maps/dslr_images/DSC_0322.JPG.geometric.bin": "b5d1e1d14780a25b59e4ff0a5e7d17abb70e9e6ad6fd0fae88961f14db7d191d",
+          "images/dslr_images/DSC_0323.JPG": "ebae9abb03f48b03cb235adef360c10a309e197f69fe56a8649536f2498f00da",
+          "stereo/depth_maps/dslr_images/DSC_0323.JPG.geometric.bin": "0e5c9c3a185503ddac11b1ccbf1903cab6747cd5f912b827077636fccb69c8a1",
+          "stereo/normal_maps/dslr_images/DSC_0323.JPG.geometric.bin": "f26b90bd21ceee8c50cf6863bc4bca8e2d733e73c3272af06f030c22043c7b6b"
+        }
+      },
+      "arms": {
+        "5": [
+          {
+            "pair": 0,
+            "warmup": true,
+            "min_pixels": 5,
+            "fusion_s": 64.04463649727404,
+            "mesh_s": 74.81986611708999,
+            "total_s": 138.86450261436403,
+            "cloud_sha256": "de329609d669e1f0dcda778cb0c86968eb67c7709c77efd9ff105aa339d4afff",
+            "mesh_sha256": "10dee3da9c5a70f847c7fdf268f7848d15409f6cb8c3b4a955faaf1c7c1d2f7d",
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023756118698440354,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 1745825,
+                  "supported_face_fraction": 0.899445,
+                  "unsupported_face_fraction": 0.100555,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.8438419755449738,
+                    "middle": 0.8626502334838858,
+                    "top": 0.9503304842078067
+                  },
+                  "height_edges_model_units": [
+                    1.112411304486121,
+                    4.363378606098191
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023756118698440354,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 1745825,
+                "supported_face_fraction": 0.899445,
+                "unsupported_face_fraction": 0.100555,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.8438419755449738,
+                  "middle": 0.8626502334838858,
+                  "top": 0.9503304842078067
+                },
+                "height_edges_model_units": [
+                  1.112411304486121,
+                  4.363378606098191
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 1,
+            "warmup": false,
+            "min_pixels": 5,
+            "fusion_s": 71.75495881587267,
+            "mesh_s": 70.8701574858278,
+            "total_s": 142.62511630170047,
+            "cloud_sha256": "7e480cdeaee41f92751aeaf523ca384fe46ac5381107b4c372c6972c9226edf7",
+            "mesh_sha256": "1daaf6f37de96c626f4d86b883c03577e858928517bd716b71d733f9ae1eb3df",
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023612189257714526,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 1746848,
+                  "supported_face_fraction": 0.89959,
+                  "unsupported_face_fraction": 0.10041,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.8450498720309996,
+                    "middle": 0.8610246900335637,
+                    "top": 0.9511964193492856
+                  },
+                  "height_edges_model_units": [
+                    1.1119661595302077,
+                    4.363142153597359
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023612189257714526,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 1746848,
+                "supported_face_fraction": 0.89959,
+                "unsupported_face_fraction": 0.10041,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.8450498720309996,
+                  "middle": 0.8610246900335637,
+                  "top": 0.9511964193492856
+                },
+                "height_edges_model_units": [
+                  1.1119661595302077,
+                  4.363142153597359
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 2,
+            "warmup": false,
+            "min_pixels": 5,
+            "fusion_s": 59.84490303322673,
+            "mesh_s": 68.14358922094107,
+            "total_s": 127.9884922541678,
+            "cloud_sha256": "e5b585ba5091608c99ab62467a80ce6be22baa5158f59ec0898c8548b1dce504",
+            "mesh_sha256": "b204e833a2245995fdca6aee2a769f34dedc91901427b3002634eb22ca0878d3",
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023766220228572936,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 1745836,
+                  "supported_face_fraction": 0.899405,
+                  "unsupported_face_fraction": 0.100595,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.8431302098304111,
+                    "middle": 0.8621121426826289,
+                    "top": 0.9510586003190893
+                  },
+                  "height_edges_model_units": [
+                    1.112204934972696,
+                    4.36331979394503
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023766220228572936,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 1745836,
+                "supported_face_fraction": 0.899405,
+                "unsupported_face_fraction": 0.100595,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.8431302098304111,
+                  "middle": 0.8621121426826289,
+                  "top": 0.9510586003190893
+                },
+                "height_edges_model_units": [
+                  1.112204934972696,
+                  4.36331979394503
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 3,
+            "warmup": false,
+            "min_pixels": 5,
+            "fusion_s": 40.986650528386235,
+            "mesh_s": 70.02458761632442,
+            "total_s": 111.01123814471066,
+            "cloud_sha256": "92ac55d100e06e2c3211d09b8bace4250a2a59ba596632abeabf74fb9fecd11d",
+            "mesh_sha256": "afe3adbea3714c7d293990d9d8bf4c7c3ea0efc97dec57efee71a34b860a88a2",
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023758648973242282,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 1745782,
+                  "supported_face_fraction": 0.90007,
+                  "unsupported_face_fraction": 0.09993,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.8412059338078463,
+                    "middle": 0.8648007226960236,
+                    "top": 0.9512704115660162
+                  },
+                  "height_edges_model_units": [
+                    1.1121638575907213,
+                    4.363317874796609
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023758648973242282,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 1745782,
+                "supported_face_fraction": 0.90007,
+                "unsupported_face_fraction": 0.09993,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.8412059338078463,
+                  "middle": 0.8648007226960236,
+                  "top": 0.9512704115660162
+                },
+                "height_edges_model_units": [
+                  1.1121638575907213,
+                  4.363317874796609
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 4,
+            "warmup": false,
+            "min_pixels": 5,
+            "fusion_s": 47.1757982596755,
+            "mesh_s": 74.12099355645478,
+            "total_s": 121.29679181613028,
+            "cloud_sha256": "3d706106ce7192164cdc8bd4d3ac4a84417245deb06d6e8b054924ab14d1f307",
+            "mesh_sha256": "150cb2ce4c5b0165221be0bbdb9564f8a78d4b9be7c0ced69952a3b836e73e56",
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023910513706012004,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 1745826,
+                  "supported_face_fraction": 0.899995,
+                  "unsupported_face_fraction": 0.100005,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.8434029107621601,
+                    "middle": 0.8628790657862558,
+                    "top": 0.9516379310344828
+                  },
+                  "height_edges_model_units": [
+                    1.112108058012423,
+                    4.363268604036293
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023910513706012004,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 1745826,
+                "supported_face_fraction": 0.899995,
+                "unsupported_face_fraction": 0.100005,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.8434029107621601,
+                  "middle": 0.8628790657862558,
+                  "top": 0.9516379310344828
+                },
+                "height_edges_model_units": [
+                  1.112108058012423,
+                  4.363268604036293
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 5,
+            "warmup": false,
+            "min_pixels": 5,
+            "fusion_s": 39.08941621333361,
+            "mesh_s": 66.80668592266738,
+            "total_s": 105.89610213600099,
+            "cloud_sha256": "e8d64afbfd6b35845fd3a0290d45147c41d0cade36273f906bfb985b7240a1d0",
+            "mesh_sha256": "7e419479ad9af35a0a05f3d15e52bbd572f7b14c589367bb76173ccb5f92d609",
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.02366193211779761,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 1745777,
+                  "supported_face_fraction": 0.899445,
+                  "unsupported_face_fraction": 0.100555,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.845198199923401,
+                    "middle": 0.8627846245475786,
+                    "top": 0.9497644027042472
+                  },
+                  "height_edges_model_units": [
+                    1.1121031196029207,
+                    4.363254391931807
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.02366193211779761,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 1745777,
+                "supported_face_fraction": 0.899445,
+                "unsupported_face_fraction": 0.100555,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.845198199923401,
+                  "middle": 0.8627846245475786,
+                  "top": 0.9497644027042472
+                },
+                "height_edges_model_units": [
+                  1.1121031196029207,
+                  4.363254391931807
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          }
+        ],
+        "4": [
+          {
+            "pair": 0,
+            "warmup": true,
+            "min_pixels": 4,
+            "fusion_s": 49.235254522413015,
+            "mesh_s": 85.23712683469057,
+            "total_s": 134.4723813571036,
+            "cloud_sha256": "8476346e37b9766f0e7865ba174634cc0dcc660645232fbaa4357c45ca3b629e",
+            "mesh_sha256": "e4c8538b821167304961fb469fec31e3b28b309d8d44a3b6825457a66acaf86f",
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.020549222322447408,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 2366534,
+                  "supported_face_fraction": 0.8638,
+                  "unsupported_face_fraction": 0.1362,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.8207521875837863,
+                    "middle": 0.8152288002946322,
+                    "top": 0.9058738105247067
+                  },
+                  "height_edges_model_units": [
+                    1.107380558083084,
+                    4.287692441160981
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.020549222322447408,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 2366534,
+                "supported_face_fraction": 0.8638,
+                "unsupported_face_fraction": 0.1362,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.8207521875837863,
+                  "middle": 0.8152288002946322,
+                  "top": 0.9058738105247067
+                },
+                "height_edges_model_units": [
+                  1.107380558083084,
+                  4.287692441160981
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 1,
+            "warmup": false,
+            "min_pixels": 4,
+            "fusion_s": 49.67513680830598,
+            "mesh_s": 88.17785660736263,
+            "total_s": 137.8529934156686,
+            "cloud_sha256": "ff995b7c37c7d43e0734db42d91ff189d10403669c90e44e32000e1a07d4673f",
+            "mesh_sha256": "4e4a700a3a20f2fdd181c68a8ad1ae57eae6fcb12c90fa65f18564eaf122058a",
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.020442322978738853,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 2366104,
+                  "supported_face_fraction": 0.862845,
+                  "unsupported_face_fraction": 0.137155,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.8212019136887326,
+                    "middle": 0.812455169115889,
+                    "top": 0.9053228996474332
+                  },
+                  "height_edges_model_units": [
+                    1.1075600052740096,
+                    4.287820112083244
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.020442322978738853,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 2366104,
+                "supported_face_fraction": 0.862845,
+                "unsupported_face_fraction": 0.137155,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.8212019136887326,
+                  "middle": 0.812455169115889,
+                  "top": 0.9053228996474332
+                },
+                "height_edges_model_units": [
+                  1.1075600052740096,
+                  4.287820112083244
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 2,
+            "warmup": false,
+            "min_pixels": 4,
+            "fusion_s": 49.58281113766134,
+            "mesh_s": 79.31462929025292,
+            "total_s": 128.89744042791426,
+            "cloud_sha256": "c73993a991f25c5b68afef49281c59363ffbd8c2657dc3c8f094ec4e6a975e3f",
+            "mesh_sha256": "7761eea9ac146136e66cfb52551a90e0b71f7fe7136da0f40668b44146a70537",
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.020466845100086364,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 2366325,
+                  "supported_face_fraction": 0.86324,
+                  "unsupported_face_fraction": 0.13676,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.8258662762323085,
+                    "middle": 0.8134897252706783,
+                    "top": 0.9036691114676446
+                  },
+                  "height_edges_model_units": [
+                    1.107252095807756,
+                    4.287624584912641
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.020466845100086364,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 2366325,
+                "supported_face_fraction": 0.86324,
+                "unsupported_face_fraction": 0.13676,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.8258662762323085,
+                  "middle": 0.8134897252706783,
+                  "top": 0.9036691114676446
+                },
+                "height_edges_model_units": [
+                  1.107252095807756,
+                  4.287624584912641
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 3,
+            "warmup": false,
+            "min_pixels": 4,
+            "fusion_s": 46.87190500833094,
+            "mesh_s": 78.26847614720464,
+            "total_s": 125.14038115553558,
+            "cloud_sha256": "a88b9deeec31de56e6eac2001d76f11f5a7ca079043bb9fcdde61f8082c65774",
+            "mesh_sha256": "a8241d065e9cebeda36f1e73cbd95d4544b76de4c4ec56c5280de9a43ecf2358",
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.02060661749463423,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 2366429,
+                  "supported_face_fraction": 0.86342,
+                  "unsupported_face_fraction": 0.13658,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.8249494038184877,
+                    "middle": 0.8118744480423904,
+                    "top": 0.9052725135468334
+                  },
+                  "height_edges_model_units": [
+                    1.1072317242882297,
+                    4.287684200214021
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.02060661749463423,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 2366429,
+                "supported_face_fraction": 0.86342,
+                "unsupported_face_fraction": 0.13658,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.8249494038184877,
+                  "middle": 0.8118744480423904,
+                  "top": 0.9052725135468334
+                },
+                "height_edges_model_units": [
+                  1.1072317242882297,
+                  4.287684200214021
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 4,
+            "warmup": false,
+            "min_pixels": 4,
+            "fusion_s": 68.20096625201404,
+            "mesh_s": 83.2440750785172,
+            "total_s": 151.44504133053124,
+            "cloud_sha256": "926bbc4b32264954d7d6c694480492b4639991583dc628ba92c5b0a88758682d",
+            "mesh_sha256": "2c312e0714c9c9a37a2e03b017d922bd9a3a8753d7369d660674522ca6c1fd2a",
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.02075067567395394,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 2366300,
+                  "supported_face_fraction": 0.863875,
+                  "unsupported_face_fraction": 0.136125,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.822107417876986,
+                    "middle": 0.8138816913832074,
+                    "top": 0.9062909504816016
+                  },
+                  "height_edges_model_units": [
+                    1.1076108186618667,
+                    4.287953762290398
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.02075067567395394,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 2366300,
+                "supported_face_fraction": 0.863875,
+                "unsupported_face_fraction": 0.136125,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.822107417876986,
+                  "middle": 0.8138816913832074,
+                  "top": 0.9062909504816016
+                },
+                "height_edges_model_units": [
+                  1.1076108186618667,
+                  4.287953762290398
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 5,
+            "warmup": false,
+            "min_pixels": 4,
+            "fusion_s": 48.59195782057941,
+            "mesh_s": 87.4389245994389,
+            "total_s": 136.03088242001832,
+            "cloud_sha256": "d6f7188b09b3a0b4ad112c51449ba995f607e6421e3d0a7d2da46eaaa75a860d",
+            "mesh_sha256": "30add50f2eba47ccf428a4c432500345587240a6a11d973bffadb4098d89fd3a",
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.02056484224255467,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 2366480,
+                  "supported_face_fraction": 0.862615,
+                  "unsupported_face_fraction": 0.137385,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.8210031424325839,
+                    "middle": 0.8126634980288125,
+                    "top": 0.9048410673851357
+                  },
+                  "height_edges_model_units": [
+                    1.1074546708309083,
+                    4.287726162024739
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.02056484224255467,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 2366480,
+                "supported_face_fraction": 0.862615,
+                "unsupported_face_fraction": 0.137385,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.8210031424325839,
+                  "middle": 0.8126634980288125,
+                  "top": 0.9048410673851357
+                },
+                "height_edges_model_units": [
+                  1.1074546708309083,
+                  4.287726162024739
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          }
+        ]
+      },
+      "median_s": {
+        "5": {
+          "fusion_s": 47.1757982596755,
+          "mesh_s": 70.02458761632442,
+          "total_s": 121.29679181613028
+        },
+        "4": {
+          "fusion_s": 49.58281113766134,
+          "mesh_s": 83.2440750785172,
+          "total_s": 136.03088242001832
+        }
+      }
+    },
+    "independent_score": {
+      "visible_reference_count": 34453015,
+      "visibility_mask_sha256": "93b6ad732783bb09eeeaf20a8640b90ee2790cb47340d76f145cef98937363df",
+      "results": {
+        "5-cloud": {
+          "sha256": "7e480cdeaee41f92751aeaf523ca384fe46ac5381107b4c372c6972c9226edf7",
+          "kind": "point_cloud",
+          "input_points": 4506074,
+          "sample_count_before_scope": 4506074,
+          "sample_count": 4506074,
+          "reference_count": 34453015,
+          "prediction_count": 4505663,
+          "excluded_near_unconfirmed_reference_count": 411,
+          "unsupported_prediction_count_kept": 212518,
+          "thresholds": [
+            {
+              "threshold_m": 0.02,
+              "accurate_count": 3833275,
+              "covered_count": 19774435,
+              "accuracy": 0.8507682443183168,
+              "completeness": 0.5739536873623396,
+              "f_score": 0.6854692976351708
+            },
+            {
+              "threshold_m": 0.05,
+              "accurate_count": 4173760,
+              "covered_count": 24497827,
+              "accuracy": 0.9263364792262537,
+              "completeness": 0.7110503101107407,
+              "f_score": 0.8045403140053753
+            },
+            {
+              "threshold_m": 0.1,
+              "accurate_count": 4293145,
+              "covered_count": 26168381,
+              "accuracy": 0.95283313465743,
+              "completeness": 0.7595382000675412,
+              "f_score": 0.8452759625045406
+            }
+          ],
+          "prediction_to_scan_error": {
+            "within_limit_count": 4293145,
+            "outside_limit_count": 212518,
+            "median_within_limit_m": 0.006379142027671425,
+            "p95_within_limit_m": 0.03507156945548779,
+            "mean_capped_at_limit_m": 0.01458187428882992
+          },
+          "scan_to_prediction_error": {
+            "within_limit_count": 26168381,
+            "outside_limit_count": 8284634,
+            "median_within_limit_m": 0.012464637967611948,
+            "p95_within_limit_m": 0.056777321418526906,
+            "mean_capped_at_limit_m": 0.03754445976242904
+          },
+          "artifact_audit": {
+            "original_sha256": "7e480cdeaee41f92751aeaf523ca384fe46ac5381107b4c372c6972c9226edf7"
+          },
+          "measured_pair": 1
+        },
+        "5-mesh": {
+          "sha256": "1daaf6f37de96c626f4d86b883c03577e858928517bd716b71d733f9ae1eb3df",
+          "kind": "mesh",
+          "triangles": 1746848,
+          "sample_seed": 43,
+          "surface_area": 624.0015649068754,
+          "nominal_sample_spacing": 0.03532708776298651,
+          "sample_count_before_scope": 500000,
+          "sample_count": 500000,
+          "reference_count": 34453015,
+          "prediction_count": 499963,
+          "excluded_near_unconfirmed_reference_count": 37,
+          "unsupported_prediction_count_kept": 37437,
+          "thresholds": [
+            {
+              "threshold_m": 0.02,
+              "accurate_count": 405645,
+              "covered_count": 7402268,
+              "accuracy": 0.8113500399029528,
+              "completeness": 0.2148510950347887,
+              "f_score": 0.3397373840173051
+            },
+            {
+              "threshold_m": 0.05,
+              "accurate_count": 439470,
+              "covered_count": 13664536,
+              "accuracy": 0.8790050463734317,
+              "completeness": 0.3966136490521947,
+              "f_score": 0.5465981334824151
+            },
+            {
+              "threshold_m": 0.1,
+              "accurate_count": 462526,
+              "covered_count": 14446578,
+              "accuracy": 0.9251204589139597,
+              "completeness": 0.41931244624019115,
+              "f_score": 0.5770678792625697
+            }
+          ],
+          "prediction_to_scan_error": {
+            "within_limit_count": 462526,
+            "outside_limit_count": 37437,
+            "median_within_limit_m": 0.007921804798703845,
+            "p95_within_limit_m": 0.049889754380909986,
+            "mean_capped_at_limit_m": 0.019282767291547348
+          },
+          "scan_to_prediction_error": {
+            "within_limit_count": 14446578,
+            "outside_limit_count": 20006437,
+            "median_within_limit_m": 0.019683786617139244,
+            "p95_within_limit_m": 0.05228795273535657,
+            "mean_capped_at_limit_m": 0.06772342220332105
+          },
+          "artifact_audit": {
+            "original_sha256": "1daaf6f37de96c626f4d86b883c03577e858928517bd716b71d733f9ae1eb3df",
+            "nonfinite_faces": 0
+          },
+          "measured_pair": 1
+        },
+        "4-cloud": {
+          "sha256": "ff995b7c37c7d43e0734db42d91ff189d10403669c90e44e32000e1a07d4673f",
+          "kind": "point_cloud",
+          "input_points": 5879658,
+          "sample_count_before_scope": 5879658,
+          "sample_count": 5879658,
+          "reference_count": 34453015,
+          "prediction_count": 5879096,
+          "excluded_near_unconfirmed_reference_count": 562,
+          "unsupported_prediction_count_kept": 311453,
+          "thresholds": [
+            {
+              "threshold_m": 0.02,
+              "accurate_count": 4924078,
+              "covered_count": 20866673,
+              "accuracy": 0.8375569985589622,
+              "completeness": 0.6056559346112379,
+              "f_score": 0.7029750844016144
+            },
+            {
+              "threshold_m": 0.05,
+              "accurate_count": 5397883,
+              "covered_count": 25130453,
+              "accuracy": 0.918148470445116,
+              "completeness": 0.7294123025227255,
+              "f_score": 0.812970059585368
+            },
+            {
+              "threshold_m": 0.1,
+              "accurate_count": 5567643,
+              "covered_count": 26704354,
+              "accuracy": 0.9470236580589941,
+              "completeness": 0.7750948356769357,
+              "f_score": 0.8524769338409572
+            }
+          ],
+          "prediction_to_scan_error": {
+            "within_limit_count": 5567643,
+            "outside_limit_count": 311453,
+            "median_within_limit_m": 0.006480106324907114,
+            "p95_within_limit_m": 0.03725753368845545,
+            "mean_capped_at_limit_m": 0.015432430939774817
+          },
+          "scan_to_prediction_error": {
+            "within_limit_count": 26704354,
+            "outside_limit_count": 7748661,
+            "median_within_limit_m": 0.01174007364223376,
+            "p95_within_limit_m": 0.0550125350181435,
+            "mean_capped_at_limit_m": 0.03553013371940937
+          },
+          "artifact_audit": {
+            "original_sha256": "ff995b7c37c7d43e0734db42d91ff189d10403669c90e44e32000e1a07d4673f"
+          },
+          "measured_pair": 1
+        },
+        "4-mesh": {
+          "sha256": "4e4a700a3a20f2fdd181c68a8ad1ae57eae6fcb12c90fa65f18564eaf122058a",
+          "kind": "mesh",
+          "triangles": 2366104,
+          "sample_seed": 43,
+          "surface_area": 846.4299371307083,
+          "nominal_sample_spacing": 0.041144378404120004,
+          "sample_count_before_scope": 500000,
+          "sample_count": 500000,
+          "reference_count": 34453015,
+          "prediction_count": 499950,
+          "excluded_near_unconfirmed_reference_count": 50,
+          "unsupported_prediction_count_kept": 47681,
+          "thresholds": [
+            {
+              "threshold_m": 0.02,
+              "accurate_count": 387657,
+              "covered_count": 7744237,
+              "accuracy": 0.7753915391539153,
+              "completeness": 0.2247767575638881,
+              "f_score": 0.3485213370298728
+            },
+            {
+              "threshold_m": 0.05,
+              "accurate_count": 425461,
+              "covered_count": 16971962,
+              "accuracy": 0.851007100710071,
+              "completeness": 0.4926118077039121,
+              "f_score": 0.6240104893202177
+            },
+            {
+              "threshold_m": 0.1,
+              "accurate_count": 452269,
+              "covered_count": 17870736,
+              "accuracy": 0.9046284628462846,
+              "completeness": 0.5186987553919447,
+              "f_score": 0.6593419303135375
+            }
+          ],
+          "prediction_to_scan_error": {
+            "within_limit_count": 452269,
+            "outside_limit_count": 47681,
+            "median_within_limit_m": 0.008174835592863848,
+            "p95_within_limit_m": 0.05603589624181476,
+            "mean_capped_at_limit_m": 0.021925363738269258
+          },
+          "scan_to_prediction_error": {
+            "within_limit_count": 17870736,
+            "outside_limit_count": 16582279,
+            "median_within_limit_m": 0.021881815672120573,
+            "p95_within_limit_m": 0.05009663271235765,
+            "mean_capped_at_limit_m": 0.06089807980677951
+          },
+          "artifact_audit": {
+            "original_sha256": "4e4a700a3a20f2fdd181c68a8ad1ae57eae6fcb12c90fa65f18564eaf122058a",
+            "nonfinite_faces": 0
+          },
+          "measured_pair": 1
+        }
+      },
+      "paired_reference_hits": {
+        "cloud": [
+          {
+            "threshold_m": 0.02,
+            "retained": 19770901,
+            "gained": 1095772,
+            "lost": 3534,
+            "missing_from_both": 13582808
+          },
+          {
+            "threshold_m": 0.05,
+            "retained": 24497824,
+            "gained": 632629,
+            "lost": 3,
+            "missing_from_both": 9322559
+          },
+          {
+            "threshold_m": 0.1,
+            "retained": 26168380,
+            "gained": 535974,
+            "lost": 1,
+            "missing_from_both": 7748660
+          }
+        ],
+        "mesh": [
+          {
+            "threshold_m": 0.02,
+            "retained": 3550446,
+            "gained": 4193791,
+            "lost": 3851822,
+            "missing_from_both": 22856956
+          },
+          {
+            "threshold_m": 0.05,
+            "retained": 13448116,
+            "gained": 3523846,
+            "lost": 216420,
+            "missing_from_both": 17264633
+          },
+          {
+            "threshold_m": 0.1,
+            "retained": 14409441,
+            "gained": 3461295,
+            "lost": 37137,
+            "missing_from_both": 16545142
+          }
+        ]
+      }
+    },
+    "adopted": false
+  },
+  "poisson": {
+    "bridge": {
+      "cloud_sha256": "302a62a1da5ce0988e3fb93d32e8992f4bafb37ac92ae0a8d50905847411c695",
+      "helper_sha256": "33568abc3634f6a8e79357bd453ba9d73b8c3dd0d13c4bd4f223476bedfcc717",
+      "arms": {
+        "original": [
+          {
+            "pair": 0,
+            "warmup": true,
+            "method": "original",
+            "seconds": 49.77383130416274,
+            "native": [
+              {
+                "name": "poisson_mesher",
+                "seconds": 18.317286036908627
+              },
+              {
+                "name": "poisson_mesher",
+                "seconds": 18.46771185286343
+              }
+            ],
+            "mesh_sha256": "c82beb892da1311cb48e8a15d1387dad21d7766b8bd81b481e76641ec0412caf",
+            "faces": 342992,
+            "vertices": 175837,
+            "finite": true,
+            "raw_bytes": 0,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 342992,
+                  "supported_face_fraction": 0.38592,
+                  "unsupported_face_fraction": 0.61408,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7932936302433972,
+                    "middle": 0.3760887918785907,
+                    "top": 0.2506980330978487
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 10
+                },
+                {
+                  "role": "aggressive",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 398467,
+                  "supported_face_fraction": 0.334425,
+                  "unsupported_face_fraction": 0.665575,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7676432385625631,
+                    "middle": 0.34212642054714154,
+                    "top": 0.20568320847369567
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 9
+                }
+              ],
+              "decision": {
+                "winner": "conservative",
+                "reason": "保留保守候选：低 trim 候选顶部支撑率下降（0.2507 → 0.2057）"
+              },
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.00578427100309809,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 342992,
+                "supported_face_fraction": 0.38592,
+                "unsupported_face_fraction": 0.61408,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7932936302433972,
+                  "middle": 0.3760887918785907,
+                  "top": 0.2506980330978487
+                },
+                "height_edges_model_units": [
+                  -0.41422728436808126,
+                  0.17016974359742437
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 1,
+            "warmup": false,
+            "method": "original",
+            "seconds": 47.38025188818574,
+            "native": [
+              {
+                "name": "poisson_mesher",
+                "seconds": 17.717299487441778
+              },
+              {
+                "name": "poisson_mesher",
+                "seconds": 17.21746620349586
+              }
+            ],
+            "mesh_sha256": "c4e6a65c9a0c710682a663fb295d1b6a1bb542708238001ffd370c68992a5015",
+            "faces": 342990,
+            "vertices": 175836,
+            "finite": true,
+            "raw_bytes": 0,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 342990,
+                  "supported_face_fraction": 0.3867,
+                  "unsupported_face_fraction": 0.6133,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.796558730485327,
+                    "middle": 0.37702783690508174,
+                    "top": 0.24948993169520092
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 10
+                },
+                {
+                  "role": "aggressive",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 398475,
+                  "supported_face_fraction": 0.334345,
+                  "unsupported_face_fraction": 0.665655,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7702475992132362,
+                    "middle": 0.3393916994586603,
+                    "top": 0.20621949075198232
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 9
+                }
+              ],
+              "decision": {
+                "winner": "conservative",
+                "reason": "保留保守候选：低 trim 候选顶部支撑率下降（0.2495 → 0.2062）"
+              },
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.00578427100309809,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 342990,
+                "supported_face_fraction": 0.3867,
+                "unsupported_face_fraction": 0.6133,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.796558730485327,
+                  "middle": 0.37702783690508174,
+                  "top": 0.24948993169520092
+                },
+                "height_edges_model_units": [
+                  -0.41422728436808126,
+                  0.17016974359742437
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 2,
+            "warmup": false,
+            "method": "original",
+            "seconds": 48.242998192086816,
+            "native": [
+              {
+                "name": "poisson_mesher",
+                "seconds": 18.667234098538756
+              },
+              {
+                "name": "poisson_mesher",
+                "seconds": 17.16687485203147
+              }
+            ],
+            "mesh_sha256": "05960bc484749e9c58a303b1f128eaf3786a39da2e1aa5f8429d2872b7e5a178",
+            "faces": 342990,
+            "vertices": 175836,
+            "finite": true,
+            "raw_bytes": 0,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 342990,
+                  "supported_face_fraction": 0.38571,
+                  "unsupported_face_fraction": 0.61429,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7932615113689335,
+                    "middle": 0.3758774465273763,
+                    "top": 0.250597609561753
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 10
+                },
+                {
+                  "role": "aggressive",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 398475,
+                  "supported_face_fraction": 0.33395,
+                  "unsupported_face_fraction": 0.66605,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.768711834835708,
+                    "middle": 0.3389915344606211,
+                    "top": 0.2070634051763762
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 9
+                }
+              ],
+              "decision": {
+                "winner": "conservative",
+                "reason": "保留保守候选：低 trim 候选顶部支撑率下降（0.2506 → 0.2071）"
+              },
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.00578427100309809,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 342990,
+                "supported_face_fraction": 0.38571,
+                "unsupported_face_fraction": 0.61429,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7932615113689335,
+                  "middle": 0.3758774465273763,
+                  "top": 0.250597609561753
+                },
+                "height_edges_model_units": [
+                  -0.41422728436808126,
+                  0.17016974359742437
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 3,
+            "warmup": false,
+            "method": "original",
+            "seconds": 49.44760221615434,
+            "native": [
+              {
+                "name": "poisson_mesher",
+                "seconds": 17.785733696073294
+              },
+              {
+                "name": "poisson_mesher",
+                "seconds": 19.176283488050103
+              }
+            ],
+            "mesh_sha256": "6af848b1d99a4db8d1b05b589bfa2e91b6089dfad5bf18693a8a165c8ef39f51",
+            "faces": 342990,
+            "vertices": 175836,
+            "finite": true,
+            "raw_bytes": 0,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 342990,
+                  "supported_face_fraction": 0.38565,
+                  "unsupported_face_fraction": 0.61435,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7939276485788114,
+                    "middle": 0.3774011764221957,
+                    "top": 0.248983830028932
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 10
+                },
+                {
+                  "role": "aggressive",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 398475,
+                  "supported_face_fraction": 0.33523,
+                  "unsupported_face_fraction": 0.66477,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7711760588029402,
+                    "middle": 0.34129028069340145,
+                    "top": 0.20782535206553482
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 9
+                }
+              ],
+              "decision": {
+                "winner": "conservative",
+                "reason": "保留保守候选：低 trim 候选顶部支撑率下降（0.2490 → 0.2078）"
+              },
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.00578427100309809,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 342990,
+                "supported_face_fraction": 0.38565,
+                "unsupported_face_fraction": 0.61435,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7939276485788114,
+                  "middle": 0.3774011764221957,
+                  "top": 0.248983830028932
+                },
+                "height_edges_model_units": [
+                  -0.41422728436808126,
+                  0.17016974359742437
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 4,
+            "warmup": false,
+            "method": "original",
+            "seconds": 46.96587968617678,
+            "native": [
+              {
+                "name": "poisson_mesher",
+                "seconds": 17.366901267319918
+              },
+              {
+                "name": "poisson_mesher",
+                "seconds": 17.317763032391667
+              }
+            ],
+            "mesh_sha256": "0a198d226d429819ba784d33b60ec164f69f9f7da35d035a7d9f04ef4da48af3",
+            "faces": 342990,
+            "vertices": 175836,
+            "finite": true,
+            "raw_bytes": 0,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 342990,
+                  "supported_face_fraction": 0.385185,
+                  "unsupported_face_fraction": 0.614815,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.792893610437832,
+                    "middle": 0.37441089913770037,
+                    "top": 0.24944285118133308
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 10
+                },
+                {
+                  "role": "aggressive",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 398475,
+                  "supported_face_fraction": 0.334665,
+                  "unsupported_face_fraction": 0.665335,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7702018008627928,
+                    "middle": 0.33997867107754587,
+                    "top": 0.2067540204494871
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 9
+                }
+              ],
+              "decision": {
+                "winner": "conservative",
+                "reason": "保留保守候选：低 trim 候选顶部支撑率下降（0.2494 → 0.2068）"
+              },
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.00578427100309809,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 342990,
+                "supported_face_fraction": 0.385185,
+                "unsupported_face_fraction": 0.614815,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.792893610437832,
+                  "middle": 0.37441089913770037,
+                  "top": 0.24944285118133308
+                },
+                "height_edges_model_units": [
+                  -0.41422728436808126,
+                  0.17016974359742437
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 5,
+            "warmup": false,
+            "method": "original",
+            "seconds": 47.42664483375847,
+            "native": [
+              {
+                "name": "poisson_mesher",
+                "seconds": 17.00339250639081
+              },
+              {
+                "name": "poisson_mesher",
+                "seconds": 18.11702299118042
+              }
+            ],
+            "mesh_sha256": "b4661adebf417ed8b76d10347257b4451b39a1203b44db8330f82d9d94a75633",
+            "faces": 342990,
+            "vertices": 175836,
+            "finite": true,
+            "raw_bytes": 0,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 342990,
+                  "supported_face_fraction": 0.38539,
+                  "unsupported_face_fraction": 0.61461,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7944473140495868,
+                    "middle": 0.3746233541090519,
+                    "top": 0.24963217698048323
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 10
+                },
+                {
+                  "role": "aggressive",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 398475,
+                  "supported_face_fraction": 0.334285,
+                  "unsupported_face_fraction": 0.665715,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7694919188695122,
+                    "middle": 0.3392595187528737,
+                    "top": 0.20725989454715343
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 9
+                }
+              ],
+              "decision": {
+                "winner": "conservative",
+                "reason": "保留保守候选：低 trim 候选顶部支撑率下降（0.2496 → 0.2073）"
+              },
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.00578427100309809,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 342990,
+                "supported_face_fraction": 0.38539,
+                "unsupported_face_fraction": 0.61461,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7944473140495868,
+                  "middle": 0.3746233541090519,
+                  "top": 0.24963217698048323
+                },
+                "height_edges_model_units": [
+                  -0.41422728436808126,
+                  0.17016974359742437
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          }
+        ],
+        "reuse": [
+          {
+            "pair": 0,
+            "warmup": true,
+            "method": "reuse",
+            "seconds": 31.221303401514888,
+            "native": [
+              {
+                "name": "reconstruct",
+                "seconds": 17.72116131335497
+              },
+              {
+                "name": "trim",
+                "seconds": 0.5013802088797092
+              },
+              {
+                "name": "trim",
+                "seconds": 0.5005741138011217
+              }
+            ],
+            "mesh_sha256": "4059a70a45a6b7cfed1b9a9472c6ef18e883075ec13f1f63eba1a8e1f0b646ab",
+            "faces": 342990,
+            "vertices": 175836,
+            "finite": true,
+            "raw_bytes": 9475521,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 342990,
+                  "supported_face_fraction": 0.38533,
+                  "unsupported_face_fraction": 0.61467,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7923680677475989,
+                    "middle": 0.3746189338386751,
+                    "top": 0.25007984386089427
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 10
+                },
+                {
+                  "role": "aggressive",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 398475,
+                  "supported_face_fraction": 0.33494,
+                  "unsupported_face_fraction": 0.66506,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7711123376812016,
+                    "middle": 0.3411567659278272,
+                    "top": 0.20701648774288486
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 9
+                }
+              ],
+              "decision": {
+                "winner": "conservative",
+                "reason": "保留保守候选：低 trim 候选顶部支撑率下降（0.2501 → 0.2070）"
+              },
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.00578427100309809,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 342990,
+                "supported_face_fraction": 0.38533,
+                "unsupported_face_fraction": 0.61467,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7923680677475989,
+                  "middle": 0.3746189338386751,
+                  "top": 0.25007984386089427
+                },
+                "height_edges_model_units": [
+                  -0.41422728436808126,
+                  0.17016974359742437
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 1,
+            "warmup": false,
+            "method": "reuse",
+            "seconds": 30.484963042661548,
+            "native": [
+              {
+                "name": "reconstruct",
+                "seconds": 17.03461380675435
+              },
+              {
+                "name": "trim",
+                "seconds": 0.5005955789238214
+              },
+              {
+                "name": "trim",
+                "seconds": 0.5006412267684937
+              }
+            ],
+            "mesh_sha256": "ec8c0f6f89ac65b822e26f8abdf90255f8c9f1d16b0863f97a366322fa3ef612",
+            "faces": 342990,
+            "vertices": 175836,
+            "finite": true,
+            "raw_bytes": 9475521,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 342990,
+                  "supported_face_fraction": 0.384655,
+                  "unsupported_face_fraction": 0.615345,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.791521080829257,
+                    "middle": 0.37507217685391403,
+                    "top": 0.24949721363326274
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 10
+                },
+                {
+                  "role": "aggressive",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 398475,
+                  "supported_face_fraction": 0.334285,
+                  "unsupported_face_fraction": 0.665715,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7700355481055461,
+                    "middle": 0.33666128961939223,
+                    "top": 0.2072286132608241
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 9
+                }
+              ],
+              "decision": {
+                "winner": "conservative",
+                "reason": "保留保守候选：低 trim 候选顶部支撑率下降（0.2495 → 0.2072）"
+              },
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.00578427100309809,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 342990,
+                "supported_face_fraction": 0.384655,
+                "unsupported_face_fraction": 0.615345,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.791521080829257,
+                  "middle": 0.37507217685391403,
+                  "top": 0.24949721363326274
+                },
+                "height_edges_model_units": [
+                  -0.41422728436808126,
+                  0.17016974359742437
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 2,
+            "warmup": false,
+            "method": "reuse",
+            "seconds": 30.077367847785354,
+            "native": [
+              {
+                "name": "reconstruct",
+                "seconds": 16.816761994734406
+              },
+              {
+                "name": "trim",
+                "seconds": 0.46437394618988037
+              },
+              {
+                "name": "trim",
+                "seconds": 0.4643104486167431
+              }
+            ],
+            "mesh_sha256": "885fb72becc1c10f0667d3e0308d9817dcb70c030782bc397405fdcce521b14e",
+            "faces": 342990,
+            "vertices": 175836,
+            "finite": true,
+            "raw_bytes": 9475521,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 342990,
+                  "supported_face_fraction": 0.38616,
+                  "unsupported_face_fraction": 0.61384,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7924508843397102,
+                    "middle": 0.3760306608659623,
+                    "top": 0.25096508003966567
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 10
+                },
+                {
+                  "role": "aggressive",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 398475,
+                  "supported_face_fraction": 0.334025,
+                  "unsupported_face_fraction": 0.665975,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7701232988251716,
+                    "middle": 0.3400161610867239,
+                    "top": 0.20657970506497084
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 9
+                }
+              ],
+              "decision": {
+                "winner": "conservative",
+                "reason": "保留保守候选：低 trim 候选顶部支撑率下降（0.2510 → 0.2066）"
+              },
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.00578427100309809,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 342990,
+                "supported_face_fraction": 0.38616,
+                "unsupported_face_fraction": 0.61384,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7924508843397102,
+                  "middle": 0.3760306608659623,
+                  "top": 0.25096508003966567
+                },
+                "height_edges_model_units": [
+                  -0.41422728436808126,
+                  0.17016974359742437
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 3,
+            "warmup": false,
+            "method": "reuse",
+            "seconds": 30.96955680474639,
+            "native": [
+              {
+                "name": "reconstruct",
+                "seconds": 17.53484856337309
+              },
+              {
+                "name": "trim",
+                "seconds": 0.5016805790364742
+              },
+              {
+                "name": "trim",
+                "seconds": 0.5169315058737993
+              }
+            ],
+            "mesh_sha256": "fb2b68738ea9c785b426719513cbbf109d0753982eddb5d1e99b90e876aa1fe3",
+            "faces": 342992,
+            "vertices": 175837,
+            "finite": true,
+            "raw_bytes": 9475521,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 342992,
+                  "supported_face_fraction": 0.385455,
+                  "unsupported_face_fraction": 0.614545,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7935430591757207,
+                    "middle": 0.3756197922024483,
+                    "top": 0.2493208813450988
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 10
+                },
+                {
+                  "role": "aggressive",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 398467,
+                  "supported_face_fraction": 0.33476,
+                  "unsupported_face_fraction": 0.66524,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7712526502279922,
+                    "middle": 0.34060529907493664,
+                    "top": 0.20664098484214052
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 9
+                }
+              ],
+              "decision": {
+                "winner": "conservative",
+                "reason": "保留保守候选：低 trim 候选顶部支撑率下降（0.2493 → 0.2066）"
+              },
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.00578427100309809,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 342992,
+                "supported_face_fraction": 0.385455,
+                "unsupported_face_fraction": 0.614545,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7935430591757207,
+                  "middle": 0.3756197922024483,
+                  "top": 0.2493208813450988
+                },
+                "height_edges_model_units": [
+                  -0.41422728436808126,
+                  0.17016974359742437
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 4,
+            "warmup": false,
+            "method": "reuse",
+            "seconds": 31.27236893028021,
+            "native": [
+              {
+                "name": "reconstruct",
+                "seconds": 17.96734922938049
+              },
+              {
+                "name": "trim",
+                "seconds": 0.500790549442172
+              },
+              {
+                "name": "trim",
+                "seconds": 0.5007510241121054
+              }
+            ],
+            "mesh_sha256": "c78a854809389ee32ce77be5842eeb920802390f0c8c75b9106cad8a0a367ddb",
+            "faces": 342992,
+            "vertices": 175837,
+            "finite": true,
+            "raw_bytes": 9475521,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 342992,
+                  "supported_face_fraction": 0.385885,
+                  "unsupported_face_fraction": 0.614115,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.795603211656363,
+                    "middle": 0.3755322227274606,
+                    "top": 0.24852843254760953
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 10
+                },
+                {
+                  "role": "aggressive",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 398467,
+                  "supported_face_fraction": 0.33472,
+                  "unsupported_face_fraction": 0.66528,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7672254335260116,
+                    "middle": 0.3414755624851123,
+                    "top": 0.20658273290779308
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 9
+                }
+              ],
+              "decision": {
+                "winner": "conservative",
+                "reason": "保留保守候选：低 trim 候选顶部支撑率下降（0.2485 → 0.2066）"
+              },
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.00578427100309809,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 342992,
+                "supported_face_fraction": 0.385885,
+                "unsupported_face_fraction": 0.614115,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.795603211656363,
+                  "middle": 0.3755322227274606,
+                  "top": 0.24852843254760953
+                },
+                "height_edges_model_units": [
+                  -0.41422728436808126,
+                  0.17016974359742437
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 5,
+            "warmup": false,
+            "method": "reuse",
+            "seconds": 30.044267984107137,
+            "native": [
+              {
+                "name": "reconstruct",
+                "seconds": 16.616816990077496
+              },
+              {
+                "name": "trim",
+                "seconds": 0.5006207954138517
+              },
+              {
+                "name": "trim",
+                "seconds": 0.5006429348140955
+              }
+            ],
+            "mesh_sha256": "cf4afac03c5ee51163bb34be53a97b2c7b5e8af99b9ac73ead9199996218043c",
+            "faces": 342990,
+            "vertices": 175836,
+            "finite": true,
+            "raw_bytes": 9475521,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 342990,
+                  "supported_face_fraction": 0.384915,
+                  "unsupported_face_fraction": 0.615085,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7921681289955225,
+                    "middle": 0.37582481029363246,
+                    "top": 0.24940859595807455
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 10
+                },
+                {
+                  "role": "aggressive",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.00578427100309809,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 398475,
+                  "supported_face_fraction": 0.334675,
+                  "unsupported_face_fraction": 0.665325,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7704927586910277,
+                    "middle": 0.34189242075053267,
+                    "top": 0.20694466492325944
+                  },
+                  "height_edges_model_units": [
+                    -0.41422728436808126,
+                    0.17016974359742437
+                  ],
+                  "trim": 9
+                }
+              ],
+              "decision": {
+                "winner": "conservative",
+                "reason": "保留保守候选：低 trim 候选顶部支撑率下降（0.2494 → 0.2069）"
+              },
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.00578427100309809,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 342990,
+                "supported_face_fraction": 0.384915,
+                "unsupported_face_fraction": 0.615085,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7921681289955225,
+                  "middle": 0.37582481029363246,
+                  "top": 0.24940859595807455
+                },
+                "height_edges_model_units": [
+                  -0.41422728436808126,
+                  0.17016974359742437
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          }
+        ]
+      },
+      "medians_s": {
+        "original": 47.42664483375847,
+        "reuse": 30.484963042661548
+      }
+    },
+    "courtyard": {
+      "cloud_sha256": "60aaa01fe9a939761770a525975dfd5c0ee866029636dbe411fb5fc6d406bac4",
+      "helper_sha256": "33568abc3634f6a8e79357bd453ba9d73b8c3dd0d13c4bd4f223476bedfcc717",
+      "arms": {
+        "original": [
+          {
+            "pair": 0,
+            "warmup": true,
+            "method": "original",
+            "seconds": 26.116929912939668,
+            "native": [
+              {
+                "name": "poisson_mesher",
+                "seconds": 23.76835387200117
+              }
+            ],
+            "mesh_sha256": "343792c1e79b4e372487d08f98e375f0109fd03c98bf75179ddefdba9f6c3586",
+            "faces": 292487,
+            "vertices": 153833,
+            "finite": true,
+            "raw_bytes": 0,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023415156112051708,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 292487,
+                  "supported_face_fraction": 0.840175,
+                  "unsupported_face_fraction": 0.159825,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7525582854660424,
+                    "middle": 0.850413085204039,
+                    "top": 0.9844143785647964
+                  },
+                  "height_edges_model_units": [
+                    0.8469331874603205,
+                    2.6845128850176825
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023415156112051708,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 292487,
+                "supported_face_fraction": 0.840175,
+                "unsupported_face_fraction": 0.159825,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7525582854660424,
+                  "middle": 0.850413085204039,
+                  "top": 0.9844143785647964
+                },
+                "height_edges_model_units": [
+                  0.8469331874603205,
+                  2.6845128850176825
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 1,
+            "warmup": false,
+            "method": "original",
+            "seconds": 22.552091090008616,
+            "native": [
+              {
+                "name": "poisson_mesher",
+                "seconds": 20.217676177620888
+              }
+            ],
+            "mesh_sha256": "fa81135f9ce9fad7c436e3175aaa80b8cadebd12999d037d2f75521eb9c968e1",
+            "faces": 292488,
+            "vertices": 153834,
+            "finite": true,
+            "raw_bytes": 0,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023415156112051708,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 292488,
+                  "supported_face_fraction": 0.83934,
+                  "unsupported_face_fraction": 0.16066,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7508356562767742,
+                    "middle": 0.8490555501263455,
+                    "top": 0.9852314183991913
+                  },
+                  "height_edges_model_units": [
+                    0.8469331874603205,
+                    2.6845128850176825
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023415156112051708,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 292488,
+                "supported_face_fraction": 0.83934,
+                "unsupported_face_fraction": 0.16066,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7508356562767742,
+                  "middle": 0.8490555501263455,
+                  "top": 0.9852314183991913
+                },
+                "height_edges_model_units": [
+                  0.8469331874603205,
+                  2.6845128850176825
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 2,
+            "warmup": false,
+            "method": "original",
+            "seconds": 23.991091705858707,
+            "native": [
+              {
+                "name": "poisson_mesher",
+                "seconds": 21.667687067762017
+              }
+            ],
+            "mesh_sha256": "82ae74b597c291d4f0833072814fb38456997834f30b6e07a5a28a1e629046bd",
+            "faces": 292488,
+            "vertices": 153834,
+            "finite": true,
+            "raw_bytes": 0,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023415156112051708,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 292488,
+                  "supported_face_fraction": 0.83958,
+                  "unsupported_face_fraction": 0.16042,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7510807351414012,
+                    "middle": 0.8494344727556727,
+                    "top": 0.9851812765208979
+                  },
+                  "height_edges_model_units": [
+                    0.8469331874603205,
+                    2.6845128850176825
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023415156112051708,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 292488,
+                "supported_face_fraction": 0.83958,
+                "unsupported_face_fraction": 0.16042,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7510807351414012,
+                  "middle": 0.8494344727556727,
+                  "top": 0.9851812765208979
+                },
+                "height_edges_model_units": [
+                  0.8469331874603205,
+                  2.6845128850176825
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 3,
+            "warmup": false,
+            "method": "original",
+            "seconds": 24.974554246291518,
+            "native": [
+              {
+                "name": "poisson_mesher",
+                "seconds": 22.567904820665717
+              }
+            ],
+            "mesh_sha256": "c80076a3a6ebe7873d3f772a044c0ab1e1f0ba5677ea01983f31fd1d49eb9baa",
+            "faces": 292487,
+            "vertices": 153833,
+            "finite": true,
+            "raw_bytes": 0,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023415156112051708,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 292487,
+                  "supported_face_fraction": 0.83982,
+                  "unsupported_face_fraction": 0.16018,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7522513290979012,
+                    "middle": 0.8498467966573816,
+                    "top": 0.9844416451192292
+                  },
+                  "height_edges_model_units": [
+                    0.8469331874603205,
+                    2.6845128850176825
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023415156112051708,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 292487,
+                "supported_face_fraction": 0.83982,
+                "unsupported_face_fraction": 0.16018,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7522513290979012,
+                  "middle": 0.8498467966573816,
+                  "top": 0.9844416451192292
+                },
+                "height_edges_model_units": [
+                  0.8469331874603205,
+                  2.6845128850176825
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 4,
+            "warmup": false,
+            "method": "original",
+            "seconds": 23.04501771181822,
+            "native": [
+              {
+                "name": "poisson_mesher",
+                "seconds": 20.62390906177461
+              }
+            ],
+            "mesh_sha256": "60bb3f594880bfe5e4db6e1e9f76e1afd5b8baca4b412f198f4edc875167bc1d",
+            "faces": 292488,
+            "vertices": 153834,
+            "finite": true,
+            "raw_bytes": 0,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023415156112051708,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 292488,
+                  "supported_face_fraction": 0.83904,
+                  "unsupported_face_fraction": 0.16096,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7502685479101542,
+                    "middle": 0.8492548559946417,
+                    "top": 0.9846536068421168
+                  },
+                  "height_edges_model_units": [
+                    0.8469331874603205,
+                    2.6845128850176825
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023415156112051708,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 292488,
+                "supported_face_fraction": 0.83904,
+                "unsupported_face_fraction": 0.16096,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7502685479101542,
+                  "middle": 0.8492548559946417,
+                  "top": 0.9846536068421168
+                },
+                "height_edges_model_units": [
+                  0.8469331874603205,
+                  2.6845128850176825
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 5,
+            "warmup": false,
+            "method": "original",
+            "seconds": 26.735648684203625,
+            "native": [
+              {
+                "name": "poisson_mesher",
+                "seconds": 24.369006471708417
+              }
+            ],
+            "mesh_sha256": "ac59259dbeffbb06ede14581b3139d37c01cceb897fc2bcdfb5ab28a1b488a91",
+            "faces": 292488,
+            "vertices": 153834,
+            "finite": true,
+            "raw_bytes": 0,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023415156112051708,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 292488,
+                  "supported_face_fraction": 0.839395,
+                  "unsupported_face_fraction": 0.160605,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7504199142045798,
+                    "middle": 0.8497672214323548,
+                    "top": 0.9848581412214579
+                  },
+                  "height_edges_model_units": [
+                    0.8469331874603205,
+                    2.6845128850176825
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023415156112051708,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 292488,
+                "supported_face_fraction": 0.839395,
+                "unsupported_face_fraction": 0.160605,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7504199142045798,
+                  "middle": 0.8497672214323548,
+                  "top": 0.9848581412214579
+                },
+                "height_edges_model_units": [
+                  0.8469331874603205,
+                  2.6845128850176825
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          }
+        ],
+        "reuse": [
+          {
+            "pair": 0,
+            "warmup": true,
+            "method": "reuse",
+            "seconds": 21.609935140237212,
+            "native": [
+              {
+                "name": "reconstruct",
+                "seconds": 16.96751581132412
+              },
+              {
+                "name": "trim",
+                "seconds": 2.2144874781370163
+              }
+            ],
+            "mesh_sha256": "7de8b74e06cd8f37653ddd6d53e091af4d750971fe921094195136dc8aab1b4d",
+            "faces": 292496,
+            "vertices": 153839,
+            "finite": true,
+            "raw_bytes": 44102977,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023415156112051708,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 292496,
+                  "supported_face_fraction": 0.839415,
+                  "unsupported_face_fraction": 0.160585,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7508661417322835,
+                    "middle": 0.8487375105960173,
+                    "top": 0.9853590978038647
+                  },
+                  "height_edges_model_units": [
+                    0.8469331874603205,
+                    2.6845128850176825
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023415156112051708,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 292496,
+                "supported_face_fraction": 0.839415,
+                "unsupported_face_fraction": 0.160585,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7508661417322835,
+                  "middle": 0.8487375105960173,
+                  "top": 0.9853590978038647
+                },
+                "height_edges_model_units": [
+                  0.8469331874603205,
+                  2.6845128850176825
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 1,
+            "warmup": false,
+            "method": "reuse",
+            "seconds": 24.187502060085535,
+            "native": [
+              {
+                "name": "reconstruct",
+                "seconds": 19.567152926698327
+              },
+              {
+                "name": "trim",
+                "seconds": 2.264556683599949
+              }
+            ],
+            "mesh_sha256": "e2de296a7c75bafb3936a52463fc84ea2c3b24c48ff0931dcfbcc915520acc2d",
+            "faces": 292488,
+            "vertices": 153834,
+            "finite": true,
+            "raw_bytes": 44103022,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023415156112051708,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 292488,
+                  "supported_face_fraction": 0.83971,
+                  "unsupported_face_fraction": 0.16029,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7516284680337756,
+                    "middle": 0.849321191127996,
+                    "top": 0.985056258790436
+                  },
+                  "height_edges_model_units": [
+                    0.8469331874603205,
+                    2.6845128850176825
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023415156112051708,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 292488,
+                "supported_face_fraction": 0.83971,
+                "unsupported_face_fraction": 0.16029,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7516284680337756,
+                  "middle": 0.849321191127996,
+                  "top": 0.985056258790436
+                },
+                "height_edges_model_units": [
+                  0.8469331874603205,
+                  2.6845128850176825
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 2,
+            "warmup": false,
+            "method": "reuse",
+            "seconds": 22.01419696956873,
+            "native": [
+              {
+                "name": "reconstruct",
+                "seconds": 17.316999504342675
+              },
+              {
+                "name": "trim",
+                "seconds": 2.314530111849308
+              }
+            ],
+            "mesh_sha256": "cad082ac8f667cef670a50d3c6714a74e11b0bc31c865615430876c15363bf78",
+            "faces": 292496,
+            "vertices": 153839,
+            "finite": true,
+            "raw_bytes": 44102977,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023415156112051708,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 292496,
+                  "supported_face_fraction": 0.83995,
+                  "unsupported_face_fraction": 0.16005,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7519346049046322,
+                    "middle": 0.8493369658891885,
+                    "top": 0.9848954554448915
+                  },
+                  "height_edges_model_units": [
+                    0.8469331874603205,
+                    2.6845128850176825
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023415156112051708,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 292496,
+                "supported_face_fraction": 0.83995,
+                "unsupported_face_fraction": 0.16005,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7519346049046322,
+                  "middle": 0.8493369658891885,
+                  "top": 0.9848954554448915
+                },
+                "height_edges_model_units": [
+                  0.8469331874603205,
+                  2.6845128850176825
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 3,
+            "warmup": false,
+            "method": "reuse",
+            "seconds": 22.930383378639817,
+            "native": [
+              {
+                "name": "reconstruct",
+                "seconds": 18.317051451653242
+              },
+              {
+                "name": "trim",
+                "seconds": 2.264471961185336
+              }
+            ],
+            "mesh_sha256": "49455993e98b63f9d45861b9869ae2377868e1dfa59454b73d424b784effa2a2",
+            "faces": 292488,
+            "vertices": 153834,
+            "finite": true,
+            "raw_bytes": 44103022,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023415156112051708,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 292488,
+                  "supported_face_fraction": 0.83971,
+                  "unsupported_face_fraction": 0.16029,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7512770042627187,
+                    "middle": 0.849550240568998,
+                    "top": 0.9852035880749275
+                  },
+                  "height_edges_model_units": [
+                    0.8469331874603205,
+                    2.6845128850176825
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023415156112051708,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 292488,
+                "supported_face_fraction": 0.83971,
+                "unsupported_face_fraction": 0.16029,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7512770042627187,
+                  "middle": 0.849550240568998,
+                  "top": 0.9852035880749275
+                },
+                "height_edges_model_units": [
+                  0.8469331874603205,
+                  2.6845128850176825
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 4,
+            "warmup": false,
+            "method": "reuse",
+            "seconds": 25.608987795189023,
+            "native": [
+              {
+                "name": "reconstruct",
+                "seconds": 20.87996275909245
+              },
+              {
+                "name": "trim",
+                "seconds": 2.319250913336873
+              }
+            ],
+            "mesh_sha256": "ee31ffee31311149dce7c94011a7782909a75812d3f138099a25716b2424e646",
+            "faces": 292496,
+            "vertices": 153839,
+            "finite": true,
+            "raw_bytes": 44102977,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023415156112051708,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 292496,
+                  "supported_face_fraction": 0.840025,
+                  "unsupported_face_fraction": 0.159975,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7521217689871122,
+                    "middle": 0.8493091537132987,
+                    "top": 0.9852055396790503
+                  },
+                  "height_edges_model_units": [
+                    0.8469331874603205,
+                    2.6845128850176825
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023415156112051708,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 292496,
+                "supported_face_fraction": 0.840025,
+                "unsupported_face_fraction": 0.159975,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7521217689871122,
+                  "middle": 0.8493091537132987,
+                  "top": 0.9852055396790503
+                },
+                "height_edges_model_units": [
+                  0.8469331874603205,
+                  2.6845128850176825
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          },
+          {
+            "pair": 5,
+            "warmup": false,
+            "method": "reuse",
+            "seconds": 26.3507249224931,
+            "native": [
+              {
+                "name": "reconstruct",
+                "seconds": 21.291536279022694
+              },
+              {
+                "name": "trim",
+                "seconds": 2.6646346114575863
+              }
+            ],
+            "mesh_sha256": "2c790025bed7831972387112f98ed34d108aa3c4abc3577091af63dc68d6e803",
+            "faces": 292488,
+            "vertices": 153834,
+            "finite": true,
+            "raw_bytes": 44103022,
+            "mesh_quality": {
+              "mesh_candidates": [
+                {
+                  "role": "conservative",
+                  "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                  "support_radius_model_units": 0.023415156112051708,
+                  "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                  "face_samples": 200000,
+                  "mesh_faces_total": 292488,
+                  "supported_face_fraction": 0.839645,
+                  "unsupported_face_fraction": 0.160355,
+                  "height_axis_source": "display_up",
+                  "bands": {
+                    "bottom": 0.7512876937586148,
+                    "middle": 0.8494079955425546,
+                    "top": 0.9848364978902954
+                  },
+                  "height_edges_model_units": [
+                    0.8469331874603205,
+                    2.6845128850176825
+                  ],
+                  "trim": 10
+                }
+              ],
+              "selected": {
+                "trim": 10,
+                "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+                "support_radius_model_units": 0.023415156112051708,
+                "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+                "face_samples": 200000,
+                "mesh_faces_total": 292488,
+                "supported_face_fraction": 0.839645,
+                "unsupported_face_fraction": 0.160355,
+                "height_axis_source": "display_up",
+                "bands": {
+                  "bottom": 0.7512876937586148,
+                  "middle": 0.8494079955425546,
+                  "top": 0.9848364978902954
+                },
+                "height_edges_model_units": [
+                  0.8469331874603205,
+                  2.6845128850176825
+                ]
+              },
+              "top_view_warning": "顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+            }
+          }
+        ]
+      },
+      "medians_s": {
+        "original": 23.991091705858707,
+        "reuse": 24.187502060085535
+      }
+    },
+    "adopted": false,
+    "historical_full_worker_sec": 2744.729888,
+    "projected_wall_saving_percent": 0.6172440452215794,
+    "fixed_density_trim_check": {
+      "poisson_input_sha256": "f687af385c881d02572ea49d1364e79aba29474738ce58c4feb6cb017d623e48",
+      "tool_sha256": "33568abc3634f6a8e79357bd453ba9d73b8c3dd0d13c4bd4f223476bedfcc717",
+      "raw_sha256": "f6995c2ea240f0348a3e997a0055598d2c09cf1b127ce7217057067a0f164d6c",
+      "10": {
+        "in_place_sha256": "977ecaacb92d5739da1a8a3b829dbe69ed6248a70fcd00deeaa9a70f6d0c3d97",
+        "separate_output_sha256": "fa730a6e3d4283b22dd1970b6a67a129cb6d3827aace10740fc1937ec56af77b",
+        "equal": false,
+        "same_non_comment_header": true,
+        "same_payload": true,
+        "payload_sha256_in_place": "4b4b57645a47190f6dc4f643ea849ffb6d2af55f70088d5f8509ab405407d534",
+        "payload_sha256_separate": "4b4b57645a47190f6dc4f643ea849ffb6d2af55f70088d5f8509ab405407d534"
+      },
+      "9": {
+        "in_place_sha256": "0cbf7feb1a1429d9af0e730de928b312de090235833514b01b3a23a0802ca4c8",
+        "separate_output_sha256": "7181f903bc1a1fbf9f0c4e26cbcda152addb44818b47cde7f7b177315898e29b",
+        "equal": false,
+        "same_non_comment_header": true,
+        "same_payload": true,
+        "payload_sha256_in_place": "ee6bd35842d806fdf3e419f2bc7887f3c0e8b8b01d8a613382c1892d39d152be",
+        "payload_sha256_separate": "ee6bd35842d806fdf3e419f2bc7887f3c0e8b8b01d8a613382c1892d39d152be"
+      }
+    }
+  }
+}

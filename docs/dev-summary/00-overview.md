@@ -52,6 +52,7 @@
 | [38. Bridge 半径对照与 Courtyard 独立扫描](38-bridge-radius-courtyard-validation.md) | 固定几何半径扫描、双 A800 Bridge 冷跑、Courtyard 完整跑与共用官方相机的独立评分。 |
 | [39 双 A800 照片朝向并行](39-a800-overlapped-photo-upright.md) | 双场景 Worker 冷跑、固定输入的产物验证、Poisson 深度对照及合入前后的发布验证。 |
 | [40 三维重建优先改进与实验计划](40-priority-reconstruction-experiments.md) | v1.7 评议核对与六项单因素试验的输入、时间预算和验收门槛。 |
+| [41 A800 主链逐项实验](41-a800-sequential-mesh-experiments.md) | 绝对无支撑面积、单因素融合、同库 Poisson 双档复用及验收结果。 |
 
 ## 架构总图
 
