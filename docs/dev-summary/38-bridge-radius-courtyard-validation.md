@@ -100,6 +100,8 @@ Courtyard 固定官方相机后，融合点云的 2 cm 精度变化 **-3.31** �
 
 如固定点云的网格调整仍达不到质量门槛，再固定几何深度、视角门槛 1 和网格参数，只把融合最少支持像素从 3 提到 5。复查云和网格的 2 cm 精度、完整度与 F-score。融合预算较本轮最多增加 10 秒，两场景完整冷跑仍以 main 的 105% 为上限。若精度或 F-score 继续退化，或完整度收益消失，保留 main 的发布配方。
 
+后续已完成固定点云的 depth 10 对照及独立的 Worker 调度提速验证。 [第 39 篇](39-a800-overlapped-photo-upright.md)
+
 ## 复查
 
 工作区为 `bridge-a800-c01-20261201/radius-validation/`。`protocol.json` 记录预定门槛，`outputs/sweep.json` 存逐视角评分，`outputs/candidate.json` 存冻结配方。完整 Worker 调度与 15 秒采样记录于 `worker.py` 与 `run_cold.py`。跑次命令为 `python -u run_cold.py bridge new bridge-unfiltered-cold`、`python -u run_cold.py courtyard main courtyard-main` 和 `python -u run_cold.py courtyard new courtyard-unfiltered`。用后端虚拟环境运行 `score_bridge.py bridge-unfiltered-cold` 和 `score_courtyard.py`。固定官方相机的计算入口为 `calibrated.py`。三次照片 GLB 通过结构与授权下载校验，响应为 200，字节哈希与 Worker 发布记录一致。逐阶段日志、模型、评分和哈希保留在实验区。
