@@ -33,7 +33,7 @@
 | [20. 集成系统迭代](20-integrated-system.md) | 任意照片集的冻结配置、通用局部更新与网格补丁 |
 | [19. 查看器与 #28 复验](19-viewer-and-platform-holdout.md) | 父版定位、元数据回归及 固定共同射线的留出深度对照 |
 | [21. 前端工作台与本地验收](21-local-frontend-workflow.md) | 界面审查、自动质检与任务状态修复、独立 Mock 启动、浏览器验收与 Windows 临时目录复测。 |
-| [22. 多视角重建研究报告](22-reconstruction-methods-and-evidence.md) | 最新源码、算法数学、实测复核、有效性边界和优化实验设计。 |
+| [22. 多视角重建研究报告](22-reconstruction-methods-and-evidence.md) | 基于 GitHub main 的方案与效果索引、数学推导、双 A800 验证、局部更新和复现附录。 |
 | [23. 网格质量判定修复](23-mesh-quality-gates.md) | 顶部支撑防退步、零接地样本拒绝发布、Windows 本地回归。 |
 | [24. Worker 配置冻结与网格诊断恢复](24-frozen-worker-and-mesh-resume.md) | 冻结 GPU 与工具身份、恢复网格候选诊断和顶部告警、Windows Worker 回归。 |
 | [25. 独立几何质量评测](25-independent-geometry-evaluation.md) | 固定坐标下的精度、完整度和 F-score，合成真值、采样复测与本地参考核查。 |

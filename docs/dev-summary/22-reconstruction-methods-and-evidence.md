@@ -4,27 +4,32 @@
 
 | 项目 | 说明 |
 | --- | --- |
-| 研究对象 | SchoolProject 图片三维重建系统 |
-| 已合入源码基线 | GitHub `main`，`21db7bb8766fb30a3dce611b25a4d707151c787a`。含工作台、网格质量门槛、Worker 配置冻结、诊断恢复及离线独立几何评测 |
-| A800 离线实验基线 | `docs/eth3d-pipes-4050-benchmark` 的 `d2089194337bfb3b6d8863b092384d55ea81a39d`，用 COLMAP CLI 与离线网格筛选 |
-| 报告更新 | 2026 年 12 月 1 日。新增同设备 main 对照，并按 Bridge C01 原规格复跑两组完整链路 |
-| 署名 | 综设项目组。正式投稿时以经确认的成员、单位和贡献声明为准 |
+| 研究对象与署名 | SchoolProject 图片三维重建系统。署名为综设项目组，成员、单位和贡献分工待项目组确认 |
+| 源码审计版本 | 2026 年 12 月 1 日核对的 GitHub `main`，`5fa1a8344706feef85cd87a99c4879629d687560` |
+| 最新运行改动 | `17f9cc66402c94a0fa3620d280c0950d8cebc032`，将照片朝向估计提前到 GPU 估深期间。后续合入提交补充了实测与发布证据 |
+| 主要对照基线 | 合入离线评测工具的 `fbf837579a98042a81543ad9f5ac845b88b28248`，运行代码与 `21db7bb8766fb30a3dce611b25a4d707151c787a` 相同。离线几何候选源自 `d2089194337bfb3b6d8863b092384d55ea81a39d` |
 
 ## 摘要
 
-多视角摄影测量面临未观测表面的不可辨识、稠密推断耗时、局部更新坐标一致性与结果可追溯性等问题。系统使用 COLMAP 进行增量式运动恢复结构、PatchMatch 多视图立体和 Poisson 网格化，以任务冻结配置、内容校验的阶段检查点和事务发布关联输入与产物。局部更新在冻结的父坐标系内注册新照片，通过多视图深度一致性筛选补点，并以重叠叠接和接地边缘门槛发布补丁。历史双 A800 在 Bridge 与 South 的稠密阶段获得约 1.988 倍和 1.966 倍的中位加速。本地 RTX 4050 用 ETH3D Pipes 的 14 张照片和独立激光扫描进行对照。固定稀疏模型，将稠密长边由 1200 提高到 1600 px，2 cm 下共同可见区的点云完整度由 22.20% 升至 23.66%，F-score 由 34.22% 升至 36.33%，去畸变至网格耗时增加 38.92%。两组的初始光度深度在 2 cm 下达到 64.87% 和 68.75% 的完整度，几何重估与筛选使之净降 31.72 和 35.26 个百分点，同时提高预测精度。同次几何估深的逐规则对照显示，将最少一致源视角从 2 降到 1，能够恢复最多的可见覆盖，2 cm 下深度图完整度分别增加 16.44 和 16.57 个百分点。相同融合与网格参数下，放宽门槛提高了两档融合点云 F-score，固定原网格参数时，2 cm 网格 F-score 随分辨率出现相反变化。固定点云后调整 Poisson 深度并限制无输入点支撑的面，1600 px 门槛 1 网格精度由 32.97% 提高到 57.64%，F-score 从 30.38% 提高到 41.94%。随后在相同网格初始解上按法向加权支撑距离，1600 px 精度提升到 58.81%，本地筛选的中位数耗时约增加 0.10 秒。单 A800 复跑的四阶段墙钟为 343.21 秒，较 RTX 4050 的 297.11 秒多 15.5%。在同源 A800 网格上，方向感知使 2 cm 精度提高 2.51 个百分点，完整度提高 0.27 个百分点，筛选中位仅增加 0.056 秒。 与同设备的 `main` 几何链对照，离线新版墙钟由 419.37 s 降至 374.80 s，2 cm F-score 由 22.29% 提至 42.74%，精度由 65.90% 降至 59.50%。
+**目的。** 从普通多视角照片恢复可检查的三维几何与照片外观，并支持在既有模型坐标系内吸收局部补拍。主要困难包括匹配歧义、低视差和遮挡导致的深度不确定性、稠密计算开销、网格外插及局部结果的安全发布。
 
-**关键词** 多视角立体，摄影测量，增量重建，Screened Poisson，可追溯发布，质量评价
+**方法。** 系统使用 COLMAP 的 SIFT、增量式运动恢复结构、几何一致 PatchMatch、多视图融合和 Screened Poisson。项目实现量化质检、点云分位裁剪、网格支撑裁定、照片朝向与估深的 CPU/GPU 并行，以及任务配置冻结和内容校验的恢复。局部更新固定父位姿，通过新图深度一致投票和邻距门槛补点，按原父几何键和接地边缘门槛发布重叠补丁。
+
+**结果。** 双 A800、3000 px 冷跑每臂一次，Bridge 与 Courtyard 的完整 Worker 墙钟分别从 48 分 24.27 秒降至 45 分 44.73 秒（−5.49%），以及从 17 分 44.73 秒降至 15 分 32.57 秒（−12.41%）。固定网格和去畸变输入时，两场景照片 GLB 逐字节一致。Courtyard 独立冷跑的 2 cm 网格精度下降 6.26 个百分点。固定其稀疏相机和去畸变输入后，152 个深度或法向文件哈希全部匹配，2 cm 网格 F-score 变化 −0.0011 个百分点。历史局部案例在 Bridge 和 South 分别注册 3/3 与 4/4 张新图，通过门槛后分别新增 454 与 32 个点，两个场景合计三处补丁发布。离线方向感知支撑在单 A800 Pipes 同源网格上使 2 cm 精度提升 2.51 个百分点，筛选中位增加 0.056 秒，跨场景的整套几何配方未达到合入门槛。
+
+**结论。** 现行版本的增益主要来自缩短执行关键路径。固定输入对照支持朝向调度的质量非劣。局部更新的证据支持父几何保留和按门槛发布，测量覆盖与减小外插仍受采集视角和独立参考的限制。
+
+**关键词** 多视角立体，摄影测量，局部更新，Screened Poisson，异构调度，独立几何评价
 
 ## Abstract
 
-SchoolProject uses COLMAP-based structure from motion, PatchMatch stereo and screened Poisson meshing, with frozen execution settings, content-verified checkpoints and versioned publication. Local updates register new images in the fixed parent frame and publish a point cloud or an overlapping mesh patch subject to evidence and seam checks. Archived dual-GPU runs achieved median dense-stage speedups of 1.988× and 1.966× on Bridge and South. A local RTX 4050 study compared reconstructions from all 14 ETH3D Pipes images with an independent laser scan. With the sparse model fixed, increasing the dense long edge from 1200 to 1600 px improved visible-region point-cloud completeness from 22.20% to 23.66% and F-score from 34.22% to 36.33% at 2 cm. Runtime from undistortion through meshing increased by 38.92%. Initial photometric depths reached 64.87% and 68.75% completeness at the same tolerance. Geometric re-estimation and filtering reduced completeness by 31.72 and 35.26 percentage points while improving prediction precision. In a same-sweep audit, lowering the required number of consistent source views from two to one restored the most coverage of the tested changes, adding 16.44 and 16.57 percentage points at 2 cm. With the mesher fixed, the 2 cm mesh F-score changed in opposite directions at the two resolutions. On the same 1600 px fused cloud with one required source view, increasing Poisson depth and removing unsupported faces raised mesh precision from 32.97% to 57.64% and F-score from 30.38% to 41.94%. Directional support on the same Poisson output raised precision further to 58.81%, adding about 0.10 s to median filtering time. The single-A800 rerun took 343.21 s from undistortion through meshing, 15.5% longer than the archived RTX 4050 run. On the same A800 mesh and point cloud, directional support increased 2 cm precision by 2.51 percentage points and completeness by 0.27 points, adding 0.056 s to median filtering time. Against the main geometry pipeline on the same A800, the offline variant reduced wall time from 419.37 s to 374.80 s and increased the 2 cm F-score from 22.29% to 42.74%. Its 2 cm precision fell from 65.90% to 59.50%.
+**Objective.** Recover inspectable 3D geometry and photo appearance from multi-view images, and incorporate local recaptures in the parent coordinate frame. **Methods.** SchoolProject orchestrates COLMAP incremental structure from motion, geometrically consistent PatchMatch stereo, fusion, and screened Poisson meshing. It adds mesh-support checks, overlaps CPU orientation estimation with GPU stereo, and uses content-verified checkpoints. Local updates register new images against the parent model, gate new points by depth agreement and parent proximity, and check the seam of an overlapping mesh patch. **Results.** On two A800 GPUs at 3000 px, one cold run per arm reduced Worker wall time by 5.49% on Bridge and 12.41% on Courtyard. Both scenes produced byte-identical photo GLBs in fixed-input rebakes. Courtyard mesh precision at 2 cm fell by 6.26 percentage points in the independent cold run. With the same calibrated dense inputs, all 152 depth or normal files matched and the mesh F-score changed by −0.0011 percentage points. Archived local tests added 454 and 32 points on two scenes and published three patches. An offline directional filter improved 2 cm precision by 2.51 percentage points on a fixed Pipes mesh, adding 0.056 s to median filtering time on the A800. The full experimental geometry recipe did not pass cross-scene acceptance. **Conclusions.** The integrated speedup shortens the execution critical path. Geometry and visual claims depend on the sampling, alignment, and observation protocol.
 
-**Keywords** multi-view stereo, incremental reconstruction, surface reconstruction, reproducibility, uncertainty
+**Keywords** multi-view stereo, photogrammetry, local update, screened Poisson, heterogeneous scheduling, geometric evaluation
 
 ## 阅读路线
 
-[研究问题](#1-引言) · [相关工作与系统](#2-相关工作与系统概览) · [数学与实现](#3-算法与系统设计) · [实验协议](#4-实验材料与评价协议) · [结果](#5-实验结果) · [局限](#6-讨论与有效性边界) · [优化设计](#7-优化优先级与后续实验)
+[研究问题](#1-引言) · [当前方案与效果索引](#当前方案与效果索引) · [公式与代码](#3-算法与系统设计) · [实验协议](#4-实验材料与评价协议) · [结果](#5-实验结果) · [讨论](#6-讨论与有效性边界) · [可复现性](#8-可复现性资料与代码可得性) · [结论](#9-结论) · [参数附录](#附录-a-当前参数与运行条件)
 
 ## 1 引言
 
@@ -66,24 +71,31 @@ flowchart LR
 
 Vue、TypeScript 和 Three.js 负责交互和查看，FastAPI、SQLAlchemy 和文件系统持久化业务状态与产物。Redis/RQ 调度，单 Worker 串行领取任务，单个稠密任务可以使用多张 GPU。归档实测采用 SQLite WAL，PostgreSQL 属于设计支持项。[架构](../architecture.md) · [数据库](../database-design.md) · [接口](../api-contract.md) · [部署](../deployment.md)
 
-| 问题 | 当前方案 | 可核验信息 |
+### 当前方案与效果索引
+
+| 工程或测量问题 | 当前运行方案 | 已观察到的作用与证据 |
 | --- | --- | --- |
-| 坏文件与输入质量不明 | 流式校验与 SHA-256 去重，上传后自动质检 | 图片元数据、质量原因、失败重试 |
-| 匹配与稠密计算缓慢 | 自动或指定配对、CUDA MVS、可选速度画像、独立 scratch | 阶段耗时、引擎、设备索引 |
-| 离群点、薄结构缺面 | 分位过滤、Poisson 候选、点支撑和高度诊断 | 配置、候选与诊断 |
-| 模型灰面、朝向和亮度 | 照片图集与 UV 校验、正立和原色预览 | 贴图覆盖、GLB 内容、下载哈希 |
-| 局部补拍或裁剪 | 固定父相机注册、支持点筛选、重叠补丁和单独区域提取 | 选区、父哈希、增量与拒绝原因 |
-| 失败后重算或版本漂移 | 内容检查点、取消与恢复、事务发布、Windows 映射清理 | 日志、文件哈希、测试与版本 |
+| 重复、坏文件、模糊、过暗或过亮 | 流式 SHA-256、可读性检查和图像质量代理，记录待验证重叠度 | 浏览器及预检回归覆盖上传、失败重试与质检。质检阈值尚无独立敏感度实验。见 [§3.1](#31-图像质量sift-与配对) 和 §5.1 |
+| 大量图片配对及稀疏几何不稳定 | 序列或穷举配对、鲁棒几何验证、增量注册与束调整 | 历史 Bridge 100/100 张注册，稀疏平均重投影误差 1.034 px。该测量属于对应任务。见 [§3.2](#32-相机极几何与增量-sfm) 和 §5.1 |
+| 稠密深度又慢又容易产生离群观测 | GPU PatchMatch、几何筛选、CPU 融合、多卡和可选 speed 画像 | Bridge、South 历史稠密中位加速 1.988×、1.966×。Pipes 独立扫描标明严格过滤的覆盖损失。见 [§3.3](#33-稠密-mvs点云融合与提速) 与 §5.2、§5.9–5.11 |
+| Poisson 外插与真实薄片被裁掉 | 逐轴分位裁剪、Screened Poisson、支撑代理选 trim 和顶部告警 | 固定 Bridge 云上，trim 9 增加上部近点像素也增加离点距离。支撑与告警有反例回归。见 [§3.4](#34-poisson-表面裁剪和支撑度) 与 §5.3 |
+| 贴图错配与朝向难读，CPU 朝向增加等待 | GLB 纹理和几何校验、Manhattan-world 方向估计、与 GPU 估深并行 | 固定输入照片 GLB 哈希一致。两场景墙钟节省 5.49%／12.41%，独立冷跑质量及控制对照见 [§5.18](#518-混合使用-cpu-与-gpu-的照片朝向调度) |
+| 加照片后需要完整更新或只处理局部 | 全量后继版本、区域提取、父系注册 D1、深度投票 D2 | 全量路径保留父版；D1–D2 在 Bridge／South 追加 454／32 点，父顶点记录保持。见 §3.6–3.7、§5.1 和 §5.4 |
+| 网格补丁的缝隙、悬空边、改动范围与着色 | D3 重叠拼接和接地缝宽门槛，D4 近邻顶点色 | 两场景三处发版，South 中央区仍有较大的悬空边缘代理距离。见 §3.8 和 §5.5 |
+| 恢复跑错配置、过早发布或产物错链 | 冻结运行身份、哈希检查点、状态条件与数据库事务 | 合入前验证 0.66 s 取消退出和四个检查点复用，合入后真实照片 GLB 下载核对哈希。见 §3.9、§5.18 |
+| 深度覆盖与网格外插的因果归因 | 仓库提供独立扫描双向评分、同输入消融和离线方向筛选工具 | Pipes 记录低开销精度收益。Bridge 容差和 Courtyard 独立扫描阻止了整套配方进入 Worker。见 §3.10、§5.6–5.17 |
 
 ## 3 算法与系统设计
 
 ### 3.1 图像质量、SIFT 与配对
 
-上传时流式计算 SHA-256，校验文件可读性，保存像素尺寸、有限 EXIF 和缩略图。质检将长边超过 1200 px 的灰度图等比缩小后计算统计。以 $\operatorname{Var}(\nabla^2 I)<60$ 提示模糊，以亮度均值低于 25 或高于 230 提示曝光风险，原图宽低于 640 或高低于 480 提示分辨率不足。拉普拉斯是二阶差分，模糊会削弱高频，低纹理也可产生同样的低响应。提交时冻结质量摘要与源文件，重叠度需等配准核实。[照片服务](../../backend/app/services/image_service.py) · [预检](../../backend/app/services/job_service.py) · [项目页](../../frontend/src/views/projects/ProjectDetailView.vue)
+上传时流式计算 SHA-256，校验文件可读性，保存像素尺寸、有限 EXIF 和缩略图。质检将长边超过 1200 px 的灰度图等比缩小后计算统计。以 $\operatorname{Var}(\nabla^2 I)<60$ 提示模糊，以亮度均值低于 25 或高于 230 提示曝光风险，原图宽低于 640 px 或高度低于 480 px 提示分辨率不足。拉普拉斯是二阶差分，模糊会削弱高频，低纹理也可产生同样的低响应。提交时冻结质量摘要与源文件，重叠度需等配准核实。[照片服务](../../backend/app/services/image_service.py) · [预检](../../backend/app/services/job_service.py) · [项目页](../../frontend/src/views/projects/ProjectDetailView.vue)
 
 SIFT 在 $L(x,y,\sigma)=G_\sigma*I$ 中计算相邻尺度之差 $D=L(k\sigma)-L(\sigma)$，有近似 $D\approx(k-1)\sigma^2\nabla^2 L$。局部极值确定位置与尺度，梯度确定主方向，归一化方向直方图常由 $4\times4$ 小格、每格 8 个方向产生 128 维描述子。距离比值和几何校验有助于剔除歧义，[1,2] 仍要求足够纹理与可靠基线。
 
-`auto` 提取文件名最后一串数字。至少 6 张且数值互异、连续时选择 sequential，其余用 exhaustive。穷举最多 $N(N-1)/2$ 对，固定 $k$ 个近邻的顺序配对主体约 $O(Nk)$。编号连续只提供顺序线索，多相机、重命名和回环会削弱其可靠性。实际匹配参数及排序以调用的 COLMAP 为准。[预设](../../backend/app/reconstruction/profiles.py) · [CLI 适配](../../backend/app/reconstruction/adapter.py)
+`auto` 提取文件名最后一串数字。至少 6 张且数值互异、连续时选择 sequential，其余用 exhaustive。穷举最多 $N(N-1)/2$ 对，固定 $k$ 个近邻的顺序配对主体约 $O(Nk)$。编号连续只提供顺序线索，多相机、重命名和回环会削弱其可靠性。当前顺序匹配显式传入邻域 10 并启用二次间隔配对。连续编号可能把同一重复立面连成大量局部边，也可能遗漏物理上相邻但编号相距远的回环。[预设](../../backend/app/reconstruction/profiles.py) · [CLI 适配](../../backend/app/reconstruction/adapter.py)
+
+**配对与几何验证。** 若最近和次近描述子距离为 $d_1,d_2$，比值 $d_1/d_2$ 接近 1 表示两个候选难区分。随后可用随机采样一致性估计双视图模型。若匹配内点率为 $w$，一次取 $m$ 个独立样本，则重复 $k$ 次至少得到一次纯内点样本的概率约为 $1-(1-w^m)^k$。重复纹理会同时降低 $w$、增加计算量并产生看似一致的错误结构。项目选择配对图和特征上限，匹配、随机采样与几何验证由上游执行。若真实重叠对应的图分量不连通，增加某张图的特征数也无法单独连接分量 [1,2]。
 
 | 预设 | SIFT 特征上限 | Poisson depth | 其他参数 |
 | --- | ---: | ---: | --- |
@@ -107,6 +119,10 @@ $\Omega$ 是观测集合，$\rho$ 是鲁棒损失的通用写法。一个残差�
 
 平行双目中深度 $Z=fB/d$，基线 $B$、焦距 $f$、视差 $d$。有 $\lvert\delta Z\rvert\approx Z^2\lvert\delta d\rvert/(fB)$。远处、窄基线、低纹理时，小像素误差可产生较大深度误差；提高分辨率仍须有足够视角和有效纹理。
 
+**三角化与规范自由度。** 对已标定的投影矩阵 $P_i=K_i[R_i\mid t_i]$，齐次三维点 $X_h$ 满足 $\tilde x_i\times P_i X_h=0$。通常用两条独立线性方程堆叠得到 $A X_h=0$，用最小奇异值方向求初值，再检查正深度、三角化角和重投影残差。纯旋转时 $t=0$，同相机中心的射线无法把匹配点定位到唯一深度。以全局相似变换 $X'_j=sQX_j+a$ 重参数化后，取 $R'_i=R_iQ^\top$、$t'_i=st_i-R_i Q^\top a$，则 $R'_i X'_j+t'_i=s(R_iX_j+t_i)$，像素不变。任意向上和米制尺度都需要额外参考。
+
+束调整线性化后，以相机和点的增量分别组成 $\delta_c,\delta_p$。若带阻尼的正规方程分块为 $H_{cc},H_{cp},H_{pc},H_{pp}$，可先消去可逆的点块，求解 $(H_{cc}-H_{cp}H_{pp}^{-1}H_{pc})\delta_c=b_c-H_{cp}H_{pp}^{-1}b_p$，再回代。这说明初始位姿、相机之间的连通性与小三角化角会影响最终解。实际引擎输入为 `SIMPLE_RADIAL` 及 COLMAP mapper 的默认优化过程，仓库没有在该路径指定新的束调整损失或求解器。 [相机和 mapper 调用](../../backend/app/reconstruction/adapter.py)
+
 ### 3.3 稠密 MVS、点云融合与提速
 
 去畸变后，PatchMatch 为参考像素分配深度与法向。若局部平面 $n^\top X=d_p$，目标相机 $X'=RX+t$，则像块可用 $K'(R+t n^\top/d_p)K^{-1}$ 扭到目标视图。比较图像块的光度相似性，例如 $1-\mathrm{NCC}$，邻域传播复用邻近像素的好假设，随机扰动搜索局部新解。COLMAP 的 MVS 同时建模视图可信度与几何一致性 [4,5]。仓库以 CLI 启用几何一致性，内部代价和调度以归档二进制为准 [11]。
@@ -114,6 +130,20 @@ $\Omega$ 是观测集合，$\rho$ 是鲁棒损失的通用写法。一个残差�
 COLMAP 3.13 先计算未做末端筛选的光度深度与法向，再用其初始化几何一轮。几何一致性项比较候选深度跨视图投影及回投的位置差，参与深度和法向的迭代选择。末次扫描按光度相似性、三角化角度、几何误差和一致源视图数筛除弱支持的像素。两份深度图之间因此同时存在像素有效性和深度值的变化。 [两轮估深流程](https://github.com/colmap/colmap/blob/3.13.0/src/colmap/mvs/patch_match.cc#L151-L181) · [几何代价与筛选](https://github.com/colmap/colmap/blob/3.13.0/src/colmap/mvs/patch_match_cuda.cu)
 
 融合将可用深度反投影为世界点，跨视图核对重投影、深度及法向。较少迭代缩短搜索，也可能漏掉难收敛区域。固定纵横比时 3000 对 2000 px 的像素数量约为 2.25 倍，GPU 耗时还受有效区域、源视图数、迭代、缓存与 I/O 影响。融合的线程收益受内存带宽与调度影响，16 线程在特定数据中有效。若可加速阶段占单卡总时间 $p$、阶段加速 $s$，则整体近似 $1/[(1-p)+p/s]$。因此稠密近两倍与整体耗时的改善应分别报告。[重建管线](../../backend/app/reconstruction/pipeline.py) · [冷跑](20-integrated-system.md)
+
+**光度代价为什么要归一化。** 设参考像块向量 $a$，将源视角按候选平面扭回参考图得到 $b$。普通 NCC 为
+
+$$
+\operatorname{NCC}(a,b)
+=\frac{\sum_k(a_k-\bar a)(b_k-\bar b)}
+{\sqrt{\sum_k (a_k-\bar a)^2\ \sum_k (b_k-\bar b)^2}}.
+$$
+
+若 $b'=\alpha b+\beta$ 且 $\alpha>0$，相关系数不变，因而能抵消局部的线性亮度和对比度变化。分母很小时，均匀面缺少辨别力。不同候选平面可能具有相近代价，非线性反光和遮挡也会破坏相似性。式子展示基本机制，COLMAP 的实际视图选择与像块权重见 [5]。对通过一致性检查的融合样本，逐坐标中值可看作最小化逐坐标绝对偏差之和，对零星异常值更稳健。若多视角共同落在错误表面，中值仍会偏移。
+
+**计算一个几何误差的过程。** 记去畸变像素齐次向量为 $\tilde x=(u,v,1)^\top$，参考相机中假设深度为 $z$。利用 $X_i=zK_i^{-1}\tilde x$ 反投影，再用 $x_j=\pi_j(T_{j\leftarrow i}X_i)$ 投到源图。若源图深度为 $D_j(x_j)$，由它反投影并变换回参考图得到新的像素 $x'_i$，往返偏差取 $\|x'_i-x_i\|_2$。低往返偏差表明两个深度解释相互一致，重复结构可能给出共同偏离真实表面的解释。PatchMatch 可以在光度好、往返差的候选与略差光度但几何更一致的候选间作选择，末次阈值筛选则直接改变有效像素集合 [5,11]。
+
+**两个不同的支持门槛。** `PatchMatchStereo.filter_min_num_consistent` 统计单个参考像素获得的一致**源视图**。上游 COLMAP 3.13.0 的默认值为 2，末端还检查 NCC ≥0.1、三角化角 ≥3°、往返误差 ≤1 px。几何代价中则使用 0.3 权重与 3 px 截断。融合在相邻视图中扩展一致观测，检查重投影距离、相对深度差 $\lvert z_{\rm projected}-z_{\rm measured}\rvert/z_{\rm measured}$ 和法向夹角。上游融合默认上限为 2 px、1% 和 10°，至少累积 **5 个像素观测**才输出一个三维点，使用坐标分量中值聚合位置。主链显式指定几何一致性、迭代数、分辨率、GPU 和融合线程，其余继承运行二进制默认。第 5.15–5.17 节的门槛 1 与最少融合像素 3 属于离线候选。D2 另有一条仅针对新图的 1.2% 深度投票规则。 [3.13.0 估深默认值](https://github.com/colmap/colmap/blob/3.13.0/src/colmap/mvs/patch_match_options.h) · [3.13.0 融合默认值](https://github.com/colmap/colmap/blob/3.13.0/src/colmap/mvs/fusion.h) · [融合实现](https://github.com/colmap/colmap/blob/3.13.0/src/colmap/mvs/fusion.cc)
 
 ### 3.4 Poisson 表面、裁剪和支撑度
 
@@ -139,14 +169,63 @@ $F_s$ 至多抽样 200,000 面，$r$ 有数值下限。结果按面计数。将�
 
 顶部诊断另有定义。若已有可靠上方向 $\hat u$，最高相机中心在 $h_{\max}-0.2(h_{\max}-h_{\min})$ 以下便给出提示，$h$ 为点云沿上方向高度。缺少可用上方向或相机位姿时，阶段诊断标为不可判定。该代理只考虑高度，独立射线可见性在第 5.6 节另行评测。R01 历史实验用上部 15% 高度及二维投影。 [网格诊断源码](../../backend/app/reconstruction/mesh_quality.py) · [顶部实验](15-bridge-roof-audit.md)
 
+**从连续模型到离散解。** 令 $\chi=\sum_j a_j\phi_j$，其中 $\phi_j$ 为八叉树上的局部基函数。取任一测试函数 $\phi_i$ 对能量变分，得到系统
+
+$$
+\begin{aligned}
+(A+\lambda B)a &= b+\lambda c\,g,\\
+A_{ij}&=\int_\Omega \nabla\phi_i\cdot\nabla\phi_j\,dx,
+& B_{ij}&=\sum_k w_k\phi_i(p_k)\phi_j(p_k),\\
+b_i&=\int_\Omega V\cdot\nabla\phi_i\,dx,
+& g_i&=\sum_k w_k\phi_i(p_k).
+\end{aligned}
+$$
+
+$A$ 约束梯度，$B$ 在样本附近拉回等值面。稀疏处少有插值约束，求解器可以跨空区平滑续接。厚度接近单元尺度的薄结构也会随更粗的深度上限合并或消失。若求解立方体边长为 $L$，深度 $d$ 的最细尺度量级为 $L/2^d$，八叉树自适应分配单元。远端离群点可能拉大 $L$，所以相同 depth 对局部细节的实际分辨率仍会变。trim 按密度信号裁去部分等值面。运行版适配器传 depth、trim 和 4 线程，COLMAP 3.13.0 的 `point_weight` 默认为 1。基于试验记录，标准／speed 画像仍使用 depth **10**。 [Poisson 实现参数](https://github.com/colmap/colmap/blob/3.13.0/src/colmap/mvs/meshing.h)
+
+若候选的 $s'$ 高于 $s$，则无支撑比例之差为 $(1-s')-(1-s)=s-s'<0$。因此现行的「增加至多 3 个百分点」在整体支撑严格提高时自动满足。三角面数量与面积可能同时变化，单一比例也可能掩盖绝对无支撑面积增加。若 Python 质量诊断失败，Worker 保留可用网格并记录不可判定的原因。若 Poisson 本身失败，主链回退到可用点云。 [候选裁定与回退](../../backend/app/reconstruction/pipeline.py)
+
 ### 3.5 贴图、坐标朝向与颜色
 
-图像投影可给网格表面建立 UV，三角形内部用重心坐标插值，浏览器渲染实施透视校正。视图选择需要权衡可见性、正视程度、分辨率与跨图曝光。文献 [7] 说明这类能量优化。代码调用上游 `mesh_texturer`，仓库没有自行实现该文献的标签优化。
+图像投影可给网格表面建立 UV，三角形内部用重心坐标插值，浏览器渲染实施透视校正。视图选择需要权衡可见性、正视程度、分辨率与跨图曝光。文献 [7] 说明这类能量优化。当前上游的 `mesh_texturer` 依据投影面积、视线与面法向夹角等选择照片，并烘焙图集和逐面 UV。相同距离下斜视会缩小投影面积。对小平面片，投影面积量级随 $f^2|n\cdot v|/Z^2$ 变化，其中 $v$ 为单位视线方向，$Z$ 为相机深度。项目负责调用、校验与封装。 [COLMAP 贴图说明](https://colmap.github.io/faq.html#surface-mesh-reconstruction)
 
-历史用 CUDA COLMAP 3.13.0 重建、CPU COLMAP 4.2.1 贴图。当前贴图路径可按 0.5、0.25、0.125 档尝试，限制 PNG 图集单边 8192，校验纹理和 UV、贴图前后的三角形坐标及绕序。覆盖率为有纹理面数除以总面数，导出时依据 UV 判定，未贴图面采用独立灰色材质。失败可回退为其他可用产物并记录状态。朝向估计包括相机图像向上方向 $R_i^\top(0,-1,0)^\top$ 的一致性以及上游方向对齐器。可靠时用刚性变换 $X'=R_{\rm up}(X-c)$ 做正立，几何距离在浮点误差之外保持。该估计无法替代外部重力和尺度参考。[贴图器](../../backend/app/reconstruction/texturer.py) · [导出](../../backend/app/reconstruction/photo_export.py) · [朝向](../../backend/app/reconstruction/orientation.py)
+历史用 CUDA COLMAP 3.13.0 重建、CPU COLMAP 4.2.1 贴图。当前贴图路径固定 8 线程和 4 px 图块边距。图集过大时按 0.5、0.25、0.125 的顺序从所选起始档向下重试，限制 PNG 图集单边 8192 px，校验纹理和 UV、贴图前后的三角形坐标及绕序。覆盖率为有纹理面数除以总面数，导出时依据 UV 判定。三角面三个顶点的 UV 全为零时，导出按未贴图处理并使用独立灰色材质。失败可回退为其他可用产物并记录状态。朝向估计包括相机图像向上方向 $R_i^\top(0,-1,0)^\top$ 的一致性以及上游方向对齐器。可靠时用刚性变换 $X'=R_{\rm up}(X-c)$ 做正立，几何距离在浮点误差之外保持。该估计无法替代外部重力和尺度参考。[贴图器](../../backend/app/reconstruction/texturer.py) · [导出](../../backend/app/reconstruction/photo_export.py) · [朝向](../../backend/app/reconstruction/orientation.py)
 
 glTF 纹理 RGB 用 sRGB 编码，颜色运算在线性域 [8]。原色模式对带照片纹理材质使用不受场景灯光影响的材质，曝光乘以 $2^{EV}$。+0.2 EV 约乘 1.15，屏幕效果还有色彩转换与夹限。当前 UI 以实际 GLB 的嵌入纹理资产与 UV 为主要开关依据，保留旧记录阶段字段的回退。可用性判定为资产级近似，不能据此获得每个面的照片支持或清晰度。观看模式不会改变下载文件。“更亮”是用户观感证据。[资产检查](../../backend/app/reconstruction/glb_assets.py) · [查看器](../../frontend/src/three/ModelViewer.vue) · [实验版本](../版本管理.md)
 
+
+**消失点与相机方向。** 在去畸变图像中，世界内平行于 $d$ 的直线在射影平面上相交于 $v_i\sim K_iR_i d$，相机平移项在取无限远点时消失。两条图像线 $\ell_1,\ell_2$ 可给出候选消失点 $\ell_1\times\ell_2$。COLMAP 4.2.1 以线段和 RANSAC 求各视图消失方向，再将 $K_i^{-1}v_i$ 通过 $R_i^\top$ 转回世界系，聚合多视图共识轴。建筑中的平行墙角等提供方向证据，近水平线与拍摄滚转分布、非直交场景会影响估计。 [Manhattan-world 假设，12](https://proceedings.neurips.cc/paper/2000/hash/90e1357833654983612fb05e3ec9148c-Abstract.html) · [4.2.1 实现](https://github.com/colmap/colmap/blob/4.2.1/src/colmap/estimators/coordinate_frame.cc)
+
+项目先对 $u_i=R_i^\top(0,-1,0)^\top$ 作分量中值并归一化。要求可解析方向达到至少 3 个且达到已注册数 80%，中值向量范数至少 0.5，且至少 80% 的有效方向与中值夹角不超过 35°。该方向用于顶部高度诊断，并为照片的消失点轴消除 $\pm$ 歧义。照片导出进一步要求下向轴与提示方向在忽略正负号时的夹角不超过 30°。单图至少 10 条竖直内点才纳入，支持轴在忽略正负号时须在 15°内，支持数量至少为 $\max(3,0.30N,0.75N_{\rm valid})$。不支持、日志格式不符或 180 s 超时时，保留原朝向 `native_manual`。贴图本身失败时保留基础导出并记录原因。两个方向估计共同使用图像证据，各自用途不同。 [相机方向守卫](../../backend/app/reconstruction/orientation.py) · [拍摄线段方向守卫](../../backend/app/reconstruction/texturer.py)
+
+令 $\hat u$ 为最终上方向，$f$ 为原生 $+Z$ 在 $\hat u^\perp$ 上的单位投影，退化时改用 $+X$ 投影。旋转矩阵的三行为 $(\hat u\times f)^\top,\hat u^\top,f^\top$，有 $R_{\rm up}\hat u=e_y$、$R_{\rm up}^\top R_{\rm up}=I$。所以正立保持任意两顶点之间的欧氏距离和面积，GLB 中的坐标和法向则随刚体变换改变。照片 GLB 的中心 $c$ 取原生网格包围盒中心，局部更新用 $X=R_{\rm up}^\top X'+c$ 回到父原生系。 [变换与导出](../../backend/app/reconstruction/photo_export.py)
+
+### 3.5.1 最新版的 CPU/GPU 关键路径
+
+去畸变工作区一旦就绪，就能同时启动 CPU 方向估计 $U$ 与 GPU PatchMatch $D$。融合 $F$、网格 $M$ 和贴图 $B$ 仍依次消费稠密结果。照片 GLB 打包 $G$ 是汇合点，需要贴图和方向结果或其回退。设去畸变前后固定开销之和为 $T_0$，令 $W=D+F+M+B$，忽略竞争及调度开销时
+
+$$
+T_{\rm serial}=T_0+W+U+G,\qquad
+T_{\rm overlap}=T_0+\max(W,U)+G,\qquad
+\Delta T=\min(W,U).
+$$
+
+该式描述可隐藏的等待时间。实际受 CPU 线程、内存、I/O 竞争和重新估计相机导致的阶段波动影响，墙钟差由实测给出。研发分支的改动没有改变 $D,F,M,B$ 的数学目标和参数。固定输入验证用于控制运行时互扰。图中检查点命中时可跳过可复用计算。
+
+```mermaid
+flowchart LR
+    A["去畸变工作区"] --> D["GPU PatchMatch"]
+    A --> U["CPU 朝向估计或回退"]
+    D --> F["融合与网格"]
+    F --> B["照片贴图"]
+    U --> E["照片 GLB 打包"]
+    B --> E
+    E --> P["导出及版本登记"]
+```
+
+**图 2　最新 Worker 的照片导出依赖。** 方向估计读取已有相机和去畸变照片，写入独立临时目录。其结果不写回几何工作区。
+
+当前实现仅在稠密主链、启用网格、已有可信拍摄方向且配置的贴图工具内容与冻结身份匹配时提前启动。有贴图阶段清单时先走正常贴图复用路径，校验失败且须重算时可在贴图后执行原有方向估计。Worker 用一个执行线程调用 CPU 子进程。退出时先通知取消，再等待该线程结束，最后删除临时目录。照片导出前重新核对贴图工具 SHA-256，匹配才接收提前结果。取消与朝向超时分别处理，前者结束任务，后者允许输出原坐标照片 GLB。 [启动、汇合和清理](../../backend/app/reconstruction/pipeline.py) · [生命周期实现](../../backend/app/reconstruction/texturer.py)
 
 ### 3.6 追加全量重建、区域提取与通用局部更新
 
@@ -190,6 +269,8 @@ $$
 
 D4 对补丁顶点取局部融合点云最近 RGB，距离阈值为局部中位点间距的 2.5 倍且有下限。无覆盖顶点置为中性灰，父侧保留其材质路径。该补丁采用顶点色插值，目前没有为补丁重做照片图集，也没有颜色接缝的全局优化。[局部网格实现与不变量](../../backend/app/reconstruction/local_mesh_patch.py) · [发布门槛](../集成系统验收标准.md)
 
+以 $F_p,F_s$ 表示父面与裁入的补丁面集合，$F_{\rm replace}$ 为通过接地与边缘缓冲的核心父面。实际拼接构造 $F_{\rm out}=(F_p\setminus F_{\rm replace})\sqcup F_s$，拼接后的补丁顶点索引统一加上保留父顶点数，两个分量保有各自索引。索引层面的边守卫只检查无向边 $(\min(a,b),\max(a,b))$ 的入射次数。几何上重叠或相交的父补丁三角面可以各有合法索引，从而同时通过检查。悬空边缘单独计量并披露，接地缝宽门槛仅作用于接地样本。这解释了为何归档 South 中央区可以通过发布，同时存在较大的悬空距离。
+
 ### 3.9 工程可靠性与工作台
 
 配对、预设、输入清单及核心数值参数在提交时解析并记录。文件内容用 $H(f)=\mathrm{SHA256}(f)$ 标识。阶段清单记录参数哈希、输入和上游指纹，以及产物大小与哈希。等价的判定可以写作 $H_i=H(\theta_i,\ H(\mathcal I),\ H_{\operatorname{pred}(i)},\ \{H(f)\})$，其中具体 JSON 格式、时间字段排除和必需文件规则依实现。原子替换清单用于防止半写入成为有效检查点。恢复时逐阶段复验，输入变化时拒绝把旧阶段直接套到新任务。并发和取消依赖状态条件更新、执行锁、子进程处理与发布事务。模型、后继版本和成功状态一同登记。文件系统与数据库各有提交边界，DB 发布保护不保证工作区永无孤立文件。[检查点](../../backend/app/reconstruction/manifest.py) · [任务服务](../../backend/app/services/job_service.py) · [发布 Worker](../../backend/app/workers/jobs.py) · [版本服务](../../backend/app/services/model_service.py)
@@ -197,6 +278,19 @@ D4 对补丁顶点取局部融合点云最近 RGB，距离阈值为局部中位�
 新任务在提交时冻结 GPU 开关、进程内 GPU 索引、COLMAP 与可选贴图工具的绝对路径及 SHA-256。Worker 以冻结值构造命令，将实际引擎身份写入阶段指纹和发布清单。主引擎缺失或被替换时拒绝执行，已知不可见的 GPU 索引在全量 GPU 任务开始前被拒绝。可选贴图工具失效时保留基础模型并记录原因。旧任务仅对当时缺失的字段使用历史回退。命中有效 MESHING 检查点时，从同一份校验清单恢复候选诊断及顶部告警，旧检查点缺少诊断时记为不可判定。 [Worker 调用](../../backend/app/workers/jobs.py) · [阶段恢复](../../backend/app/reconstruction/pipeline.py) · [冻结与恢复回归](24-frozen-worker-and-mesh-resume.md)
 
 最新 Web 工作台重做登录、照片质检、阶段轮询、恢复、成果跳转与质量提示。新版 Windows 清理为 PLY 映射明确限定作用域，先释放文件再删目录或原子重命名。前端进度按阶段权重汇报，恢复后重新跟踪任务。工程改版的效应可由自动化与交互测试核验，几何质量需用独立协议评价。[本地工作台与清理复测](21-local-frontend-workflow.md)
+
+检查点只有在阶段和清单版本匹配、参数与输入及上游指纹一致、所有登记文件大小和 SHA-256 一致，且所需文件齐全时才可复用。JSON 写入同目录临时文件，刷新后以 `os.replace` 原子替换。发布时以任务 ID、`RUNNING`、同一执行开始时间及尚无取消标记为条件更新状态，随后在同一 DB 事务登记模型、版本与成功结果。若条件更新影响行数为 0，结束发布。这个并发控制将取消和发布竞争收敛到一次原子状态选择。授权下载仍从已登记产物取文件，文件大小与哈希用于端到端核验。 [清单实现](../../backend/app/reconstruction/manifest.py) · [发布事务](../../backend/app/workers/jobs.py)
+
+### 3.10 离线几何候选及其数学假设
+
+离线脚本 `point_supported_mesh.py` 读取同源的点云 $P$ 和 Poisson 网格，给每个采样位置 $x$ 找欧氏最近点 $p_\ast$。对去重后的点集，由第八个其他近邻距离估计局部点间距，裁到全云该统计的 90% 分位，得到 $h(p_\ast)$。令 $a=x-p_\ast$、$n_\ast$ 为单位法向，则筛选量为
+
+$$
+r_w(x)=\frac{\sqrt{\|a\|_2^2+(w^2-1)(n_\ast^\top a)^2}}{h(p_\ast)}
+=\frac{\sqrt{\|a_{\rm tangent}\|_2^2+w^2\|a_{\rm normal}\|_2^2}}{h(p_\ast)}.
+$$
+
+每面共检查三顶点、三边中点与质心，取七个 $r_w$ 的最大值。共同顶点和边只计算一次。$w=1$ 得欧氏支撑，$w>1$ 加重对离开局部切平面的惩罚。Pipes 对照使用 $(w,r_{\max})=(1,1.75)$ 和 $(3,2.65)$。因此实测比较的是两组预设的合成效果。因为最近点先按欧氏距离选出，加权结果是对该匹配的检验。零法向不会施加方向惩罚。分母受到局部密度与全云分位限制，稀疏而正确的真实表面可能被拒绝。该步骤在标准 Worker 主链外运行，本篇将其参数与效果作为离线实验报告。 [离线实现](../../scripts/point_supported_mesh.py) · [同源实验](34-eth3d-pipes-fast-mesh-refinement.md) · [A800 跨场景验证](38-bridge-radius-courtyard-validation.md)
 
 ## 4 实验材料与评价协议
 
@@ -209,11 +303,14 @@ D4 对补丁顶点取局部融合点云最近 RGB，距离阈值为局部中位�
 | 历史固定点云和局部更新 | 同一 C01 过滤云 trim 消融；Bridge 固定父工件；South 36 主图和追加的 4 张新图 | 裁剪影响、父系注册、点云与网格发布 |
 | 历史留出评分 | Bridge #28 的稠密训练之外的 5 张照片参与留出深度构造，其中 2 张为核心报告视角。共享稀疏标定 | 局部覆盖和深度代理差异 |
 | 历史真实浏览器 | 候选站由较早的 `b5b70db` 提供前端，真实 South 36 张 + 4 张补照片 | 真实主链路、区域裁剪、局部提交与无增量拒绝 |
-| 当前本机复核 | Windows 源码、自动化测试、归档 JSON 算术复核 | 当前实现与回归状态、历史数字可重算性 |
+| 源码复核 | 历史 Windows 交互证据与当前 Ubuntu 代码树的后端回归，归档 JSON 复算 | 当前实现与回归状态、历史数字可重算性 |
 | 本地 Pipes 扫描对照 | 14 张 ETH3D 去畸变照片，RTX 4050 Laptop GPU、CUDA COLMAP 3.13.0，独立激光扫描及官方深度。固定稀疏模型，对比 1200 与 1600 px 下的光度及几何深度图、融合点云和网格 | 分辨率与计算成本的取舍，以及共同可见区内各阶段的覆盖缺失和误差 |
 | 集群单 A800 Pipes 复跑 | 同 14 张照片和 1600 px，Linux CUDA COLMAP 3.13.0，新稀疏模型及相机对齐。原版一致性图生成同次门槛 1／2，固定门槛 1 点云及 Poisson 输出比较支撑筛选 | 设备和软件的实测墙钟差，同源筛选的质量与开销，以及深度、融合、网格的覆盖变化 |
+| 最新并行版全链路 | Bridge 100 张、Courtyard 38 张，原片独立重建，双 A800，3000 px，speed 参数，每臂单次 | 对比完整 Worker 墙钟，同时观察端到端几何与外观的实际变化 |
+| 最新并行版固定输入 | 两场景冻结网格与去畸变工作区重烘焙；Courtyard 另冻结相机、图像与视角列表重算稠密阶段 | 通过产物哈希和同扫描评分控制稀疏位姿变化，检验调度影响 |
+| 合入前后 Worker 冒烟 | Courtyard 38 张，双 A800，1200 px，隔离 SQLite 与 ASGI 下载 | 取消、恢复、朝向超时以及真实发布和下载校验 |
 
-Bridge 归档前 100 张原始图像为 6048×4032，输入约 920.6 MB（十进制）。South 40 张见官方例子，历史还使用了 36+4 的派生协议。两者与 Pipes 的样本、分辨率、模型和设备分别记录。Pipes 走本地 COLMAP CLI，当前应用的发布和恢复另由本地回归核验。集群运行版本以各服务器的运行清单为准。 [环境记录](../environment-report.md) · [输入哈希](../phase2-evidence/bridge100.sha256) · [浏览器清单](../integrated-acceptance-evidence/browser-e2e/manifest.json) · [Pipes 实跑](26-eth3d-pipes-4050.md)
+Bridge 归档前 100 张原始图像为 6048×4032，输入约 920.6 MB（十进制）。South 40 张见官方例子，历史还使用了 36+4 的派生协议。两者与 Pipes 的样本、分辨率、模型和设备分别记录。Pipes 采用离线 COLMAP CLI 和项目评测脚本。Worker 的取消、恢复和真实发布另有隔离运行证据。集群运行版本以各服务器的运行清单为准。 [环境记录](../environment-report.md) · [输入哈希](../phase2-evidence/bridge100.sha256) · [浏览器清单](../integrated-acceptance-evidence/browser-e2e/manifest.json) · [Pipes 实跑](26-eth3d-pipes-4050.md)
 
 ### 4.2 指标及统计约定
 
@@ -232,6 +329,20 @@ Bridge 归档前 100 张原始图像为 6048×4032，输入约 920.6 MB（十进
 统一源视角对照用同一名单中的 12 张照片，图像长边 1000 px，点半径 2 px、支撑膨胀核 5 px。R01 第 5.3 节是相同点云的另一投影口径，不混入真实源相机的覆盖对比。时间按正确设备臂汇总，South 初始单卡臂受到残留双卡 Worker 污染，替换为净化记录。C00/C01 未重复，缺少用于置信区间或分项因果估计的样本。结果中的百分比、百分点和倍数按各自量纲解释。[对照协议](14-combined-cold-run.md) · [投影评估脚本](../../scripts/quality_view_check.py) · [留出评分](../../scripts/e7_platform_holdout.py)
 
 
+### 4.3 米制对齐、可见参考和误差归因
+
+对同名重建相机中心 $C_i$ 与官方相机中心 $C_i^\ast$ 求正尺度的三维相似变换
+
+$$
+(s,R,t)=\arg\min_{s>0,R\in SO(3),t}\sum_i \|s R C_i+t-C_i^\ast\|_2^2.
+$$
+
+将两组中心去均值，对互协方差作 SVD，修正旋转行列式以排除镜像。尺度由中心化后的方差与匹配方向的协方差求出，最后以 $t=\bar C^\ast-sR\bar C$ 恢复平移 [13]。先用相机确定对齐，再把同一矩阵用于该重建的深度回投、融合云和网格。固定相机的多候选协议直接共用一份变换。独立冷跑各自对齐，报告中心残差。残差与 2 cm 同量级时，严格分数同时反映几何估计与视角对齐，并需要固定输入对照帮助归因。
+
+在有官方参考深度的 Pipes 协议，对扫描点在输入相机中的正深度、画面范围和参考深度一致性做检查。至少两张图满足 $3\times3$ 邻域内深度差不超过指定阈值后，纳入共同可见分母。其主口径为 2 cm，对应 11,372,580 点。Courtyard 采用固定可见扫描区域，共 34,453,015 点，所有比较臂沿用同一参考集合。项目评分使用 2／5／10 cm 阈值，按采样网格与扫描点的双向最近距离计算，具体定义见 §7.2。网格按面积选三角形并在面内均匀采样，距离受采样密度、遮挡和对齐影响。可见区域覆盖与预测离真值的程度分别保留分母。此口径参考 ETH3D 指标，所得数值对应项目自己的掩膜和采样。 [可见性程序](../../scripts/evaluate_eth3d_visibility.py) · [几何评分](../../scripts/evaluate_geometry.py) · [ETH3D 评测论文，9](https://openaccess.thecvf.com/content_cvpr_2017/html/Schops_A_Multi-View_Stereo_CVPR_2017_paper.html)
+
+将参考命中集合写成 $H_\epsilon(X)=\{g\in G:d(g,X)\le\epsilon\}$。相邻阶段 $X\to Y$ 分别报告 $H_\epsilon(X)\setminus H_\epsilon(Y)$ 和 $H_\epsilon(Y)\setminus H_\epsilon(X)$。这样可区分「上游已失去的区域」和「融合或网格环节新丢失的区域」。同一阶段的相反方向误差可帮助区分覆盖不足和外插。集合计数衡量在给定容差下是否命中，过阈值会把几何偏移与实际缺面一同计为未命中。
+
 ## 5 实验结果
 
 ### 5.1 真实全链路与本地回归
@@ -240,8 +351,8 @@ Bridge 归档前 100 张原始图像为 6048×4032，输入约 920.6 MB（十进
 | --- | --- | --- |
 | 历史 Bridge 正式浏览器验收 | 100 张原片上传至任务 #3，稠密上限 1000 px；100/100 注册，56,714 稀疏点，平均重投影误差 1.034 px，836,113 融合点，27,041 面。26,741 面（98.89%）有照片纹理。执行约 46 分 16 秒。查看、下载与服务端哈希一致。 | 完整真实链路及下载通过。该轮方向估计超时，模型保留原坐标。与 3000 px C00/C01 属于不同实验。 |
 | 历史 South 真实浏览器验收 | 较早的 `b5b70db` 完成 36 图真实全量任务、原色切换、框选与区域模型下载。追加的 4 张照片经 UI 提交过两种选区，未产生符合判据的新增点。 | 验证 UI、任务与无增量守卫对接。记录无法区分父点已充分、选区不适合和阈值排除各自的贡献。 |
-| 最新版本本机后端 | 在 Windows 对分析基线重跑，**182 项通过**。 | 包含发布、恢复、版本与 Windows 取消/故障后的临时目录清理。 |
-| 最新版本本机前端 | **9 项通过**，生产构建通过。本轮 Chromium 夹具结果见第 8 节。 | 验证前端回归与可构建性。真实集群 GPU 状态需单独确认。 |
+| 历史 Windows 后端 | 在当时分析基线重跑，**182 项通过**。 | 包含发布、恢复、版本与 Windows 取消/故障后的临时目录清理。 |
+| 历史工作台前端 | **9 项通过**，生产构建通过。本轮 Chromium 夹具结果见第 8 节。 | 验证前端回归与可构建性。真实集群 GPU 状态需单独确认。 |
 | 同代码树的本机 Mock 记录 | 前次真实本地 API、Redis、Worker、Chromium 走完注册、部分上传失败、自动质检、任务取消/恢复、3D 预览与 GLB 哈希核对。用户确认可登录并查看模型。 | 测试数据为合成几何，用于交互与工程验证。 |
 
 归档还记录两项可靠性演练。无输出子进程在提交取消后退出，耗时 2.593 秒。Worker 强杀后，替换 Worker 用 1.892 秒将中断任务记为 `FAILED / WORKER_LOST`，清理遗留进程后再显式恢复。E6 的 40→50 张全量更新保留旧 GLB 哈希并生成后继版本。旧版 2000 px 与后继 3000 px 的面片覆盖 65.75%→71.13% 同时受新增照片和计算分辨率改变影响。两项因素需单独消融才可定量归因。[正式验收](../phase2-acceptance.md) · [真实浏览器清单](../integrated-acceptance-evidence/browser-e2e/manifest.json) · [故障演练](../../tests/worker-fault-drill.json) · [E6 版本更新](09-append-photo-versioning.md) · [本地回归和体验](21-local-frontend-workflow.md)
@@ -259,7 +370,7 @@ South 净化 JSON 有一个字段值为 0.509，计算采用双卡时间除以�
 
 ![双卡冷跑和 Bridge 组合提速的归档实测图](assets/reconstruction-timing-evidence.png)
 
-**图 2　由归档原始 JSON 重绘。** A 每小组 3 次，圆点为单次时间，柱为中位数。B 两组各 1 次，其他墙钟为总墙钟扣除稠密、融合与贴图阶段。两图均以分钟计。
+**图 3　由归档原始 JSON 重绘。** A 每小组 3 次，圆点为单次时间，柱为中位数。B 两组各 1 次，其他墙钟为总墙钟扣除稠密、融合与贴图阶段。两图均以分钟计。
 
 **表 2　Bridge C00/C01 同条件完整链路。** 两次均为 100 张原片、双卡、3000 px、Poisson depth 10。以下为归档四舍五入后的值。
 
@@ -438,16 +549,44 @@ trim 9 相较基线的上部近点像素增加约 39.1%，并提高保留的面�
 
 ### 5.18 混合使用 CPU 与 GPU 的照片朝向调度
 
-固定点云将 depth 11 降到 10 虽节省 Poisson 时间，Courtyard 的 2 cm 精度进一步下降。另一组验证保留 main 的模型配方，把原照片朝向命令前移到 GPU 估深期间。完整双 A800 冷跑的 Bridge／Courtyard 墙钟分别变化 **-5.49%／-12.41%**。固定 main 网格与去畸变输入重烘焙，并在 Courtyard 固定相机后重算稠密几何，核对产物哈希及 2 cm 扫描质量。 [并行朝向实测](39-a800-overlapped-photo-upright.md)
+完整冷跑沿用合入前基线及第 4.1 节的同序照片、双 NVIDIA A800 80 GB PCIe、CUDA COLMAP 3.13.0、CPU COLMAP 4.2.1、speed 参数和隔离工作区。运行起点为 Worker 接手，终点为发布照片 GLB，不含排队和上传。独立冷跑每臂一次。固定输入重烘焙及固定相机复跑另列。 [配对协议与完整数据](39-a800-overlapped-photo-upright.md)
+
+**表 4　3000 px 并行版完整 Worker 对照。** 秒数取两位小数。节省按 $(T_{\rm base}-T_{\rm new})/T_{\rm base}$ 计算。
+
+| 场景 | 合入前墙钟（s） | 并行版墙钟（s） | 节省 | PatchMatch（s） | 贴图阶段含串行朝向等待（s） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bridge C01，100 张 | 2904.27 | 2744.73 | 5.49% | 2060.30 → 2051.79 | 215.79 → 33.58 |
+| Courtyard，38 张 | 1064.73 | 932.57 | 12.41% | 712.44 → 709.83 | 111.19 → 11.52 |
+
+两场景朝向估计和 PatchMatch 在日志同一秒启动。Bridge 与 Courtyard 的新版本 PatchMatch 仍分别占总墙钟约 74.75% 和 76.12%。完整墙钟变化由各阶段差值共同构成，贴图阶段的下降主要反映朝向等待移出。两场景新版本的每卡峰值显存分别为 6057／6081 MiB 和 3039／3063 MiB，单个 COLMAP 进程的采样峰值 RSS 分别约为 13.62 GiB 和 7.82 GiB。采样周期为 15 s。这些数值描述对应冷跑的资源使用，峰值可能落在采样间隔内。 [阶段秒数和资源记录](../combined-benchmark-evidence/a800-overlapped-photo-upright.json)
+
+Bridge 共用 12 个固定基线相机及点掩膜，网格投影覆盖 95.92%→95.62%（−0.30 个百分点），整图受支持面积增加 0.12 个百分点。照片贴图面率由 90.64% 变为 90.61%。Courtyard 共用 34,453,015 个可见扫描点。两组独立冷跑分别对齐官方相机中心，RMS 残差 87.80／90.78 mm，两组相机之间的对齐 RMS 为 0.02597 基线模型单位，换算到官方尺度约 35.14 mm。点云和网格分开评分如下。
+
+**表 5　Courtyard 独立冷跑的扫描评分。** 每格为精度／完整度／F-score（%）。双向平均距离用 10 cm 截断，网格每臂按面积采样 500,000 点。
+
+| 产物 | 2 cm | 5 cm | 10 cm | 预测→扫描（cm） | 扫描→预测（cm） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 合入前点云 | 53.36／8.08／14.04 | 77.47／19.31／30.91 | 85.39／27.43／41.52 | 3.23 | 8.31 |
+| 并行版点云 | 49.62／7.15／12.50 | 74.65／18.69／29.90 | 84.71／27.51／41.53 | 3.48 | 8.35 |
+| 合入前网格 | 53.37／5.54／10.04 | 76.48／8.62／15.49 | 86.96／9.63／17.34 | 3.23 | 9.27 |
+| 并行版网格 | 47.11／4.57／8.33 | 76.52／7.90／14.32 | 87.89／8.87／16.11 | 3.42 | 9.34 |
+
+Courtyard 的 2 cm 网格精度、完整度和 F-score 分别下降 6.26、0.98、1.72 个百分点。点云的下降已经发生在网格前。两臂从云到网格均进一步减少扫描完整度，对扫描的双向均值也显示扫描→预测远于预测→扫描。在该协议下，覆盖缺口和上游几何偏差均有证据，且网格化加重覆盖损失。冷跑分差包含重新估计相机的影响，单次结果无法分离这些来源的精确份额。
+
+在从同一相机、去畸变图像与视角列表开始的 Courtyard 复测中，76 个光度深度或法向文件及 76 个几何深度或法向文件全部逐字节匹配。网格 2 cm 精度／完整度／F-score 的差值为 **+0.0973／−0.0017／−0.0011 个百分点**。融合点云 F-score 差值约 −0.00017 个百分点，点云与网格文件的哈希有变化。固定两场景各自的网格和去畸变工作区重烘焙时，Bridge 原朝向 GLB 与 Courtyard 正立 GLB 分别与原版逐字节一致。这两种控制分别检验几何计算的互扰和照片导出的一致性。
+
+合入前使用 1200 px 的 Courtyard 隔离 Worker。两类子进程同时工作时，提交取消至 Worker 退出耗时 0.66 s，子进程及临时目录已清理，未登记模型。随后恢复复用了四个已验证的检查点。注入 2 s 朝向超时后，任务仍发布原朝向照片 GLB，授权下载返回 HTTP 200 且哈希匹配。合入后从 `4560c0f` 用标准超时复跑，十阶段共 480.31 s，得到 `upright` 照片 GLB，78,892／81,183 面有纹理。下载的 3,421,840 字节与登记哈希一致。1200 px 跑次验证发布及故障行为，提速比例来自 3000 px 冷跑。 [合入前证据](../combined-benchmark-evidence/a800-overlapped-upright-premerge-smoke.json) · [合入后证据](../combined-benchmark-evidence/a800-overlapped-upright-postmerge-smoke.json)
+
+**Poisson 深度消融。** 独立控制实验使用此前离线配方的裁剪后点云，只把 depth 11 降至 10。Courtyard 的 Poisson 从 220.60 s 缩至 96.89 s，2 cm 网格精度由 72.52% 降至 69.47%，F-score 从 33.73% 降至 32.14%。该结论针对该份候选云。最终采纳的方案沿用主链的点云与网格配方，standard 和 speed 深度均为 10。 [固定点云消融](39-a800-overlapped-photo-upright.md#固定点云的-poisson-对照)
 
 ## 6 讨论与有效性边界
 
 | 结论层次 | 可支持的主张 | 仍缺的证据 |
 | --- | --- | --- |
 | 主重建与工程 | 历史真实主链路、两种硬件环境的 Pipes CLI 重建及合入后双 A800 的隔离 Worker 发布均有实测证据 | 生产环境的真实负载和发布监测 |
-| 加速 | 两个固定条件的双卡稠密中位接近 2 倍。C01 组合的单次对照更快 | 更多场景/负载、可分离的三个因素、统一质量非劣协议 |
+| 加速 | 两个固定条件的双卡稠密中位接近 2 倍。最新朝向并行版在两个场景的单次完整冷跑均提速 | 朝向调度在多次冷跑中的方差与资源竞争，C01 三个参数的独立效应 |
 | Pipes 独立几何 | 固定可见参考已量化初始深度、末端筛选及下游收益。门槛 1 提高两组融合点云 F-score，原始网格的 2 cm 收益因分辨率和运行环境而异，同源方向感知在两台机器均提高严格精度 | 几何代价对估深的影响、固定点云下 Poisson 拟合与裁剪的独立贡献，以及跨场景复现 |
-| A800 新配方 | Bridge 的覆盖和墙钟达标。Courtyard 完整冷跑变慢，固定官方相机后 2 cm 网格精度仍下降 | 单独改变 Poisson 深度或融合最小支持像素后的跨场景冷跑与独立扫描 |
+| A800 离线几何配方 | 带裁剪且不应用有限半径筛选时 Bridge 覆盖和墙钟达标。Courtyard 冷跑变慢，固定官方相机后 2 cm 精度仍下降。该配方只作实验 | 固定候选参数、独立留出场景、同时报告 2 cm 精度和完整度的取舍 |
 | 顶部 | 改变 trim 会显著改变上部保留代理，缺少高位相机得到高度证据支持 | 高角度新图或外部参考表面，以及真正的射线可见性 |
 | 局部点云 | 父坐标和父点前缀守卫有效；可对两个场景产生可信度限定的局部候选 | 固定坐标的独立精度，支持点偏差和重复、空区、变化区的对照 |
 | 网格补丁 | 当前重叠与接地守卫在记录的三处实现了可追踪发布 | 连续面间距、双向覆盖、自交、开放边、父材质在导出后的一致性和视觉接缝 |
@@ -478,11 +617,11 @@ Pipes 的全扫描、分辨率和逐阶段诊断见第 5.6 至 5.15 节。单 A8
 
 固定点云的实测已验证点云支撑有助于抑制部分误差较大的外插面。后续可保持选定参数，并在不同场景用独立扫描、近三角面距离和连通性指标复核，判断是否适合进入 Worker 的候选选择。若调整的是估深过程中的几何代价权重，则需冻结光度初始化，另设配对跑次。 [逐规则归因](31-eth3d-pipes-patchmatch-filter-rules.md) · [点云和网格对照](32-eth3d-pipes-support-fusion-mesh.md)
 
-**A800 主链。** 评测工具和实验记录已合入。固定候选融合点云、离群裁剪、trim 和点权重后，Poisson depth 11 降至 10 使 Courtyard 的 2 cm 网格精度从 72.52% 降至 69.47%，F-score 从 33.73% 降至 32.14%。发布配方保留 depth 11。 [固定点云对照](39-a800-overlapped-photo-upright.md#固定点云的-poisson-对照)
+**A800 主链。** 评测工具和实验记录已合入。固定候选融合点云、离群裁剪、trim 和点权重后，Poisson depth 11 降至 10 使 Courtyard 的 2 cm 网格精度从 72.52% 降至 69.47%，F-score 从 33.73% 降至 32.14%。该组离线候选停止推进。当前运行版的 standard 和 speed 继续使用 depth 10。 [固定点云对照](39-a800-overlapped-photo-upright.md#固定点云的-poisson-对照)
 
 若继续优化候选几何配方，可固定几何深度、视角门槛 1 和网格参数，只把融合最少支持像素从 3 提到 5。复查云和网格的 2 cm 精度、完整度与 F-score。融合预算较本轮最多增加 10 秒，两场景完整冷跑仍以 main 的 105% 为上限。若精度或 F-score 继续退化，或完整度收益消失，保留 main 的发布配方。 [验证协议与结果](38-bridge-radius-courtyard-validation.md)
 
-**几何基准。** 离线工具对同一参考下的各候选共享相似变换 $S(X)=sRX+t$。Pipes 从输入相机位置求变换，在开始比较点云和网格前固定。后续母子版本也须共用变换，避免局部拟合吸收重建误差。预测样本 $P$、参考 $G$、预先指定阈值 $\epsilon$ 下，
+**几何基准。** 离线工具对同一参考下的各候选共享相似变换 $S(X)=sRX+t$。计算时沿用 §4.3 的相机对齐。后续母子版本也须共用变换，避免局部拟合吸收重建误差。预测样本 $P$、参考 $G$、预先指定阈值 $\epsilon$ 下，
 
 $$
 A_\epsilon=\frac{|\{p\in P:d(p,G)\le\epsilon\}|}{|P|},\qquad
@@ -492,7 +631,7 @@ $$
 
 $A_\epsilon$ 衡量预测中接近参考的比例，$C_\epsilon$ 衡量参考中被覆盖的比例。阈值和单位按官方协议或测量精度预先声明。单独统计独立可见区、边界带和低观测区，外插风险用面积和距离分布描述。
 
-**照片朝向调度。** 双 A800 下优先采用同一 CPU 朝向命令与 GPU 估深并行的实现。Bridge、Courtyard 分别节省 5.49% 和 12.41% 的完整 Worker 墙钟，固定输入的照片 GLB 逐字节一致，Courtyard 固定相机的 152 个估深文件也全部匹配。实现与前序证据已合入 `main` 的 `4560c0f`。合入后的隔离 Worker 成功发布直立照片 GLB，授权下载哈希与发布文件一致。 [实测与回归](39-a800-overlapped-photo-upright.md)
+**照片朝向调度。** 保持已合入的并行调度。研究性补测可固定相机、原片顺序和算法配置，按同一设备和本地盘条件交替重复冷跑，再引入真实队列负载检查 CPU、内存和磁盘竞争。以 §5.18 的两个受控质量检查作为复核入口。 [实测与回归](39-a800-overlapped-photo-upright.md)
 
 **性能消融。** 固定原图顺序、设备拓扑、二进制哈希、scratch、本地盘状态与 Worker，依次测单卡和双卡，再用 5 对 3 次迭代、自动对 16 融合线程、0.5 对 0.125 初始贴图档作消融。可先复用中间输入做阶段实验，再做独立全链路确认。每个组合至少按现有协议取 3 次有效冷跑，随机或交错安排顺序，公开失效和排除原因，同时报告逐次数据和中位范围。质量按固定视角、阈值和独立参考评价。没有这些补测时，组合快 34.9% 只能归到所测组合。
 
@@ -524,13 +663,13 @@ python -X utf8 scripts/phase8_gui_test.py --screenshots data/local-frontend/rese
 
 | 项目 | 已记录的结果 |
 | --- | --- |
-| 当前本地后端 pytest | 226 项通过，涵盖共享探针等价性、方向加权及辅助候选的合成验证。 |
+| 当前 Ubuntu 后端 pytest | 在本报告审计源码上运行 `python -m pytest -q`，228 项通过。覆盖阶段恢复、引擎冻结、朝向并行及工作线程清理。归档的 226 项对应并行版之前的源码。 |
 | 前端 Node 测试、Vite 生产构建 | 工作台改版及后续回归的已记结果为 9 项 Node 测试和生产构建通过。 |
 | 历史浏览器夹具 | 通过。覆盖区域拖拽、错选和取消、队列重试、诊断提示、下载哈希及父子模型导航。 |
 | CPU 反例和独立几何 | 顶部候选和零接地反例已纳入回归。独立几何计算通过合成真值实测。 |
 | 历史实验复算及 Pipes | 双卡中位和 C00/C01 阶段图由原始 JSON 复算。Pipes 配对核对了 28 组正常和放宽门槛的深度、法向及四组点云和网格，并精确复现第 5.10 节两档门槛的深度分数。 |
 
-要重算图 2，在集成矩阵的有效臂中取各条记录的 `stages_s.DENSE_RECONSTRUCTION`，按组取中位并除以 60 获取图中分钟。C00/C01 的 `stages[].duration_ms` 转分钟后与 `wall_seconds` 对照。计算两组中位比时应先统一单位。图表只映射已有数据，原始采样与排除说明均保留在仓库。
+要重算图 3，在集成矩阵的有效臂中取各条记录的 `stages_s.DENSE_RECONSTRUCTION`，按组取中位并除以 60 获取图中分钟。C00/C01 的 `stages[].duration_ms` 转分钟后与 `wall_seconds` 对照。计算两组中位比时应先统一单位。图表只映射已有数据，原始采样与排除说明均保留在仓库。
 
 ### 8.2 审计覆盖和复核顺序
 
@@ -548,7 +687,19 @@ python -X utf8 scripts/phase8_gui_test.py --screenshots data/local-frontend/rese
 
 ## 9 结论
 
-当前 `main` 支持全量 COLMAP 重建、照片追加后的版本更新、现有网格区域提取、固定父系的局部融合及有质量门槛的补丁发布。Worker 执行冻结配置，有效检查点恢复已保存的质量证据。历史双卡冷跑支持指定场景下的稠密加速。Pipes 的独立扫描对照表明，1600 px 的局部几何收益伴随明显的耗时增长。以 2 cm 容差追踪共同可见点时，最终网格缺失的 81.51% 至 83.12% 在几何深度、融合、网格三个阶段均未达到容差。融合和网格生成继续造成可量化的损失。在 2 cm 容差下，初始光度估深已有 31.25% 至 35.13% 的参考点未命中，几何处理又净损失 31.72 至 35.26 个百分点。同次筛选对照中，最少一致源视角从 2 降为 1 恢复的覆盖最多，增加了 16.44 和 16.57 个百分点，并使深度预测精度下降。点云和网格实跑表明，该门槛在两档均改善融合点云覆盖与 F-score，但在 2 cm 下只改善 1200 px 网格的 F-score。1600 px 网格精度损失超过覆盖收益对 F-score 的提升，固定点云后，Poisson 深度与基于局部点间距的支撑裁剪可同时改善 Pipes 两档的 2 cm 预测精度和完整度。方向感知支撑进一步提高两档 2 cm 精度，筛选耗时基本相当。A800 对照复现了方向感知的严格精度收益和低中位开销，设备对照的四阶段时间仍由 PatchMatch 主导。同设备对照显示离线新版提升了可见覆盖和 F-score，同步量化了 2 cm 精度的损失。Bridge 的原规格冷跑显示未保留离群裁剪时发生网格崩退，恢复裁剪后仍有覆盖差距。离线候选仍需跨场景与拓扑验收。
+针对 RQ1，当前 `main` 以 COLMAP 的增量 SfM、几何一致 PatchMatch、融合与 Screened Poisson 重建几何，以支撑代理裁定网格候选。双 A800 冷跑中，最新 CPU/GPU 并行调度节省 Bridge 5.49%、Courtyard 12.41% 的 Worker 墙钟。两场景固定输入重烘焙产物逐字一致，Courtyard 固定相机时 2 cm 网格 F-score 仅变 −0.0011 个百分点。独立冷跑中观察到的精度下降及相机残差仍需随速度结果一起报告。
+
+针对 RQ2 和 RQ3，固定父系注册与新图深度投票在 Bridge 与 South 分别补入 454 和 32 个点，保护了父顶点记录。接地重叠补丁实测发布三处，保留核心盒外父面键。悬空边缘、离散缝宽与顶点着色的结果只在对应协议下解释。需要补拍、独立扫描或其他物理依据才能判断新表面是否准确。
+
+针对 RQ4，配置冻结、内容检查点与发布状态条件使结果可复查。合入前验证取消、恢复及朝向回退，合入后真实 Worker 核验照片 GLB 发布及授权下载。Pipes 的独立扫描追踪表明，可见覆盖缺口已经在估深阶段出现，融合与表面重建又产生额外损失。离线方向感知在固定 Pipes 输入上提高严格精度，整套几何配方在 Bridge 和 Courtyard 的跨场景验收出现覆盖或精度退化，当前运行版沿用原几何配方。
+
+## 声明
+
+**代码与数据。** 源码与可公开的 JSON 证据在仓库。ETH3D／COLMAP 公共资料通过参考文献中的官方入口获取。原片、深度图和全尺寸模型按对应数据条款保存在实验工作区。真实运行环境和可复现条件见 §8。
+
+**作者贡献、致谢、资助及利益冲突。** 项目组尚未提供可核验的个人贡献声明、单位、致谢名单、资助编号或利益冲突声明。正式署名和声明由项目成员确认。
+
+**数据使用。** 本文所述几何实验使用公开场景数据。用户上传仅用于说明系统能力和访问控制。公开证据不附账号凭据或任务私有配置。数据集许可应随相应发布源引用。
 
 ## 参考文献
 
@@ -563,3 +714,30 @@ python -X utf8 scripts/phase8_gui_test.py --screenshots data/local-frontend/rese
 9. Schöps, T., Schönberger, J. L., Galliani, S., Sattler, T., Schindler, K., Pollefeys, M., and Geiger, A. A Multi-View Stereo Benchmark with High-Resolution Images and Multi-Camera Videos. *CVPR*, 2017. [ETH3D 论文与数据入口](https://www.eth3d.net/)
 10. COLMAP Team. *Datasets: South Building*. [官方数据](https://colmap.github.io/datasets.html)
 11. COLMAP Team. *Command-line Interface* and *Output Format*. [CLI 文档](https://colmap.github.io/cli.html) · [格式说明](https://colmap.github.io/format.html)
+12. Coughlan, J. M., and Yuille, A. L. The Manhattan World Assumption: Regularities in Scene Statistics which Enable Bayesian Inference. *Advances in Neural Information Processing Systems*, 13. [论文](https://proceedings.neurips.cc/paper/2000/hash/90e1357833654983612fb05e3ec9148c-Abstract.html)
+13. Umeyama, S. Least-Squares Estimation of Transformation Parameters Between Two Point Patterns. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 13(4), 376–380, 1991. DOI 10.1109/34.88573. [出版记录](https://ieeexplore.ieee.org/document/88573/)
+
+## 附录 A 当前参数与运行条件
+
+实验重现应先区分项目默认、用户选择、部署环境变量和二进制默认。此表给出在审计代码树中的来源。任务中已冻结的值以其清单为准。
+
+| 模块 | 项目默认与条件 | A800 基准或局部路径的实际取值 |
+| --- | --- | --- |
+| 输入与匹配 | 预检至少 3 张，源文件须可读，按解析配置调用 `SIMPLE_RADIAL`。连续编号策略可选择 sequential，预设与匹配器为独立参数 | Bridge C01 与 Courtyard 使用完整原片和冻结名单。局部注册追加特征，复用父特征库并执行穷举配对。 [CLI 适配](../../backend/app/reconstruction/adapter.py) · [预检](../../backend/app/services/job_service.py) |
+| CUDA 及分辨率 | 全量稠密任务按冻结的设备开关与索引执行。未设置时 GPU 索引为 0，稠密尺寸 −1 表示交由管线与引擎按原设置处理 | 3000 px 冷跑使用进程可见的两张 A800。1200 px 用于发布验证。D2 长边上限固定为 1600 px。 [环境设置](../../backend/app/core/config.py) · [D2 初始化](../../backend/app/reconstruction/local_general.py) |
+| PatchMatch 与融合 | 默认 5 次、融合线程 −1 表示自动。speed 覆盖为 3 次、16 线程。3.13.0 引擎默认最少一致源视图 2，最少融合像素 5 | 最新 A800 冷跑为 3 次、16 线程，按引擎默认执行两类几何门槛。离线候选另外测试源视图 1、融合像素 3。 [参数解析](../../backend/app/reconstruction/profiles.py) · [离线对照](36-eth3d-pipes-a800-main-comparison.md) |
+| Poisson 网格 | fast／standard／high／speed 的 depth 依次为 8／10／12／10，基准 trim 10、4 线程。3.13.0 默认点权重 1 | 双 A800 现行对照用 speed depth 10，候选 trim 由支撑门槛决定。D3 局部分支的提交配置为 depth 8，Meshing 内固定 4 线程、trim 4。 [主链调用](../../backend/app/reconstruction/pipeline.py) · [D3 调用](../../backend/app/reconstruction/local_mesh_patch.py) |
+| 照片贴图与朝向 | 可选 CPU 工具。贴图起始档默认 0.5，speed 为 0.125，图集最大单边 8192 px。单次贴图超时 600 s，朝向超时 180 s | 冷跑 CUDA 3.13.0 计算几何、CPU 4.2.1 贴图与朝向。提前计算需满足 §3.5.1 条件。 [贴图工具](../../backend/app/reconstruction/texturer.py) |
+| 局部几何守卫 | D1 接受 1–32 张新照片。D2 新视角加最多 16 父视图，核心盒内缩 0.03，最近父点距离 0.004–0.025 模型单位，深度相对容差 0.012 | 坐标未标定时固定距离均以模型单位计。D3 接地和缝宽按父网格与补丁的中位边长定标，至少 300 个局部输入点。 [D1–D2 源码](../../backend/app/reconstruction/local_general.py) · [D2 守卫](../../backend/app/reconstruction/local_reconstruction.py) · [D3 守卫](../../backend/app/reconstruction/local_mesh_patch.py) |
+
+## 附录 B 最新证据的核查入口
+
+| 要验证的结论 | 版本与输入 | 重算或检查入口 |
+| --- | --- | --- |
+| 两组 Worker 冷跑墙钟 | 基线运行源 `21db7bb`，候选 `17f9cc6`，原片、冻结 speed、独立 scratch | 第 39 篇列出工作区中的 `config/run_cold.py` 入口，以 JSON 的 `worker_runs` 复算表 4，每项有完整阶段秒数 |
+| 质量控制与误差来源 | 12 张固定 Bridge 相机，Courtyard 34,453,015 个可见扫描点，2／5／10 cm | 查看 `worker_runs.courtyard.quality` 逐阈值计数及双向距离。用 `fixed_camera_dense_followup` 和 `fixed_input_replays` 核对固定输入结果 |
+| 取消、断点与回退 | 合入前 Courtyard 1200 px。用 2 s 超时触发回退 | 核对 [合入前机器证据](../combined-benchmark-evidence/a800-overlapped-upright-premerge-smoke.json) 的取消、检查点与发布哈希 |
+| 当前发布能力 | 合入提交 `4560c0f`，Courtyard 38 张、双 A800、1200 px，标准朝向超时 | 核对 [合入后机器证据](../combined-benchmark-evidence/a800-overlapped-upright-postmerge-smoke.json) 的 SHA、十阶段和授权下载。原始日志及产物保留在实验工作区 |
+| 离线几何候选 | Pipes 同一融合云和 Poisson 输出。门槛与分辨率按试验冻结 | [Pipes A800 评分](../geometry-evaluation-evidence/eth3d-pipes-a800-1600-summary.json) 可核对同源筛选与分母，[Bridge／Courtyard 评分](../combined-benchmark-evidence/bridge-courtyard-a800-radius-validation.json) 可核对跨场景判定 |
+
+`表 4`、`表 5` 的归档 JSON、阶段命令和完整产物位置见 [最新 A800 实验记录](39-a800-overlapped-photo-upright.md)。核查完成后保留运行 SHA、输入清单哈希、相机对齐矩阵、掩膜哈希、采样种子、阈值和线程数，便于重新生成同口径报告。
