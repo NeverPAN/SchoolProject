@@ -6,6 +6,7 @@ import json
 import os
 import tempfile
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -44,14 +45,23 @@ def atomic_write_json(path: Path, payload: dict) -> None:
 def write_manifest(stage_dir: str | Path, stage: str, params: dict, inputs: dict,
                    files: Sequence[str | Path], extra: dict | None = None) -> dict:
     root = Path(stage_dir).resolve()
-    entries = []
-    for p in sorted({(root / entry).resolve() for entry in files}):
+    paths = sorted({(root / entry).resolve() for entry in files})
+    if not paths:
+        raise ValueError(f"No checkpoint outputs for {stage}")
+
+    def file_entry(p: Path) -> dict:
         if not p.is_file() or p.stat().st_size <= 0:
             raise ValueError(f"Missing or empty checkpoint output: {p}")
         path = str(p.relative_to(root)) if p.is_relative_to(root) else str(p)
-        entries.append({"path": path, "sha256": sha256_file(p), "size": p.stat().st_size})
-    if not entries:
-        raise ValueError(f"No checkpoint outputs for {stage}")
+        return {"path": path, "sha256": sha256_file(p), "size": p.stat().st_size}
+
+    # Dense maps are immutable at this point. Preserve manifest order and SHA-256
+    # while hashing independent files concurrently.
+    if stage == "DENSE_RECONSTRUCTION" and len(paths) > 1:
+        with ThreadPoolExecutor(max_workers=4, thread_name_prefix="dense-sha256") as pool:
+            entries = list(pool.map(file_entry, paths))
+    else:
+        entries = [file_entry(path) for path in paths]
     manifest = {
         "schema_version": SCHEMA_VERSION,
         "stage": stage,

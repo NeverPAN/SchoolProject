@@ -244,3 +244,22 @@ class TestJobManifest:
         assert m["image_count"] == 3
         assert len(m["images"]) == 3
         assert all(len(i["checksum"]) == 64 for i in m["images"])
+
+
+def test_dense_manifest_keeps_sorted_sha256_and_atomic_failure(tmp_path):
+    import hashlib
+
+    import pytest
+
+    from app.reconstruction.manifest import manifest_files_valid, write_manifest
+
+    for name in ("z.bin", "a.bin", "p.bin"):
+        (tmp_path / name).write_bytes(name.encode())
+    m = write_manifest(tmp_path, "DENSE_RECONSTRUCTION", {}, {}, ["z.bin", "p.bin", "a.bin", "z.bin"])
+    assert [entry["path"] for entry in m["files"]] == ["a.bin", "p.bin", "z.bin"]
+    assert all(entry["sha256"] == hashlib.sha256(entry["path"].encode()).hexdigest() for entry in m["files"])
+    assert manifest_files_valid(tmp_path, m)
+    original = (tmp_path / "manifest.json").read_bytes()
+    with pytest.raises(ValueError, match="missing.bin"):
+        write_manifest(tmp_path, "DENSE_RECONSTRUCTION", {}, {}, ["a.bin", "missing.bin"])
+    assert (tmp_path / "manifest.json").read_bytes() == original

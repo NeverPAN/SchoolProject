@@ -163,4 +163,9 @@ def resolve_job_config(
         "texturer_bin_sha256": texturer_sha,
         "use_gpu": settings.use_gpu if mode == "colmap" else False,
     }
+    if mode == "colmap" and settings.colmap_poisson_helper_bin:
+        helper_bin, helper_sha = freeze_executable(settings.colmap_poisson_helper_bin)
+        if helper_bin and helper_sha:
+            resolved["poisson_helper_bin"] = helper_bin
+            resolved["poisson_helper_sha256"] = helper_sha
     return {"resolved": resolved, "matcher_decision": profile.get("matcher_decision")}

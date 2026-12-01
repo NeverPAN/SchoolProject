@@ -80,59 +80,63 @@ def read_camera_centers(images_bin: Path) -> np.ndarray:
     return np.asarray(centers)
 
 
+class MeshSupport:
+    """Share the unchanged point-neighbor proxy across meshes of one cloud."""
+
+    def __init__(self, cloud_xyz: np.ndarray, *, up: list[float] | None = None):
+        from scipy.spatial import cKDTree
+
+        self.tree = cKDTree(cloud_xyz)
+        sample = cloud_xyz
+        if len(cloud_xyz) > 50_000:
+            rng = np.random.default_rng(0)
+            sample = cloud_xyz[rng.choice(len(cloud_xyz), 50_000, replace=False)]
+        spacing = float(np.median(self.tree.query(sample, k=2)[0][:, 1]))
+        self.radius = max(spacing * 3.0, 1e-9)
+        if up and any(up):
+            self.axis_source = "display_up"
+            axis = np.asarray(up, dtype=float)
+            self.axis = axis / np.linalg.norm(axis)
+        else:
+            self.axis_source = "longest_axis_fallback"
+            self.axis = np.eye(3)[int(np.argmax(cloud_xyz.max(axis=0) - cloud_xyz.min(axis=0)))]
+        self.edges = np.quantile(cloud_xyz @ self.axis, [1 / 3, 2 / 3])
+
+    def metrics(self, mesh_path: Path, *, max_face_samples: int = 200_000) -> dict:
+        import trimesh
+
+        mesh = trimesh.load(mesh_path, process=False, force="mesh")
+        centroids = np.asarray(mesh.triangles_center)
+        face_count = len(centroids)
+        if face_count > max_face_samples:
+            rng = np.random.default_rng(0)
+            centroids = centroids[rng.choice(face_count, max_face_samples, replace=False)]
+        support = self.tree.query(centroids)[0] <= self.radius
+        heights = centroids @ self.axis
+
+        def band(lo, hi):
+            selected = (heights >= lo) & (heights <= hi)
+            return float(support[selected].mean()) if selected.any() else None
+
+        low, high = self.edges
+        return {
+            "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
+            "support_radius_model_units": self.radius,
+            "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
+            "face_samples": len(centroids),
+            "mesh_faces_total": face_count,
+            "supported_face_fraction": float(support.mean()),
+            "unsupported_face_fraction": float((~support).mean()),
+            "height_axis_source": self.axis_source,
+            "bands": {"bottom": band(-np.inf, low), "middle": band(low, high), "top": band(high, np.inf)},
+            "height_edges_model_units": self.edges.tolist(),
+        }
+
+
 def support_metrics(mesh_path: Path, cloud_xyz: np.ndarray, *, up: list[float] | None = None,
-                    max_face_samples: int = 200000) -> dict:
+                    max_face_samples: int = 200_000) -> dict:
     """网格面对点云的最近距离支撑统计（面质心采样代理）。"""
-    from scipy.spatial import cKDTree
-    import trimesh
-
-    mesh = trimesh.load(mesh_path, process=False, force="mesh")
-    centroids = np.asarray(mesh.triangles_center)
-    if len(centroids) > max_face_samples:
-        rng = np.random.default_rng(0)
-        centroids = centroids[rng.choice(len(centroids), max_face_samples, replace=False)]
-    lo, hi = cloud_xyz.min(axis=0), cloud_xyz.max(axis=0)
-    # 支撑半径与点云采样密度挂钩：3× 中位最近邻间距（最多抽样 5 万点估计）。
-    sample_rng = np.random.default_rng(0)
-    sample = cloud_xyz if len(cloud_xyz) <= 50000 else cloud_xyz[
-        sample_rng.choice(len(cloud_xyz), 50000, replace=False)]
-    spacing = float(np.median(cKDTree(cloud_xyz).query(sample, k=2)[0][:, 1]))
-    radius = max(spacing * 3.0, 1e-9)
-    distances = cKDTree(cloud_xyz).query(centroids)[0]
-
-    axis_source = "display_up" if up and any(up) else "longest_axis_fallback"
-    if up and any(up):
-        axis = np.asarray(up, dtype=float)
-        axis = axis / np.linalg.norm(axis)
-    else:
-        axis = np.eye(3)[int(np.argmax(hi - lo))]
-    heights = centroids @ axis
-    cloud_heights = cloud_xyz @ axis
-    edges = np.quantile(cloud_heights, [1 / 3, 2 / 3])
-
-    def band(mask_lo, mask_hi):
-        sel = (heights >= mask_lo) & (heights <= mask_hi)
-        if not sel.any():
-            return None
-        return float((distances[sel] <= radius).mean())
-
-    supported = distances <= radius
-    return {
-        "proxy": "face-centroid nearest-distance to fused points; not geometric truth",
-        "support_radius_model_units": radius,
-        "radius_definition": "3x median nearest-neighbor spacing of the fused cloud (50k-point estimate)",
-        "face_samples": int(len(centroids)),
-        "mesh_faces_total": int(len(mesh.triangles_center)),
-        "supported_face_fraction": float(supported.mean()),
-        "unsupported_face_fraction": float((~supported).mean()),
-        "height_axis_source": axis_source,
-        "bands": {
-            "bottom": band(-np.inf, edges[0]),
-            "middle": band(edges[0], edges[1]),
-            "top": band(edges[1], np.inf),
-        },
-        "height_edges_model_units": [float(edges[0]), float(edges[1])],
-    }
+    return MeshSupport(cloud_xyz, up=up).metrics(mesh_path, max_face_samples=max_face_samples)
 
 
 def choose_mesh_candidate(conservative: dict, aggressive: dict) -> tuple[str, str]:

@@ -136,7 +136,7 @@ def test_meshing_replaces_checkpoint_from_old_candidate_policy(tmp_path, cloud, 
         calls.append(trim)
         output.write_bytes(baseline if trim == 10 else candidate)
 
-    def support(path, *args, **kwargs):
+    def support(self, path):
         if path.read_bytes() == baseline:
             return {"supported_face_fraction": 0.70, "unsupported_face_fraction": 0.30, "bands": {"top": 0.60}}
         return {"supported_face_fraction": 0.75, "unsupported_face_fraction": 0.25, "bands": {"top": 0.40}}
@@ -151,7 +151,7 @@ def test_meshing_replaces_checkpoint_from_old_candidate_policy(tmp_path, cloud, 
     legacy_params = ctx.stage_params(stage)
     legacy_params.pop("mesh_candidate_policy_version")
     write_manifest(stage_dir, stage, legacy_params, ctx.stage_inputs(stage, ("STEREO_FUSION",)), [old_output])
-    monkeypatch.setattr(mesh_quality, "support_metrics", support)
+    monkeypatch.setattr(mesh_quality.MeshSupport, "metrics", support)
     monkeypatch.setattr(pipeline, "_filter_cloud_outliers", lambda *args: 0)
 
     result = meshing._stage_meshing(cloud[0])

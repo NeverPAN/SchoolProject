@@ -11,10 +11,12 @@ from __future__ import annotations
 import json
 import shutil
 import sqlite3
+import subprocess
 import time
 from collections.abc import Callable
 from contextlib import ExitStack
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
 
 from sqlalchemy.orm import Session, sessionmaker
@@ -226,6 +228,8 @@ class PipelineContext:
                if stage == "MESHING" else {}),
             **({"mesh_candidate_policy_version": MESH_CANDIDATE_POLICY_VERSION}
                if stage == "MESHING" and self.config.get("mode", "colmap") != "mock" else {}),
+            **({"poisson_helper_sha256": self.config["resolved"]["poisson_helper_sha256"]}
+               if stage == "MESHING" and (self.config.get("resolved") or {}).get("poisson_helper_sha256") else {}),
             **({"max_features": self.params["max_features"]} if stage == "FEATURE_EXTRACTION" else {}),
         }
 
@@ -551,77 +555,110 @@ class ColmapPipeline:
                 ctx.job_log(f"[{stage}] 离群点过滤：移除 {removed} 点")
         except Exception as e:
             ctx.job_log(f"[{stage}] 离群点过滤失败，使用原始点云: {e}")
-        from app.reconstruction.adapter import ColmapStageError
+        from app.reconstruction.adapter import CancelledError, ColmapStageError
+        from app.reconstruction.poisson import PoissonMeshReuse
         from app.reconstruction.poisson_repair import repair_nonfinite_poisson_mesh
 
-        def poisson(target: Path, trim: int) -> dict[str, int] | None:
-            self.adapter.poisson_meshing(
-                mesh_input, target, ctx.log_file(stage), self._cc,
-                quality=ctx.params["poisson_depth"], num_threads=ctx.poisson_threads, trim=trim,
-            )
-            _require_ply(stage, target, mesh=True)
-            try:
-                return repair_nonfinite_poisson_mesh(target, allow_repair=trim == ctx.poisson_trim)
-            except (OSError, ValueError) as exc:
-                raise PipelineError(stage, "NO_OUTPUT", str(exc)) from exc
-
-        try:
-            repair = poisson(out_ply, ctx.poisson_trim)
-        except ColmapStageError as exc:
-            raise PipelineError(stage, exc.code, str(exc)) from exc
-
-        # A2 质量诊断：面支撑代理指标 + 预声明门槛的 trim 候选裁定。
-        quality: dict = {"mesh_candidates": []}
-        warnings: list[str] = []
-        try:
-            from app.reconstruction.mesh_quality import (choose_mesh_candidate, read_binary_ply_xyz,
-                                                         read_camera_centers, support_metrics,
-                                                         top_view_warning)
-
-            cloud_xyz = read_binary_ply_xyz(mesh_input)
-            conservative = support_metrics(out_ply, cloud_xyz, up=display_up)
-            conservative["trim"] = ctx.poisson_trim
-            quality["mesh_candidates"].append({"role": "conservative", **conservative})
-            aggressive = None
-            top_band = conservative.get("bands", {}).get("top")
-            # A malformed primary used to stop candidate evaluation. Keep that
-            # choice and repair only the primary geometry.
-            if (repair is None and top_band is not None
-                    and top_band < MESH_UPGRADE_TOP_BAND_THRESHOLD and ctx.poisson_trim > 8):
-                ctx.job_log(f"[{stage}] 上部支撑 {top_band:.3f} < {MESH_UPGRADE_TOP_BAND_THRESHOLD}，"
-                            f"生成 trim={ctx.poisson_trim - 1} 候选")
+        resolved = ctx.config.get("resolved") or {}
+        helper = resolved.get("poisson_helper_bin")
+        helper_sha = resolved.get("poisson_helper_sha256")
+        reused_trims: list[int] = []
+        with ExitStack() as lifetime:
+            reuse = None
+            if helper and helper_sha and ctx.poisson_trim > 0:
                 try:
-                    poisson(alt_ply, ctx.poisson_trim - 1)
-                    aggressive = support_metrics(alt_ply, cloud_xyz, up=display_up)
-                    aggressive["trim"] = ctx.poisson_trim - 1
-                    quality["mesh_candidates"].append({"role": "aggressive", **aggressive})
-                except StageCancelled:
-                    raise
-                except (ColmapStageError, PipelineError) as exc:
-                    ctx.job_log(f"[{stage}] 候选网格生成失败，保留保守候选: {exc}")
-                    alt_ply.unlink(missing_ok=True)
-            winner = "conservative"
-            if aggressive is not None:
-                winner, reason = choose_mesh_candidate(conservative, aggressive)
-                quality["decision"] = {"winner": winner, "reason": reason}
-                ctx.job_log(f"[{stage}] 候选裁定：{winner}。{reason}")
-                if winner == "aggressive":
-                    out_ply.unlink(missing_ok=True)
-                    alt_ply.replace(out_ply)
-            quality["selected"] = {"trim": conservative["trim"] if winner == "conservative" else aggressive["trim"],
-                                   **support_metrics(out_ply, cloud_xyz, up=display_up)}
-            if model_dir is not None and (model_dir / "images.bin").is_file() and display_up and any(display_up):
-                warning = top_view_warning(read_camera_centers(model_dir / "images.bin"), cloud_xyz, display_up)
-                if warning:
-                    warnings.append(warning)
-                    quality["top_view_warning"] = warning
-            else:
-                quality["diagnostic_error"] = "缺少可用的相机位姿或朝上方向，顶部结果不可判定"
-        except StageCancelled:
-            raise
-        except Exception as e:  # 诊断失败不阻断重建，但必须如实记录
-            quality["diagnostic_error"] = str(e)
-            ctx.job_log(f"[{stage}] 质量诊断失败（不阻断）: {e}")
+                    label = Path(lifetime.enter_context(TemporaryDirectory(prefix="poisson-density-", dir=stage_dir)))
+                    reuse = PoissonMeshReuse(helper, helper_sha, self.adapter, label / "density.ply")
+                except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                    ctx.job_log(f"[{stage}] Poisson 复用工具不可用，使用原引擎命令: {exc}")
+
+            def generate_mesh(target: Path, trim: int) -> None:
+                nonlocal reuse
+                if reuse is not None and trim > 0:
+                    try:
+                        reuse.mesh(mesh_input, target, ctx.log_file(stage), self._cc, depth=ctx.params["poisson_depth"],
+                                   threads=ctx.poisson_threads, trim=trim)
+                        _require_ply(stage, target, mesh=True)
+                        reused_trims.append(trim)
+                        return
+                    except (StageCancelled, CancelledError):
+                        raise
+                    except (ColmapStageError, OSError, PipelineError) as exc:
+                        ctx.job_log(f"[{stage}] Poisson 复用失败，使用原引擎命令: {exc}")
+                        reuse = None
+                        target.unlink(missing_ok=True)
+                self.adapter.poisson_meshing(
+                    mesh_input, target, ctx.log_file(stage), self._cc,
+                    quality=ctx.params["poisson_depth"], num_threads=ctx.poisson_threads, trim=trim,
+                )
+                _require_ply(stage, target, mesh=True)
+
+            def poisson(target: Path, trim: int) -> dict[str, int] | None:
+                generate_mesh(target, trim)
+                try:
+                    return repair_nonfinite_poisson_mesh(target, allow_repair=trim == ctx.poisson_trim)
+                except (OSError, ValueError) as exc:
+                    raise PipelineError(stage, "NO_OUTPUT", str(exc)) from exc
+
+            try:
+                repair = poisson(out_ply, ctx.poisson_trim)
+            except ColmapStageError as exc:
+                raise PipelineError(stage, exc.code, str(exc)) from exc
+
+            # A2 质量诊断：面支撑代理指标 + 预声明门槛的 trim 候选裁定。
+            quality: dict = {"mesh_candidates": []}
+            warnings: list[str] = []
+            try:
+                from app.reconstruction.mesh_quality import (MeshSupport, choose_mesh_candidate, read_binary_ply_xyz,
+                                                             read_camera_centers,
+                                                             top_view_warning)
+
+                cloud_xyz = read_binary_ply_xyz(mesh_input)
+                support = MeshSupport(cloud_xyz, up=display_up)
+                conservative = support.metrics(out_ply)
+                conservative["trim"] = ctx.poisson_trim
+                quality["mesh_candidates"].append({"role": "conservative", **conservative})
+                aggressive = None
+                top_band = conservative.get("bands", {}).get("top")
+                # Preserve the primary choice after repairing a malformed primary.
+                if (repair is None and top_band is not None
+                        and top_band < MESH_UPGRADE_TOP_BAND_THRESHOLD and ctx.poisson_trim > 8):
+                    ctx.job_log(f"[{stage}] 上部支撑 {top_band:.3f} < {MESH_UPGRADE_TOP_BAND_THRESHOLD}，"
+                                f"生成 trim={ctx.poisson_trim - 1} 候选")
+                    try:
+                        poisson(alt_ply, ctx.poisson_trim - 1)
+                        aggressive = support.metrics(alt_ply)
+                        aggressive["trim"] = ctx.poisson_trim - 1
+                        quality["mesh_candidates"].append({"role": "aggressive", **aggressive})
+                    except (StageCancelled, CancelledError):
+                        raise
+                    except (ColmapStageError, PipelineError) as exc:
+                        ctx.job_log(f"[{stage}] 候选网格生成失败，保留保守候选: {exc}")
+                        alt_ply.unlink(missing_ok=True)
+                winner = "conservative"
+                if aggressive is not None:
+                    winner, reason = choose_mesh_candidate(conservative, aggressive)
+                    quality["decision"] = {"winner": winner, "reason": reason}
+                    ctx.job_log(f"[{stage}] 候选裁定：{winner}。{reason}")
+                    if winner == "aggressive":
+                        out_ply.unlink(missing_ok=True)
+                        alt_ply.replace(out_ply)
+                quality["selected"] = dict(aggressive if winner == "aggressive" else conservative)
+                if model_dir is not None and (model_dir / "images.bin").is_file() and display_up and any(display_up):
+                    warning = top_view_warning(read_camera_centers(model_dir / "images.bin"), cloud_xyz, display_up)
+                    if warning:
+                        warnings.append(warning)
+                        quality["top_view_warning"] = warning
+                else:
+                    quality["diagnostic_error"] = "缺少可用的相机位姿或朝上方向，顶部结果不可判定"
+            except (StageCancelled, CancelledError):
+                raise
+            except Exception as e:  # 诊断失败不阻断重建，但必须如实记录
+                quality["diagnostic_error"] = str(e)
+                ctx.job_log(f"[{stage}] 质量诊断失败（不阻断）: {e}")
+
+        if helper_sha:
+            quality["poisson_reuse"] = {"helper_sha256": helper_sha, "trims": reused_trims}
 
         if repair is not None:
             quality["nonfinite_repair"] = {"trim": ctx.poisson_trim, **repair}
