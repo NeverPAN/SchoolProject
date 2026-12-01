@@ -68,6 +68,12 @@ Courtyard 冷跑网格的 2 cm 精度、完整度和 F-score 分别变化 **-6.2
 
 这是合入前验证。2 s 仅用于本次进程内测试，源代码的标准超时为 180 s。 [冒烟证据](../combined-benchmark-evidence/a800-overlapped-upright-premerge-smoke.json)
 
+## 合入后 Worker 发布验证
+
+从 GitHub `main` 的 `4560c0f53ab883cc34f7555c7aed5fb5187998d1` 建立独立检出，使用隔离 SQLite 和 Worker 工作目录。以 ETH3D Courtyard 的 38 张原片、双 A800、估深长边 1200 px，按标准超时运行真实 Worker 入口。十个阶段全部完成，墙钟 **480.31 s**。CPU 朝向估计与 GPU PatchMatch 在日志的同一秒启动。任务状态为 `SUCCEEDED`，发布朝向为 `upright`，照片贴图覆盖 78,892／81,183 面，朝向临时目录已清理。
+
+隔离 ASGI 接口的授权下载返回 HTTP 200。下载的照片 GLB 为 3,421,840 字节，结构校验通过，SHA-256 与 Worker 登记及留档文件一致。运行入口与原始日志保存在实验工作区 `a800-main-iteration-20261201/postmerge-smoke/`。本次使用 1200 px 验证发布链路，完整墙钟对照采用前文的 3000 px 冷跑。 [验证证据](../combined-benchmark-evidence/a800-overlapped-upright-postmerge-smoke.json)
+
 ## 复查
 
 工作区 `a800-main-iteration-20261201/`。执行入口为 `python -u config/run_cold.py bridge` 和 `python -u config/run_cold.py courtyard`。用项目后端虚拟环境运行 `config/depth10.py`、`config/score.py`、`config/replay.py` 和 `config/fixed_dense.py candidate`。各跑次的精确参数、模型文件、阶段日志、15 秒资源采样和评分保留在工作区。 [机器可读证据](../combined-benchmark-evidence/a800-overlapped-photo-upright.json)

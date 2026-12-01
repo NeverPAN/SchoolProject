@@ -1,0 +1,93 @@
+{
+  "github_main": "4560c0f53ab883cc34f7555c7aed5fb5187998d1",
+  "previous_main": "fbf837579a98042a81543ad9f5ac845b88b28248",
+  "method": "github-api-fast-forward",
+  "scene": "ETH3D Courtyard",
+  "registered_photos": 38,
+  "dense_max_image_size": 1200,
+  "gpu_count": 2,
+  "worker_status": "SUCCEEDED",
+  "worker_wall_seconds": 480.305113,
+  "stages": [
+    {
+      "stage": "IMAGE_VALIDATION",
+      "status": "completed",
+      "seconds": 1.148,
+      "message": "校验完成：38 张有效"
+    },
+    {
+      "stage": "FEATURE_EXTRACTION",
+      "status": "completed",
+      "seconds": 10.056,
+      "message": "SIFT 特征提取完成"
+    },
+    {
+      "stage": "FEATURE_MATCHING",
+      "status": "completed",
+      "seconds": 7.288,
+      "message": "特征匹配完成（策略 exhaustive）"
+    },
+    {
+      "stage": "SPARSE_RECONSTRUCTION",
+      "status": "completed",
+      "seconds": 130.042,
+      "message": "稀疏重建完成：0"
+    },
+    {
+      "stage": "IMAGE_UNDISTORTION",
+      "status": "completed",
+      "seconds": 12.542,
+      "message": "图像去畸变完成"
+    },
+    {
+      "stage": "DENSE_RECONSTRUCTION",
+      "status": "completed",
+      "seconds": 268.954,
+      "message": "稠密深度图完成（GPU）"
+    },
+    {
+      "stage": "STEREO_FUSION",
+      "status": "completed",
+      "seconds": 8.456,
+      "message": "点云融合完成（9.0 MB）"
+    },
+    {
+      "stage": "MESHING",
+      "status": "completed",
+      "seconds": 17.603,
+      "message": "Poisson 网格生成完成（1.8 MB）；面支撑代理 0.988；顶部视角不足：相机最高位置未进入点云上部 20% 高度带，顶部重建结果不可验证（未观测表面无法被保证还原）"
+    },
+    {
+      "stage": "TEXTURING",
+      "status": "completed",
+      "seconds": 15.262,
+      "message": "照片贴图完成"
+    },
+    {
+      "stage": "EXPORTING",
+      "status": "completed",
+      "seconds": 7.084,
+      "message": "导出 5 个产物"
+    }
+  ],
+  "starts": {
+    "patch_match_stereo": "2026-12-01T20:40:48",
+    "model_orientation_aligner": "2026-12-01T20:40:48",
+    "mesh_texturer": "2026-12-01T20:45:43"
+  },
+  "upright_start_relative_to_patchmatch_seconds": 0.0,
+  "temporary_orientation_directory_cleaned": true,
+  "orientation": "upright",
+  "face_count": 81183,
+  "textured_faces": 78892,
+  "atlas_size": [
+    2048,
+    629
+  ],
+  "authorized_download": {
+    "model_id": 5,
+    "status_code": 200,
+    "sha256": "b51171fd7ec534ed9b279eb0ef5b6211ad13d45fa65acce88decd0fda2f1e7c1",
+    "bytes": 3421840
+  }
+}
