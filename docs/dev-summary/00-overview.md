@@ -57,6 +57,7 @@
 | [43 双 A800 提速组合展示复核](43-a800-display-acceptance.md) | 一轮双场景冷跑、固定相机照片 GLB 对照与发布验收。 |
 | [44 A800 几何 PatchMatch 迭代复核](44-a800-geometric-patchmatch-iterations.md) | 固定光度输入的几何提速、桌面缺口与 CUDA 剖析。 |
 | [45 A800 参考双边权重缓存](45-a800-patchmatch-reference-weight-cache.md) | 光度与几何各三次的固定输入 A/B，核对产物并记录扫掠内核时间和线程块驻留上限。 |
+| [46 双 A800 快速预览](46-a800-speed-preview-cold.md) | 3/2 可选档完整 Worker 冷跑、成品显示、独立扫描与授权下载。 |
 
 ## 架构总图
 
