@@ -5,17 +5,17 @@
 | 项目 | 说明 |
 | --- | --- |
 | 研究对象与署名 | SchoolProject 图片三维重建系统。署名为综设项目组，成员、单位和贡献分工待项目组确认 |
-| 源码审计版本 | 2026 年 12 月 1 日核对的 GitHub `main`，`5fa1a8344706feef85cd87a99c4879629d687560` |
-| 最新运行改动 | `17f9cc66402c94a0fa3620d280c0950d8cebc032`，将照片朝向估计提前到 GPU 估深期间。后续合入提交补充了实测与发布证据 |
+| 全链冷跑审计基线 | 2026 年 12 月 2 日核对的 GitHub `main`，`5fa1a8344706feef85cd87a99c4879629d687560` |
+| 最新运行改动 | `cefe27bc9c5e3cb0e77bf0068061b3e989f5e0fa`，剔除 Poisson 主网格中坐标未定义的面，恢复照片发布。保留 CPU 朝向与 GPU 估深并行 |
 | 主要对照基线 | 合入离线评测工具的 `fbf837579a98042a81543ad9f5ac845b88b28248`，运行代码与 `21db7bb8766fb30a3dce611b25a4d707151c787a` 相同。离线几何候选源自 `d2089194337bfb3b6d8863b092384d55ea81a39d` |
 
 ## 摘要
 
 **目的。** 从普通多视角照片恢复可检查的三维几何与照片外观，并支持在既有模型坐标系内吸收局部补拍。主要困难包括匹配歧义、低视差和遮挡导致的深度不确定性、稠密计算开销、网格外插及局部结果的安全发布。
 
-**方法。** 系统使用 COLMAP 的 SIFT、增量式运动恢复结构、几何一致 PatchMatch、多视图融合和 Screened Poisson。项目实现量化质检、点云分位裁剪、网格支撑裁定、照片朝向与估深的 CPU/GPU 并行，以及任务配置冻结和内容校验的恢复。局部更新固定父位姿，通过新图深度一致投票和邻距门槛补点，按原父几何键和接地边缘门槛发布重叠补丁。
+**方法。** 系统使用 COLMAP 的 SIFT、增量式运动恢复结构、几何一致 PatchMatch、多视图融合和 Screened Poisson。项目实现量化质检、点云分位裁剪、网格支撑裁定、Poisson 非有限面清理、照片朝向与估深的 CPU/GPU 并行，以及任务配置冻结和内容校验的恢复。局部更新固定父位姿，通过新图深度一致投票和邻距门槛补点，按原父几何键和接地边缘门槛发布重叠补丁。
 
-**结果。** 双 A800、3000 px 冷跑每臂一次，Bridge 与 Courtyard 的完整 Worker 墙钟分别从 48 分 24.27 秒降至 45 分 44.73 秒（−5.49%），以及从 17 分 44.73 秒降至 15 分 32.57 秒（−12.41%）。固定网格和去畸变输入时，两场景照片 GLB 逐字节一致。Courtyard 独立冷跑的 2 cm 网格精度下降 6.26 个百分点。固定其稀疏相机和去畸变输入后，152 个深度或法向文件哈希全部匹配，2 cm 网格 F-score 变化 −0.0011 个百分点。历史局部案例在 Bridge 和 South 分别注册 3/3 与 4/4 张新图，通过门槛后分别新增 454 与 32 个点，两个场景合计三处补丁发布。离线方向感知支撑在单 A800 Pipes 同源网格上使 2 cm 精度提升 2.51 个百分点，筛选中位增加 0.056 秒，跨场景的整套几何配方未达到合入门槛。
+**结果。** 双 A800、3000 px 冷跑每臂一次，Bridge 与 Courtyard 的完整 Worker 墙钟分别从 48 分 24.27 秒降至 45 分 44.73 秒（−5.49%），以及从 17 分 44.73 秒降至 15 分 32.57 秒（−12.41%）。固定网格和去畸变输入时，两场景照片 GLB 逐字节一致。Courtyard 独立冷跑的 2 cm 网格精度下降 6.26 个百分点。固定其稀疏相机和去畸变输入后，152 个深度或法向文件哈希全部匹配，2 cm 网格 F-score 变化 −0.0011 个百分点。历史局部案例在 Bridge 和 South 分别注册 3/3 与 4/4 张新图，通过门槛后分别新增 454 与 32 个点，两个场景合计三处补丁发布。离线方向感知支撑在单 A800 Pipes 同源网格上使 2 cm 精度提升 2.51 个百分点，筛选中位增加 0.056 秒，跨场景的整套几何配方未达到合入门槛。另在真实 Bridge 失败工件上，修复仅移除 6 个不可表示面，保留 352,028 个有限面，并恢复照片 GLB 的授权发布。
 
 **结论。** 现行版本的增益主要来自缩短执行关键路径。固定输入对照支持朝向调度的质量非劣。局部更新的证据支持父几何保留和按门槛发布，测量覆盖与减小外插仍受采集视角和独立参考的限制。
 
@@ -23,7 +23,7 @@
 
 ## Abstract
 
-**Objective.** Recover inspectable 3D geometry and photo appearance from multi-view images, and incorporate local recaptures in the parent coordinate frame. **Methods.** SchoolProject orchestrates COLMAP incremental structure from motion, geometrically consistent PatchMatch stereo, fusion, and screened Poisson meshing. It adds mesh-support checks, overlaps CPU orientation estimation with GPU stereo, and uses content-verified checkpoints. Local updates register new images against the parent model, gate new points by depth agreement and parent proximity, and check the seam of an overlapping mesh patch. **Results.** On two A800 GPUs at 3000 px, one cold run per arm reduced Worker wall time by 5.49% on Bridge and 12.41% on Courtyard. Both scenes produced byte-identical photo GLBs in fixed-input rebakes. Courtyard mesh precision at 2 cm fell by 6.26 percentage points in the independent cold run. With the same calibrated dense inputs, all 152 depth or normal files matched and the mesh F-score changed by −0.0011 percentage points. Archived local tests added 454 and 32 points on two scenes and published three patches. An offline directional filter improved 2 cm precision by 2.51 percentage points on a fixed Pipes mesh, adding 0.056 s to median filtering time on the A800. The full experimental geometry recipe did not pass cross-scene acceptance. **Conclusions.** The integrated speedup shortens the execution critical path. Geometry and visual claims depend on the sampling, alignment, and observation protocol.
+**Objective.** Recover inspectable 3D geometry and photo appearance from multi-view images, and incorporate local recaptures in the parent coordinate frame. **Methods.** SchoolProject orchestrates COLMAP incremental structure from motion, geometrically consistent PatchMatch stereo, fusion, and screened Poisson meshing. It adds mesh-support checks, overlaps CPU orientation estimation with GPU stereo, and uses content-verified checkpoints. Local updates register new images against the parent model, gate new points by depth agreement and parent proximity, and check the seam of an overlapping mesh patch. **Results.** On two A800 GPUs at 3000 px, one cold run per arm reduced Worker wall time by 5.49% on Bridge and 12.41% on Courtyard. Both scenes produced byte-identical photo GLBs in fixed-input rebakes. Courtyard mesh precision at 2 cm fell by 6.26 percentage points in the independent cold run. With the same calibrated dense inputs, all 152 depth or normal files matched and the mesh F-score changed by −0.0011 percentage points. Archived local tests added 454 and 32 points on two scenes and published three patches. An offline directional filter improved 2 cm precision by 2.51 percentage points on a fixed Pipes mesh, adding 0.056 s to median filtering time on the A800. The full experimental geometry recipe did not pass cross-scene acceptance. Replaying a recorded Bridge failure recovered an authorized photo GLB after removing six triangles with non-finite coordinates and preserving all 352,028 finite triangles. **Conclusions.** The integrated speedup shortens the execution critical path. Geometry and visual claims depend on the sampling, alignment, and observation protocol.
 
 **Keywords** multi-view stereo, photogrammetry, local update, screened Poisson, heterogeneous scheduling, geometric evaluation
 
@@ -184,6 +184,8 @@ $$
 $A$ 约束梯度，$B$ 在样本附近拉回等值面。稀疏处少有插值约束，求解器可以跨空区平滑续接。厚度接近单元尺度的薄结构也会随更粗的深度上限合并或消失。若求解立方体边长为 $L$，深度 $d$ 的最细尺度量级为 $L/2^d$，八叉树自适应分配单元。远端离群点可能拉大 $L$，所以相同 depth 对局部细节的实际分辨率仍会变。trim 按密度信号裁去部分等值面。运行版适配器传 depth、trim 和 4 线程，COLMAP 3.13.0 的 `point_weight` 默认为 1。基于试验记录，标准／speed 画像仍使用 depth **10**。 [Poisson 实现参数](https://github.com/colmap/colmap/blob/3.13.0/src/colmap/mvs/meshing.h)
 
 若候选的 $s'$ 高于 $s$，则无支撑比例之差为 $(1-s')-(1-s)=s-s'<0$。因此现行的「增加至多 3 个百分点」在整体支撑严格提高时自动满足。三角面数量与面积可能同时变化，单一比例也可能掩盖绝对无支撑面积增加。若 Python 质量诊断失败，Worker 保留可用网格并记录不可判定的原因。若 Poisson 本身失败，主链回退到可用点云。 [候选裁定与回退](../../backend/app/reconstruction/pipeline.py)
+
+发布前对 Poisson 主网格的顶点位置建立有限性掩膜。对三角面 $(i,j,k)$，保留条件为 $v_i,v_j,v_k\in\mathbb R^3$，原索引按通过检查的顶点前缀计数递增重映射。这样既能清理数值异常，也能保持可表示三角面的坐标、顶点属性和绕序。低 trim 候选若含非有限坐标仍回退到主网格。 [实现](../../backend/app/reconstruction/poisson_repair.py)
 
 ### 3.5 贴图、坐标朝向与颜色
 
@@ -582,6 +584,10 @@ Courtyard 的 2 cm 网格精度、完整度和 F-score 分别下降 6.26、0.98�
 ### 5.19 绝对无支撑面积、融合门槛与 Poisson 双档复用
 
 按上一轮采纳的运行版依次验证三项单因素。面积门槛在现有 Bridge 和 Courtyard 候选上没有改变裁定，且未定面积超预算。固定官方相机时，融合最少支持像素从 5 改为 4 使 2 cm 网格完整度增 0.993 个百分点、精度降 3.60 个百分点，融合至网格中位耗时增加 14.73 秒。同库 Poisson 复用使 Bridge 网格阶段缩短 35.72%，将其时间差除以历史完整墙钟约为 0.62%，低于完整放行目标。现行运行版沿用原几何配置。 [阶段对照与证据](41-a800-sequential-mesh-experiments.md)
+
+### 5.20 双 A800 冷跑、上游差异与照片发布修复
+
+Bridge 五对与 Courtyard 三对独立完整冷跑中，组合提速的配对中位分别为 2.36% 和 3.47%。独立质量越过非劣门槛。固定融合云交叉跑两种网格实现时，差异显著收窄。冷跑两臂的 SIFT 描述子和原始匹配集合相同，验证内点、稀疏标定和深度结果则有差异。组合版留作对照。Bridge 冷跑另捕捉到 main 因网格非有限坐标而无法发布照片 GLB。固定同一失败工件，修复移除 2 个顶点及其 6 个面，保留其余 352,028 面，并在真实 Worker 中通过授权下载。两份健康网格文件逐字节一致。 [完整验证与产物](42-a800-worker-cold-validation-and-poisson-repair.md)
 
 ## 6 讨论与有效性边界
 
