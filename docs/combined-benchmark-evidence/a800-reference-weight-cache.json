@@ -1,0 +1,1043 @@
+{
+  "project_base": "234a20ec8be367e7ea7171d0089197aec3997f7c",
+  "colmap_build": "3.13.0=cuda_129h1e19e12_4",
+  "nvcc_version": "12.9.86",
+  "gpu": "NVIDIA A800 80GB PCIe",
+  "iterations": {
+    "photometric": 3,
+    "geometric": 3
+  },
+  "max_image_size_px": 3000,
+  "consistent_source_min": 2,
+  "same_sass_as_installed": [
+    {
+      "symbol": "_ZN6colmap3mvs18ComputeInitialCostILi11ELi1EEEvNS0_6GpuMatIfEES3_S3_yS3_S3_yyff",
+      "byte_identical": true,
+      "instruction_counts": {
+        "installed": 1048,
+        "trial_control": 1048
+      },
+      "sass_sha256": {
+        "installed": "83769f630666eeba364de20748bf3348de8bb1ad1521b926146e2f0bd8c2d8ca",
+        "trial_control": "83769f630666eeba364de20748bf3348de8bb1ad1521b926146e2f0bd8c2d8ca"
+      }
+    },
+    {
+      "symbol": "_ZN6colmap3mvs20SweepFromTopToBottomILi11ELi1ELb0ELb0ELb0EEEvNS0_6GpuMatIfEENS2_I17curandStateXORWOWEES3_S3_S3_NS2_IhEES3_S3_yS3_S3_yyyNS0_12SweepOptionsE",
+      "byte_identical": true,
+      "instruction_counts": {
+        "installed": 3464,
+        "trial_control": 3464
+      },
+      "sass_sha256": {
+        "installed": "fd27fca795237fcf30ed2df8c1a1721574c6153a1a68267d7ccee24a9ef9f6e5",
+        "trial_control": "fd27fca795237fcf30ed2df8c1a1721574c6153a1a68267d7ccee24a9ef9f6e5"
+      }
+    },
+    {
+      "symbol": "_ZN6colmap3mvs20SweepFromTopToBottomILi11ELi1ELb0ELb1ELb0EEEvNS0_6GpuMatIfEENS2_I17curandStateXORWOWEES3_S3_S3_NS2_IhEES3_S3_yS3_S3_yyyNS0_12SweepOptionsE",
+      "byte_identical": true,
+      "instruction_counts": {
+        "installed": 3904,
+        "trial_control": 3904
+      },
+      "sass_sha256": {
+        "installed": "c6a2387bd26c958f0e9d79c1c74e36f30ecb33cb84b83cd564c60531a2069d7a",
+        "trial_control": "c6a2387bd26c958f0e9d79c1c74e36f30ecb33cb84b83cd564c60531a2069d7a"
+      }
+    },
+    {
+      "symbol": "_ZN6colmap3mvs20SweepFromTopToBottomILi11ELi1ELb1ELb0ELb0EEEvNS0_6GpuMatIfEENS2_I17curandStateXORWOWEES3_S3_S3_NS2_IhEES3_S3_yS3_S3_yyyNS0_12SweepOptionsE",
+      "byte_identical": true,
+      "instruction_counts": {
+        "installed": 3680,
+        "trial_control": 3680
+      },
+      "sass_sha256": {
+        "installed": "905750ea15fdbe18f047e832d882f0c2e99a9ae527030e12a9f952fe3a8ae3b6",
+        "trial_control": "905750ea15fdbe18f047e832d882f0c2e99a9ae527030e12a9f952fe3a8ae3b6"
+      }
+    },
+    {
+      "symbol": "_ZN6colmap3mvs20SweepFromTopToBottomILi11ELi1ELb1ELb1ELb1EEEvNS0_6GpuMatIfEENS2_I17curandStateXORWOWEES3_S3_S3_NS2_IhEES3_S3_yS3_S3_yyyNS0_12SweepOptionsE",
+      "byte_identical": true,
+      "instruction_counts": {
+        "installed": 4152,
+        "trial_control": 4152
+      },
+      "sass_sha256": {
+        "installed": "bffd3d35e9e472c3387dda6783e7251bfb0560a20c8e6ec4692901d02edc7dbe",
+        "trial_control": "bffd3d35e9e472c3387dda6783e7251bfb0560a20c8e6ec4692901d02edc7dbe"
+      }
+    }
+  ],
+  "native_replay": [
+    {
+      "control": "courtyard-smoke-native",
+      "candidate": "courtyard-smoke-control",
+      "wall_saved_pct": -3.621128294043885,
+      "sweep_saved_pct": 0.03178860003002493,
+      "valid_depth_pixels_by_stage": [
+        null,
+        {
+          "photometric": 5828828,
+          "geometric": 2973357
+        }
+      ],
+      "maps": {
+        "photometric/depth_maps": {
+          "files": 1,
+          "identical": 1,
+          "differences": []
+        },
+        "photometric/normal_maps": {
+          "files": 1,
+          "identical": 1,
+          "differences": []
+        },
+        "geometric/depth_maps": {
+          "files": 1,
+          "identical": 1,
+          "differences": []
+        },
+        "geometric/normal_maps": {
+          "files": 1,
+          "identical": 1,
+          "differences": []
+        }
+      }
+    },
+    {
+      "control": "bridge-smoke-native",
+      "candidate": "bridge-smoke-control",
+      "wall_saved_pct": 0.605963411637378,
+      "sweep_saved_pct": -0.05673782652200199,
+      "valid_depth_pixels_by_stage": [
+        null,
+        {
+          "photometric": 5867535,
+          "geometric": 4054824
+        }
+      ],
+      "maps": {
+        "photometric/depth_maps": {
+          "files": 1,
+          "identical": 1,
+          "differences": []
+        },
+        "photometric/normal_maps": {
+          "files": 1,
+          "identical": 1,
+          "differences": []
+        },
+        "geometric/depth_maps": {
+          "files": 1,
+          "identical": 1,
+          "differences": []
+        },
+        "geometric/normal_maps": {
+          "files": 1,
+          "identical": 1,
+          "differences": []
+        }
+      }
+    }
+  ],
+  "scenes": {
+    "bridge": {
+      "cached": {
+        "pairs": [
+          {
+            "control": {
+              "id": "bridge-smoke-control",
+              "wall_seconds": 54.9474191069603,
+              "sweep_seconds": 35.7989,
+              "sweep_seconds_by_stage": {
+                "photometric": 14.1643,
+                "geometric": 21.634600000000002
+              },
+              "peak_rss_kib": 4870488,
+              "gpu_index": "0",
+              "peak_board_mib": 3039,
+              "median_busy_sm_mhz": 1410.0
+            },
+            "cached": {
+              "id": "bridge-smoke-cached",
+              "wall_seconds": 59.36156357638538,
+              "sweep_seconds": 40.501,
+              "sweep_seconds_by_stage": {
+                "photometric": 14.9865,
+                "geometric": 25.5145
+              },
+              "peak_rss_kib": 4870272,
+              "gpu_index": "0",
+              "peak_board_mib": 3039,
+              "median_busy_sm_mhz": 1410
+            },
+            "wall_slowdown_pct": 8.033397275370735,
+            "sweep_slowdown_pct": 13.134761123945138,
+            "maps_equal": 4,
+            "maps_tested": 4,
+            "valid_depth_pixels": [
+              {
+                "photometric": 5867535,
+                "geometric": 4054824
+              },
+              {
+                "photometric": 5867535,
+                "geometric": 4054824
+              }
+            ],
+            "changed_maps": {}
+          },
+          {
+            "control": {
+              "id": "bridge-pair-cached-1-control",
+              "wall_seconds": 53.91582137160003,
+              "sweep_seconds": 35.7777,
+              "sweep_seconds_by_stage": {
+                "photometric": 14.142399999999999,
+                "geometric": 21.6353
+              },
+              "peak_rss_kib": 4870652,
+              "gpu_index": "0",
+              "peak_board_mib": 3039,
+              "median_busy_sm_mhz": 1410
+            },
+            "cached": {
+              "id": "bridge-pair-cached-1-cached",
+              "wall_seconds": 59.35592115111649,
+              "sweep_seconds": 40.44120000000001,
+              "sweep_seconds_by_stage": {
+                "photometric": 14.923,
+                "geometric": 25.5182
+              },
+              "peak_rss_kib": 4870476,
+              "gpu_index": "0",
+              "peak_board_mib": 3039,
+              "median_busy_sm_mhz": 1410.0
+            },
+            "wall_slowdown_pct": 10.089987764485798,
+            "sweep_slowdown_pct": 13.03465566540054,
+            "maps_equal": 4,
+            "maps_tested": 4,
+            "valid_depth_pixels": [
+              {
+                "photometric": 5867535,
+                "geometric": 4054824
+              },
+              {
+                "photometric": 5867535,
+                "geometric": 4054824
+              }
+            ],
+            "changed_maps": {}
+          }
+        ],
+        "wall_seconds": {
+          "control": {
+            "median": 54.431620239280164,
+            "min": 53.91582137160003,
+            "max": 54.9474191069603
+          },
+          "cached": {
+            "median": 59.358742363750935,
+            "min": 59.35592115111649,
+            "max": 59.36156357638538
+          }
+        },
+        "sweep_seconds": {
+          "control": {
+            "median": 35.78830000000001,
+            "min": 35.7777,
+            "max": 35.7989
+          },
+          "cached": {
+            "median": 40.47110000000001,
+            "min": 40.44120000000001,
+            "max": 40.501
+          }
+        },
+        "wall_slowdown_pct": {
+          "median": 9.061692519928267,
+          "min": 8.033397275370735,
+          "max": 10.089987764485798
+        },
+        "sweep_slowdown_pct": {
+          "median": 13.08470839467284,
+          "min": 13.03465566540054,
+          "max": 13.134761123945138
+        },
+        "sweep_stage_slowdown_pct": {
+          "photometric": {
+            "median": 5.662153393900892,
+            "min": 5.519572349813329,
+            "max": 5.804734437988457
+          },
+          "geometric": {
+            "median": 17.940415747434212,
+            "min": 17.933772752905064,
+            "max": 17.94705874196336
+          }
+        }
+      },
+      "compact": {
+        "pairs": [
+          {
+            "control": {
+              "id": "bridge-pair-compact-1-control",
+              "wall_seconds": 53.689087929204106,
+              "sweep_seconds": 35.7423,
+              "sweep_seconds_by_stage": {
+                "photometric": 14.1534,
+                "geometric": 21.588900000000002
+              },
+              "peak_rss_kib": 4738212,
+              "gpu_index": "1",
+              "peak_board_mib": 3063,
+              "median_busy_sm_mhz": 1410
+            },
+            "compact": {
+              "id": "bridge-pair-compact-1-compact",
+              "wall_seconds": 90.69187868200243,
+              "sweep_seconds": 72.0162,
+              "sweep_seconds_by_stage": {
+                "photometric": 34.518299999999996,
+                "geometric": 37.4979
+              },
+              "peak_rss_kib": 4738332,
+              "gpu_index": "1",
+              "peak_board_mib": 3063,
+              "median_busy_sm_mhz": 1410
+            },
+            "wall_slowdown_pct": 68.92050541367216,
+            "sweep_slowdown_pct": 101.48731335140715,
+            "maps_equal": 0,
+            "maps_tested": 4,
+            "valid_depth_pixels": [
+              {
+                "photometric": 5867535,
+                "geometric": 4054824
+              },
+              {
+                "photometric": 5867317,
+                "geometric": 4062140
+              }
+            ],
+            "changed_maps": {
+              "photometric/depth_maps": [
+                {
+                  "file": "img_0041_DSC_1220.jpg.photometric.bin",
+                  "components": 5868000,
+                  "changed_components": 5826742,
+                  "valid_pixels": [
+                    5867535,
+                    5867317
+                  ],
+                  "changed_mask_pixels": 566,
+                  "common_abs_error_p95": 1.9772231876850064,
+                  "common_abs_error_max": 501.7617974281311
+                }
+              ],
+              "photometric/normal_maps": [
+                {
+                  "file": "img_0041_DSC_1220.jpg.photometric.bin",
+                  "components": 17604000,
+                  "changed_components": 17349722
+                }
+              ],
+              "geometric/depth_maps": [
+                {
+                  "file": "img_0041_DSC_1220.jpg.geometric.bin",
+                  "components": 5868000,
+                  "changed_components": 4209857,
+                  "valid_pixels": [
+                    4054824,
+                    4062140
+                  ],
+                  "changed_mask_pixels": 306002,
+                  "common_abs_error_p95": 0.015693187713623047,
+                  "common_abs_error_max": 16.171550273895264
+                }
+              ],
+              "geometric/normal_maps": [
+                {
+                  "file": "img_0041_DSC_1220.jpg.geometric.bin",
+                  "components": 17604000,
+                  "changed_components": 12606129
+                }
+              ]
+            }
+          },
+          {
+            "control": {
+              "id": "bridge-pair-compact-2-control",
+              "wall_seconds": 53.609004290774465,
+              "sweep_seconds": 35.72430000000001,
+              "sweep_seconds_by_stage": {
+                "photometric": 14.146899999999999,
+                "geometric": 21.5774
+              },
+              "peak_rss_kib": 4738316,
+              "gpu_index": "1",
+              "peak_board_mib": 3063,
+              "median_busy_sm_mhz": 1410
+            },
+            "compact": {
+              "id": "bridge-pair-compact-2-compact",
+              "wall_seconds": 90.47073596343398,
+              "sweep_seconds": 72.126,
+              "sweep_seconds_by_stage": {
+                "photometric": 34.5262,
+                "geometric": 37.5998
+              },
+              "peak_rss_kib": 4742648,
+              "gpu_index": "1",
+              "peak_board_mib": 3063,
+              "median_busy_sm_mhz": 1410
+            },
+            "wall_slowdown_pct": 68.76033636573815,
+            "sweep_slowdown_pct": 101.89618830879819,
+            "maps_equal": 0,
+            "maps_tested": 4,
+            "valid_depth_pixels": [
+              {
+                "photometric": 5867535,
+                "geometric": 4054824
+              },
+              {
+                "photometric": 5867317,
+                "geometric": 4062140
+              }
+            ],
+            "changed_maps": {
+              "photometric/depth_maps": [
+                {
+                  "file": "img_0041_DSC_1220.jpg.photometric.bin",
+                  "components": 5868000,
+                  "changed_components": 5826742,
+                  "valid_pixels": [
+                    5867535,
+                    5867317
+                  ],
+                  "changed_mask_pixels": 566,
+                  "common_abs_error_p95": 1.9772231876850064,
+                  "common_abs_error_max": 501.7617974281311
+                }
+              ],
+              "photometric/normal_maps": [
+                {
+                  "file": "img_0041_DSC_1220.jpg.photometric.bin",
+                  "components": 17604000,
+                  "changed_components": 17349722
+                }
+              ],
+              "geometric/depth_maps": [
+                {
+                  "file": "img_0041_DSC_1220.jpg.geometric.bin",
+                  "components": 5868000,
+                  "changed_components": 4209857,
+                  "valid_pixels": [
+                    4054824,
+                    4062140
+                  ],
+                  "changed_mask_pixels": 306002,
+                  "common_abs_error_p95": 0.015693187713623047,
+                  "common_abs_error_max": 16.171550273895264
+                }
+              ],
+              "geometric/normal_maps": [
+                {
+                  "file": "img_0041_DSC_1220.jpg.geometric.bin",
+                  "components": 17604000,
+                  "changed_components": 12606129
+                }
+              ]
+            }
+          }
+        ],
+        "wall_seconds": {
+          "control": {
+            "median": 53.649046109989285,
+            "min": 53.609004290774465,
+            "max": 53.689087929204106
+          },
+          "compact": {
+            "median": 90.5813073227182,
+            "min": 90.47073596343398,
+            "max": 90.69187868200243
+          }
+        },
+        "sweep_seconds": {
+          "control": {
+            "median": 35.7333,
+            "min": 35.72430000000001,
+            "max": 35.7423
+          },
+          "compact": {
+            "median": 72.0711,
+            "min": 72.0162,
+            "max": 72.126
+          }
+        },
+        "wall_slowdown_pct": {
+          "median": 68.84042088970516,
+          "min": 68.76033636573815,
+          "max": 68.92050541367216
+        },
+        "sweep_slowdown_pct": {
+          "median": 101.69175083010268,
+          "min": 101.48731335140715,
+          "max": 101.89618830879819
+        },
+        "sweep_stage_slowdown_pct": {
+          "photometric": {
+            "median": 143.97093125073587,
+            "min": 143.8869812200602,
+            "max": 144.05488128141153
+          },
+          "geometric": {
+            "median": 73.9730587921692,
+            "min": 73.69064658227143,
+            "max": 74.25547100206697
+          }
+        }
+      }
+    },
+    "courtyard": {
+      "cached": {
+        "pairs": [
+          {
+            "control": {
+              "id": "courtyard-smoke-control",
+              "wall_seconds": 53.577006516978145,
+              "sweep_seconds": 34.592600000000004,
+              "sweep_seconds_by_stage": {
+                "photometric": 13.866700000000002,
+                "geometric": 20.725900000000003
+              },
+              "peak_rss_kib": 4739808,
+              "gpu_index": "0",
+              "peak_board_mib": 3039,
+              "median_busy_sm_mhz": 1410
+            },
+            "cached": {
+              "id": "courtyard-smoke-cached",
+              "wall_seconds": 58.678190698847175,
+              "sweep_seconds": 39.5577,
+              "sweep_seconds_by_stage": {
+                "photometric": 14.778500000000001,
+                "geometric": 24.7792
+              },
+              "peak_rss_kib": 4703844,
+              "gpu_index": "0",
+              "peak_board_mib": 3039,
+              "median_busy_sm_mhz": 1410.0
+            },
+            "wall_slowdown_pct": 9.521219107776213,
+            "sweep_slowdown_pct": 14.353069731676694,
+            "maps_equal": 4,
+            "maps_tested": 4,
+            "valid_depth_pixels": [
+              {
+                "photometric": 5828828,
+                "geometric": 2973357
+              },
+              {
+                "photometric": 5828828,
+                "geometric": 2973357
+              }
+            ],
+            "changed_maps": {}
+          },
+          {
+            "control": {
+              "id": "courtyard-pair-cached-1-control",
+              "wall_seconds": 52.864326160401106,
+              "sweep_seconds": 34.834399999999995,
+              "sweep_seconds_by_stage": {
+                "photometric": 14.1026,
+                "geometric": 20.7318
+              },
+              "peak_rss_kib": 4705876,
+              "gpu_index": "0",
+              "peak_board_mib": 3377,
+              "median_busy_sm_mhz": 1410
+            },
+            "cached": {
+              "id": "courtyard-pair-cached-1-cached",
+              "wall_seconds": 57.52760883420706,
+              "sweep_seconds": 39.527200000000015,
+              "sweep_seconds_by_stage": {
+                "photometric": 14.7477,
+                "geometric": 24.7795
+              },
+              "peak_rss_kib": 4741748,
+              "gpu_index": "0",
+              "peak_board_mib": 3039,
+              "median_busy_sm_mhz": 1410
+            },
+            "wall_slowdown_pct": 8.82122787237769,
+            "sweep_slowdown_pct": 13.471740578279,
+            "maps_equal": 4,
+            "maps_tested": 4,
+            "valid_depth_pixels": [
+              {
+                "photometric": 5828828,
+                "geometric": 2973357
+              },
+              {
+                "photometric": 5828828,
+                "geometric": 2973357
+              }
+            ],
+            "changed_maps": {}
+          }
+        ],
+        "wall_seconds": {
+          "control": {
+            "median": 53.220666338689625,
+            "min": 52.864326160401106,
+            "max": 53.577006516978145
+          },
+          "cached": {
+            "median": 58.102899766527116,
+            "min": 57.52760883420706,
+            "max": 58.678190698847175
+          }
+        },
+        "sweep_seconds": {
+          "control": {
+            "median": 34.713499999999996,
+            "min": 34.592600000000004,
+            "max": 34.834399999999995
+          },
+          "cached": {
+            "median": 39.54245,
+            "min": 39.527200000000015,
+            "max": 39.5577
+          }
+        },
+        "wall_slowdown_pct": {
+          "median": 9.171223490076951,
+          "min": 8.82122787237769,
+          "max": 9.521219107776213
+        },
+        "sweep_slowdown_pct": {
+          "median": 13.912405154977847,
+          "min": 13.471740578279,
+          "max": 14.353069731676694
+        },
+        "sweep_stage_slowdown_pct": {
+          "photometric": {
+            "median": 5.574899386805631,
+            "min": 4.574333810786668,
+            "max": 6.575464962824595
+          },
+          "geometric": {
+            "median": 19.54040132720356,
+            "min": 19.524112715731377,
+            "max": 19.556689938675742
+          }
+        }
+      },
+      "compact": {
+        "pairs": [
+          {
+            "control": {
+              "id": "courtyard-pair-compact-1-control",
+              "wall_seconds": 52.32026119530201,
+              "sweep_seconds": 34.477,
+              "sweep_seconds_by_stage": {
+                "photometric": 13.8429,
+                "geometric": 20.634099999999997
+              },
+              "peak_rss_kib": 4739792,
+              "gpu_index": "1",
+              "peak_board_mib": 3063,
+              "median_busy_sm_mhz": 1410
+            },
+            "compact": {
+              "id": "courtyard-pair-compact-1-compact",
+              "wall_seconds": 88.07329394482076,
+              "sweep_seconds": 69.8679,
+              "sweep_seconds_by_stage": {
+                "photometric": 33.635999999999996,
+                "geometric": 36.231899999999996
+              },
+              "peak_rss_kib": 4739604,
+              "gpu_index": "1",
+              "peak_board_mib": 3063,
+              "median_busy_sm_mhz": 1410.0
+            },
+            "wall_slowdown_pct": 68.3349660967081,
+            "sweep_slowdown_pct": 102.65075267569688,
+            "maps_equal": 0,
+            "maps_tested": 4,
+            "valid_depth_pixels": [
+              {
+                "photometric": 5828828,
+                "geometric": 2973357
+              },
+              {
+                "photometric": 5828857,
+                "geometric": 2973187
+              }
+            ],
+            "changed_maps": {
+              "photometric/depth_maps": [
+                {
+                  "file": "img_0005_DSC_0291.jpg.photometric.bin",
+                  "components": 5829000,
+                  "changed_components": 5804196,
+                  "valid_pixels": [
+                    5828828,
+                    5828857
+                  ],
+                  "changed_mask_pixels": 99,
+                  "common_abs_error_p95": 1.7042466163635166,
+                  "common_abs_error_max": 96.37297439575195
+                }
+              ],
+              "photometric/normal_maps": [
+                {
+                  "file": "img_0005_DSC_0291.jpg.photometric.bin",
+                  "components": 17487000,
+                  "changed_components": 16990233
+                }
+              ],
+              "geometric/depth_maps": [
+                {
+                  "file": "img_0005_DSC_0291.jpg.geometric.bin",
+                  "components": 5829000,
+                  "changed_components": 3147105,
+                  "valid_pixels": [
+                    2973357,
+                    2973187
+                  ],
+                  "changed_mask_pixels": 349580,
+                  "common_abs_error_p95": 0.01335763931274414,
+                  "common_abs_error_max": 7.79238224029541
+                }
+              ],
+              "geometric/normal_maps": [
+                {
+                  "file": "img_0005_DSC_0291.jpg.geometric.bin",
+                  "components": 17487000,
+                  "changed_components": 9432759
+                }
+              ]
+            }
+          },
+          {
+            "control": {
+              "id": "courtyard-pair-compact-2-control",
+              "wall_seconds": 52.41654562391341,
+              "sweep_seconds": 34.47990000000001,
+              "sweep_seconds_by_stage": {
+                "photometric": 13.844500000000002,
+                "geometric": 20.635399999999997
+              },
+              "peak_rss_kib": 4741624,
+              "gpu_index": "1",
+              "peak_board_mib": 3063,
+              "median_busy_sm_mhz": 1410.0
+            },
+            "compact": {
+              "id": "courtyard-pair-compact-2-compact",
+              "wall_seconds": 88.06456317938864,
+              "sweep_seconds": 69.87340000000002,
+              "sweep_seconds_by_stage": {
+                "photometric": 33.62400000000001,
+                "geometric": 36.2494
+              },
+              "peak_rss_kib": 4739872,
+              "gpu_index": "1",
+              "peak_board_mib": 3063,
+              "median_busy_sm_mhz": 1410
+            },
+            "wall_slowdown_pct": 68.00909356226623,
+            "sweep_slowdown_pct": 102.64965965678554,
+            "maps_equal": 0,
+            "maps_tested": 4,
+            "valid_depth_pixels": [
+              {
+                "photometric": 5828828,
+                "geometric": 2973357
+              },
+              {
+                "photometric": 5828857,
+                "geometric": 2973187
+              }
+            ],
+            "changed_maps": {
+              "photometric/depth_maps": [
+                {
+                  "file": "img_0005_DSC_0291.jpg.photometric.bin",
+                  "components": 5829000,
+                  "changed_components": 5804196,
+                  "valid_pixels": [
+                    5828828,
+                    5828857
+                  ],
+                  "changed_mask_pixels": 99,
+                  "common_abs_error_p95": 1.7042466163635166,
+                  "common_abs_error_max": 96.37297439575195
+                }
+              ],
+              "photometric/normal_maps": [
+                {
+                  "file": "img_0005_DSC_0291.jpg.photometric.bin",
+                  "components": 17487000,
+                  "changed_components": 16990233
+                }
+              ],
+              "geometric/depth_maps": [
+                {
+                  "file": "img_0005_DSC_0291.jpg.geometric.bin",
+                  "components": 5829000,
+                  "changed_components": 3147105,
+                  "valid_pixels": [
+                    2973357,
+                    2973187
+                  ],
+                  "changed_mask_pixels": 349580,
+                  "common_abs_error_p95": 0.01335763931274414,
+                  "common_abs_error_max": 7.79238224029541
+                }
+              ],
+              "geometric/normal_maps": [
+                {
+                  "file": "img_0005_DSC_0291.jpg.geometric.bin",
+                  "components": 17487000,
+                  "changed_components": 9432759
+                }
+              ]
+            }
+          }
+        ],
+        "wall_seconds": {
+          "control": {
+            "median": 52.36840340960771,
+            "min": 52.32026119530201,
+            "max": 52.41654562391341
+          },
+          "compact": {
+            "median": 88.0689285621047,
+            "min": 88.06456317938864,
+            "max": 88.07329394482076
+          }
+        },
+        "sweep_seconds": {
+          "control": {
+            "median": 34.47845,
+            "min": 34.477,
+            "max": 34.47990000000001
+          },
+          "compact": {
+            "median": 69.87065000000001,
+            "min": 69.8679,
+            "max": 69.87340000000002
+          }
+        },
+        "wall_slowdown_pct": {
+          "median": 68.17202982948717,
+          "min": 68.00909356226623,
+          "max": 68.3349660967081
+        },
+        "sweep_slowdown_pct": {
+          "median": 102.65020616624122,
+          "min": 102.64965965678554,
+          "max": 102.65075267569688
+        },
+        "sweep_stage_slowdown_pct": {
+          "photometric": {
+            "median": 142.9263886030035,
+            "min": 142.86900935389508,
+            "max": 142.9837678521119
+          },
+          "geometric": {
+            "median": 75.62921654167414,
+            "min": 75.59234471093967,
+            "max": 75.66608837240861
+          }
+        }
+      }
+    }
+  },
+  "courtyard_nsys": {
+    "control": {
+      "sweep_launches": 24,
+      "sweep_kernel_seconds": 34.119587938,
+      "all_kernel_seconds": 35.045463826,
+      "sweep_share_pct": 97.35807209572984,
+      "memory_operation_seconds": {
+        "[CUDA memcpy Host-to-Array]": 0.081044135,
+        "[CUDA memcpy Device-to-Host]": 0.026503629,
+        "[CUDA memcpy Host-to-Device]": 0.009859028,
+        "[CUDA memcpy Device-to-Array]": 0.001115754
+      },
+      "all_memory_operation_seconds": 0.118522546
+    },
+    "cached": {
+      "sweep_launches": 24,
+      "sweep_kernel_seconds": 39.082967313,
+      "all_kernel_seconds": 40.008946238,
+      "sweep_share_pct": 97.68557032346801,
+      "memory_operation_seconds": {
+        "[CUDA memcpy Host-to-Array]": 0.086331566,
+        "[CUDA memcpy Device-to-Host]": 0.025890923,
+        "[CUDA memcpy Host-to-Device]": 0.010425656,
+        "[CUDA memcpy Device-to-Array]": 0.001115814
+      },
+      "all_memory_operation_seconds": 0.123763959
+    },
+    "compact": {
+      "sweep_launches": 24,
+      "sweep_kernel_seconds": 69.538521262,
+      "all_kernel_seconds": 70.465552308,
+      "sweep_share_pct": 98.68441952750472,
+      "memory_operation_seconds": {
+        "[CUDA memcpy Host-to-Array]": 0.079094413,
+        "[CUDA memcpy Device-to-Host]": 0.026078448,
+        "[CUDA memcpy Host-to-Device]": 0.009588756,
+        "[CUDA memcpy Device-to-Array]": 0.001116743
+      },
+      "all_memory_operation_seconds": 0.11587836000000001
+    }
+  },
+  "kernel_resources": {
+    "device": {
+      "warp_size": 32,
+      "max_threads_per_sm": 2048,
+      "max_shared_bytes_per_sm": 167936,
+      "max_registers_per_sm": 65536
+    },
+    "control": [
+      {
+        "geometric_term": false,
+        "photometric_filter": false,
+        "geometric_filter": false,
+        "shared_bytes_per_block": 4224,
+        "local_bytes_per_thread": 128,
+        "registers_per_thread": 124,
+        "max_blocks_per_sm": 16,
+        "max_thread_occupancy_pct": 25.0
+      },
+      {
+        "geometric_term": false,
+        "photometric_filter": true,
+        "geometric_filter": false,
+        "shared_bytes_per_block": 4224,
+        "local_bytes_per_thread": 128,
+        "registers_per_thread": 128,
+        "max_blocks_per_sm": 16,
+        "max_thread_occupancy_pct": 25.0
+      },
+      {
+        "geometric_term": true,
+        "photometric_filter": false,
+        "geometric_filter": false,
+        "shared_bytes_per_block": 4224,
+        "local_bytes_per_thread": 128,
+        "registers_per_thread": 128,
+        "max_blocks_per_sm": 16,
+        "max_thread_occupancy_pct": 25.0
+      },
+      {
+        "geometric_term": true,
+        "photometric_filter": true,
+        "geometric_filter": true,
+        "shared_bytes_per_block": 4224,
+        "local_bytes_per_thread": 128,
+        "registers_per_thread": 127,
+        "max_blocks_per_sm": 16,
+        "max_thread_occupancy_pct": 25.0
+      }
+    ],
+    "cached": [
+      {
+        "geometric_term": false,
+        "photometric_filter": false,
+        "geometric_filter": false,
+        "shared_bytes_per_block": 19712,
+        "local_bytes_per_thread": 112,
+        "registers_per_thread": 127,
+        "max_blocks_per_sm": 8,
+        "max_thread_occupancy_pct": 12.5
+      },
+      {
+        "geometric_term": false,
+        "photometric_filter": true,
+        "geometric_filter": false,
+        "shared_bytes_per_block": 19712,
+        "local_bytes_per_thread": 112,
+        "registers_per_thread": 128,
+        "max_blocks_per_sm": 8,
+        "max_thread_occupancy_pct": 12.5
+      },
+      {
+        "geometric_term": true,
+        "photometric_filter": false,
+        "geometric_filter": false,
+        "shared_bytes_per_block": 19712,
+        "local_bytes_per_thread": 128,
+        "registers_per_thread": 128,
+        "max_blocks_per_sm": 8,
+        "max_thread_occupancy_pct": 12.5
+      },
+      {
+        "geometric_term": true,
+        "photometric_filter": true,
+        "geometric_filter": true,
+        "shared_bytes_per_block": 19712,
+        "local_bytes_per_thread": 128,
+        "registers_per_thread": 128,
+        "max_blocks_per_sm": 8,
+        "max_thread_occupancy_pct": 12.5
+      }
+    ],
+    "compact": [
+      {
+        "geometric_term": false,
+        "photometric_filter": false,
+        "geometric_filter": false,
+        "shared_bytes_per_block": 8448,
+        "local_bytes_per_thread": 112,
+        "registers_per_thread": 123,
+        "max_blocks_per_sm": 16,
+        "max_thread_occupancy_pct": 25.0
+      },
+      {
+        "geometric_term": false,
+        "photometric_filter": true,
+        "geometric_filter": false,
+        "shared_bytes_per_block": 8448,
+        "local_bytes_per_thread": 112,
+        "registers_per_thread": 127,
+        "max_blocks_per_sm": 16,
+        "max_thread_occupancy_pct": 25.0
+      },
+      {
+        "geometric_term": true,
+        "photometric_filter": false,
+        "geometric_filter": false,
+        "shared_bytes_per_block": 8448,
+        "local_bytes_per_thread": 112,
+        "registers_per_thread": 124,
+        "max_blocks_per_sm": 16,
+        "max_thread_occupancy_pct": 25.0
+      },
+      {
+        "geometric_term": true,
+        "photometric_filter": true,
+        "geometric_filter": true,
+        "shared_bytes_per_block": 8448,
+        "local_bytes_per_thread": 112,
+        "registers_per_thread": 126,
+        "max_blocks_per_sm": 16,
+        "max_thread_occupancy_pct": 25.0
+      }
+    ]
+  }
+}

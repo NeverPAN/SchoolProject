@@ -597,6 +597,10 @@ Bridge 五对与 Courtyard 三对独立完整冷跑中，组合提速的配对�
 
 在双 A800、3000 px 上共享同一批已验证的光度深度、法向及相机，把几何估深从 3 次减至 2 次。Bridge 和 Courtyard 的几何阶段分别节省 29.74% 与 26.45%。Courtyard 的 5 cm 网格 F-score 下降 0.44 个百分点，8 个共同视角有支撑覆盖下降 0.79 个百分点。可见木桌面出现连续缺口，因而停止全链对照和合入。 [固定输入对照与 CUDA 剖析](44-a800-geometric-patchmatch-iterations.md)
 
+### 5.23 PatchMatch 参考双边权重缓存
+
+在 3000 px、光度与几何各 3 次的 Bridge 与 Courtyard 固定参考视角上，验证了参考双边权重在不同候选间的复用。用 CUDA 12.9.86 和 `--use_fast_math` 构建对照后，五个相关核的机器码与生产包一致。全窗口缓存生成了逐字节一致的深度与法向，但两场景估深墙钟分别增加 9.06% 和 9.17%。三行缓存的估深墙钟增加 68.84% 和 68.17%，几何有效掩膜有 5.21% 和 6.00% 的像素发生位置变化。Nsight Systems 复核显示耗时增加集中在扫掠核。生产路径继续采用上游 PatchMatch。该证据来自固定源图的单视角配对。 [实验与复现](45-a800-patchmatch-reference-weight-cache.md) · [配对测量数据](../combined-benchmark-evidence/a800-reference-weight-cache.json)
+
 ## 6 讨论与有效性边界
 
 | 结论层次 | 可支持的主张 | 仍缺的证据 |
