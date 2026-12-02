@@ -1,5 +1,7 @@
 # 第 42 篇　双 A800 冷跑与 Poisson 网格发布修复
 
+网页展示用途的后续验收和合入判断见第 43 篇。 [双 A800 提速组合展示复核](43-a800-display-acceptance.md)
+
 2026 年 12 月 2 日执行。基线为 GitHub `main` 当时的 `5fa1a8344706feef85cd87a99c4879629d687560`。组合版为 `856c25bd22aec304535040498c27efccd67f6204`。发布修复为基于 main 的独立提交 `cefe27bc9c5e3cb0e77bf0068061b3e989f5e0fa`。前 3 项的试验和取舍见第 41 篇。 [前序逐项证据](41-a800-sequential-mesh-experiments.md)
 
 ## 运行口径

@@ -37,6 +37,8 @@ conda create -n colmap-texture-cpu --override-channels -c conda-forge 'colmap=4.
 
 真实重建设置 `RECON_MODE=colmap`，将 `COLMAP_BIN` 指向主 CUDA 构建的绝对路径。检查 `nvidia-smi` 和 `"$COLMAP_BIN" -h` 后再启用 GPU。仅在需要尝试新任务的照片贴图时设置 `COLMAP_TEXTURER_BIN=/absolute/path/to/colmap-texture-cpu/bin/colmap`，并预检该二进制的 `mesh_texturer -h`。这不替代 `COLMAP_BIN`，也不改变 `RECON_USE_GPU`。缺少 CPU 配置、任务未产出可用网格/去畸变工作区或贴图失败时，不应把普通 GLB 当成照片贴图。移除可选变量即可恢复默认；现有模型不需重新生成。仅作流程演示用 `RECON_MODE=mock`，并明确标示模拟产物。
 
+### 可选 Poisson 密度网格复用
+
 Ubuntu 上的可选 Poisson 复用工具使用与主重建引擎相同的 COLMAP 3.13.0 conda 包。以用户权限在私有目录构建。将工具路径写入新任务使用的环境配置，Worker 校验冻结的工具哈希和所绑定的 COLMAP 主二进制哈希。
 
 ```bash
@@ -46,6 +48,8 @@ bash scripts/build_colmap_poisson_helper.sh /absolute/path/to/colmap-gpu /absolu
 ```
 
 配置缺失、二进制不匹配或辅助命令失败时，Worker 使用主引擎的原 Poisson 命令。含密度的临时网格在网格阶段退出时清理。
+
+### 数据库与进程启动
 
 初始化空库（存量库迁移前应先备份，并按维护窗口安排）：
 

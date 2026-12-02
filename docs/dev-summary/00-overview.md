@@ -54,6 +54,7 @@
 | [40 三维重建优先改进与实验计划](40-priority-reconstruction-experiments.md) | v1.7 评议核对与六项单因素试验的输入、时间预算和验收门槛。 |
 | [41 A800 主链逐项实验](41-a800-sequential-mesh-experiments.md) | 绝对无支撑面积、单因素融合、同库 Poisson 双档复用及验收结果。 |
 | [42 双 A800 冷跑与 Poisson 发布修复](42-a800-worker-cold-validation-and-poisson-repair.md) | 五对 Bridge、三对 Courtyard，固定工件交叉归因与真实故障发布恢复。 |
+| [43 双 A800 提速组合展示复核](43-a800-display-acceptance.md) | 一轮双场景冷跑、固定相机照片 GLB 对照与发布验收。 |
 
 ## 架构总图
 
