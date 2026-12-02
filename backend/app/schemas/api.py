@@ -143,7 +143,7 @@ class QualityCheckSummary(BaseModel):
 # Job
 # ---------------------------------------------------------------------------
 
-ReconPreset = Literal["fast", "standard", "high", "speed"]
+ReconPreset = Literal["fast", "standard", "high", "speed", "speed_preview"]
 MatcherType = Literal["auto", "exhaustive", "sequential"]
 
 

@@ -157,7 +157,12 @@
             <el-radio-button value="speed">提速</el-radio-button>
             <el-radio-button value="standard">标准</el-radio-button>
             <el-radio-button value="high">高精度</el-radio-button>
+            <el-radio-button value="speed_preview" :disabled="!jobForm.enable_dense">快速预览</el-radio-button>
           </el-radio-group>
+        </el-form-item>
+        <el-form-item v-if="jobForm.preset === 'speed_preview'">
+          <el-alert type="warning" :closable="false" show-icon
+            title="光度 3 次、几何 2 次。适合快速看整体，局部表面可能出现缺口。需要经验证的 CUDA COLMAP。" />
         </el-form-item>
         <el-form-item label="匹配策略">
           <el-select v-model="jobForm.matcher" style="width: 100%">
@@ -167,7 +172,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="稠密重建">
-          <el-switch v-model="jobForm.enable_dense" />
+          <el-switch v-model="jobForm.enable_dense" :disabled="jobForm.preset === 'speed_preview'" />
           <span class="hint">生成稠密点云（GPU 推荐，耗时较长）</span>
         </el-form-item>
         <el-form-item label="网格生成">

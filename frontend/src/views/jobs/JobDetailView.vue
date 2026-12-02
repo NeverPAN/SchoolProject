@@ -166,7 +166,7 @@ const lifecycle = new AbortController()
 let jobRequest: AbortController | undefined
 let logRequest: AbortController | undefined
 let timer: number | undefined
-const PRESET_LABELS: Record<string, string> = { fast: '快速', standard: '标准', high: '高精度', speed: '提速' }
+const PRESET_LABELS: Record<string, string> = { fast: '快速', standard: '标准', high: '高精度', speed: '提速', speed_preview: '快速预览' }
 const MATCHER_LABELS: Record<string, string> = { auto: '自动', exhaustive: '穷举', sequential: '顺序' }
 const isMock = computed(() => job.value?.pipeline_mode === 'mock')
 const isRegionJob = computed(() => job.value?.pipeline_mode === 'local_update')
@@ -183,7 +183,7 @@ const frozenPreflight = computed(() => (job.value?.config?.preflight || null) as
 const frozenCapability = computed(() => (job.value?.config?.capability || null) as { colmap_has_cuda?: boolean; requested_gpu_index?: number[]; visible_gpu_count?: number | null } | null)
 const RESOLVED_LABELS: Record<string, string> = {
   max_features: 'SIFT 特征上限', matcher: '匹配策略', poisson_depth: 'Poisson 深度', poisson_threads: 'Poisson 线程',
-  poisson_trim: 'Poisson trim', dense_max_image_size: '稠密最大边长', patchmatch_iterations: 'PatchMatch 迭代',
+  poisson_trim: 'Poisson trim', dense_max_image_size: '稠密最大边长', patchmatch_iterations: 'PatchMatch 迭代', patchmatch_geometric_iterations: '几何 PatchMatch 迭代',
   fusion_threads: '融合线程', texture_start_scale: '贴图起始档', gpu_index: 'GPU 索引',
 }
 function resolvedLabel(key: string) {

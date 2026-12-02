@@ -149,6 +149,11 @@ def create_job(
     frozen = resolve_job_config(preset, matcher, enable_dense, enable_mesh, mode,
                                 filenames=[img.original_filename for img in images])
     resolved = frozen["resolved"]
+    if preset == "speed_preview" and "patchmatch_geometric_iterations" not in resolved:
+        raise ValidationError(
+            "快速预览需要开启稠密重建，并使用经验证的 CUDA COLMAP 3.13.0 构建。",
+            code="SPEED_PREVIEW_UNAVAILABLE",
+        )
 
     # A1 能力门槛：稠密需要 CUDA COLMAP；请求的每张 GPU 都必须真实可见。
     # 不再静默把稠密任务降级为稀疏成功。

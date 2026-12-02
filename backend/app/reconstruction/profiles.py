@@ -25,18 +25,24 @@ from app.reconstruction.manifest import sha256_file
 # speed 画像的迭代/线程/贴图档为显式画像参数，优先于全局环境变量。
 # poisson_trim 是网格候选基准（COLMAP 默认 10）；当上部支撑不足时，
 # 管线按预声明门槛自动生成 trim-1 候选并裁定，而不是固定使用 trim=9。
+_SPEED_PROFILE = {
+    "max_features": 8192, "poisson_depth": 10, "matcher_default": "exhaustive",
+    "patchmatch_iterations": 3, "fusion_threads": 16, "texture_start_scale": 0.125,
+}
+
 PROFILES: dict[str, dict] = {
     "fast": {"max_features": 4096, "poisson_depth": 8, "matcher_default": "sequential"},
     "standard": {"max_features": 8192, "poisson_depth": 10, "matcher_default": "exhaustive"},
     "high": {"max_features": 16384, "poisson_depth": 12, "matcher_default": "exhaustive"},
-    "speed": {
-        "max_features": 8192, "poisson_depth": 10, "matcher_default": "exhaustive",
-        "patchmatch_iterations": 3, "fusion_threads": 16, "texture_start_scale": 0.125,
-    },
+    "speed": _SPEED_PROFILE,
+    "speed_preview": {**_SPEED_PROFILE, "patchmatch_geometric_iterations": 2},
 }
 
 POISSON_TRIM_DEFAULT = 10
 MESH_UPGRADE_TOP_BAND_THRESHOLD = 0.7
+# CUDA COLMAP 3.13.0 conda-forge cuda_129h1e19e12_4. This build's controller
+# reuses complete unfiltered photometric maps before the geometric pass.
+SPEED_SPLIT_PATCHMATCH_ENGINE_SHA256 = "03cae2ba2a7d1bb2fb19616894b1bf2d67b5bfd6df31b674efdb2be7612459a7"
 
 SEQUENCE_MIN_IMAGES = 6
 _NUMBER_RE = re.compile(r"(\d+)")
@@ -163,6 +169,9 @@ def resolve_job_config(
         "texturer_bin_sha256": texturer_sha,
         "use_gpu": settings.use_gpu if mode == "colmap" else False,
     }
+    if (preset == "speed_preview" and mode == "colmap" and enable_dense and resolved["use_gpu"]
+            and colmap_sha == SPEED_SPLIT_PATCHMATCH_ENGINE_SHA256):
+        resolved["patchmatch_geometric_iterations"] = profile["patchmatch_geometric_iterations"]
     if mode == "colmap" and settings.colmap_poisson_helper_bin:
         helper_bin, helper_sha = freeze_executable(settings.colmap_poisson_helper_bin)
         if helper_bin and helper_sha:

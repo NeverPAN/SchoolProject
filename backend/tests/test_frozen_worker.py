@@ -20,11 +20,14 @@ from tests.test_mesh_quality import _camera_images_bin, _write_cloud
 
 
 @pytest.fixture
-def submitted(client, auth_headers, project, upload_images, monkeypatch, tmp_path):
+def submitted(client, auth_headers, project, upload_images, monkeypatch, tmp_path, request):
     main, texture, other = (tmp_path / name for name in ("main.exe", "texture.exe", "worker.exe"))
     for binary in (main, texture, other):
         binary.write_text(binary.name)
         binary.chmod(binary.stat().st_mode | 0o111)
+    split = getattr(request, "param", None) == "split"
+    if split:
+        monkeypatch.setattr(profiles, "SPEED_SPLIT_PATCHMATCH_ENGINE_SHA256", sha256_file(main))
     settings = get_settings()
     for key, value in {"recon_mode": "colmap", "colmap_bin": str(main), "colmap_texturer_bin": str(texture),
                        "colmap_gpu_index": "0,1", "recon_use_gpu": "1"}.items():
@@ -40,7 +43,8 @@ def submitted(client, auth_headers, project, upload_images, monkeypatch, tmp_pat
     monkeypatch.setattr(profiles, "_visible_gpu_count", lambda: 2)
     monkeypatch.setattr(job_service, "enqueue_job", lambda *_: None)
     upload_images(3)
-    response = client.post(f"/api/v1/projects/{project['id']}/jobs", json={"preset": "speed"}, headers=auth_headers)
+    preset = "speed_preview" if split else "speed"
+    response = client.post(f"/api/v1/projects/{project['id']}/jobs", json={"preset": preset}, headers=auth_headers)
     assert response.status_code == 202, response.text
     job = response.json()
     monkeypatch.setattr(settings, "colmap_bin", str(other))
@@ -89,8 +93,9 @@ def cli(tmp_path, monkeypatch):
                 (dense / "stereo" / name).write_text(f"{image_name}\n")
             (dense / "images" / image_name).write_bytes(b"fixture")
         elif command == "patch_match_stereo":
+            kind = "geometric" if args[args.index("--PatchMatchStereo.geom_consistency") + 1] == "true" else "photometric"
             for name in ("depth_maps", "normal_maps"):
-                (path("--workspace_path") / "stereo" / name / f"{image_name}.geometric.bin").write_bytes(b"fixture")
+                (path("--workspace_path") / "stereo" / name / f"{image_name}.{kind}.bin").write_bytes(b"fixture")
         elif command == "stereo_fusion":
             path("--output_path").write_bytes(dense_cloud.read_bytes())
         elif command == "poisson_mesher":
@@ -178,6 +183,7 @@ def test_frozen_worker_and_quality_publication(client, auth_headers, project, su
     dense_checkpoint = read_manifest(submitted.checkpoints / "DENSE_RECONSTRUCTION")
     assert dense_checkpoint["params"]["engine"] == manifest["engine"]
     assert dense_checkpoint["params"]["gpu_index"] == "0,1"
+    assert "num_geometric_iterations" not in dense_checkpoint["params"]
     assert all(path == str(submitted.main) for path in submitted.probes)
     extract, = (cmd for cmd in cli if cmd[1] == "feature_extractor")
     assert extract[extract.index("--FeatureExtraction.use_gpu") + 1] == "1"
@@ -185,6 +191,59 @@ def test_frozen_worker_and_quality_publication(client, auth_headers, project, su
     assert dense[0] == str(submitted.main) and dense[dense.index("--PatchMatchStereo.gpu_index") + 1] == "0,1"
     assert sum(cmd[1] == "poisson_mesher" for cmd in cli) == poisson_runs
     assert [cmd[0] for cmd in cli if cmd[1] == "mesh_texturer"] == [str(submitted.texture)] * 2
+
+
+@pytest.mark.parametrize("submitted", ["split"], indirect=True)
+@pytest.mark.parametrize("attempt", ["success", "missing_photometric", "cancel_geometry"])
+def test_split_patchmatch_publishes_complete_checkpoint_only(client, auth_headers, project, submitted, cli,
+                                                           monkeypatch, attempt):
+    job_id = submitted.job["id"]
+    assert submitted.job["config"]["resolved"]["patchmatch_geometric_iterations"] == 2
+    dense_checkpoint = submitted.checkpoints / "DENSE_RECONSTRUCTION"
+    real_stub = adapter.ColmapAdapter.run_command
+
+    def interrupted(self, args, *rest, **kwargs):
+        if args[0] != "patch_match_stereo":
+            return real_stub(self, args, *rest, **kwargs)
+        geometric = args[args.index("--PatchMatchStereo.geom_consistency") + 1] == "true"
+        if geometric and attempt == "cancel_geometry":
+            raise pipeline.StageCancelled("DENSE_RECONSTRUCTION")
+        real_stub(self, args, *rest, **kwargs)
+        if not geometric and attempt == "missing_photometric":
+            dense = Path(args[args.index("--workspace_path") + 1])
+            (dense / "stereo/normal_maps/view.jpg.photometric.bin").unlink()
+
+    monkeypatch.setattr(adapter.ColmapAdapter, "run_command", interrupted)
+    result = run_reconstruction_job(job_id)
+    if attempt != "success":
+        assert read_manifest(dense_checkpoint) is None
+        assert [cmd[1] for cmd in cli].count("patch_match_stereo") == 1
+        if attempt == "missing_photometric":
+            assert not result["ok"] and result["stage"] == "DENSE_RECONSTRUCTION"
+            return
+        assert result == {"ok": True, "cancelled": True}
+        monkeypatch.setattr(adapter.ColmapAdapter, "run_command", real_stub)
+        response = client.post(f"/api/v1/jobs/{job_id}/resume", headers=auth_headers)
+        assert response.status_code == 200, response.text
+        result = run_reconstruction_job(job_id)
+
+    assert result["ok"], result
+    photo, geometry = [cmd for cmd in cli if cmd[1] == "patch_match_stereo"][-2:]
+    assert photo[-2:] == ["--PatchMatchStereo.filter", "false"]
+    assert photo[photo.index("--PatchMatchStereo.geom_consistency") + 1] == "false"
+    assert photo[photo.index("--PatchMatchStereo.num_iterations") + 1] == "3"
+    assert "--PatchMatchStereo.filter" not in geometry
+    assert geometry[geometry.index("--PatchMatchStereo.geom_consistency") + 1] == "true"
+    assert geometry[geometry.index("--PatchMatchStereo.num_iterations") + 1] == "2"
+    checkpoint = read_manifest(dense_checkpoint)
+    assert checkpoint["params"]["num_iterations"] == 3
+    assert checkpoint["params"]["num_geometric_iterations"] == 2
+    assert {Path(row["path"]).name for row in checkpoint["files"]} == {
+        "view.jpg.photometric.bin", "view.jpg.geometric.bin",
+    }
+    assert len(checkpoint["files"]) == 4
+    published = _published_manifest(client, auth_headers, project["id"])["resolved_params"]
+    assert (published["patchmatch_iterations"], published["patchmatch_geometric_iterations"]) == (3, 2)
 
 
 @pytest.mark.parametrize("problem,code", [("binary", "COLMAP_BINARY_MISMATCH"), ("gpu", "GPU_INDEX_UNAVAILABLE")])

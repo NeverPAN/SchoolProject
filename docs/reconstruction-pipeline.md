@@ -76,6 +76,7 @@
 
 - 任务创建时 `job_service.create_job` 经 `reconstruction/profiles.py` 一次性解析并冻结：preset 画像参数、最终匹配策略与 auto 决策理由、稠密最大边、PatchMatch 迭代、融合线程、Poisson 深度/线程/trim、贴图起始档、GPU 开关和索引、COLMAP 和可选贴图二进制的绝对路径与 SHA-256。执行和断点恢复使用 `config["resolved"]`，旧任务仅对当时未保存的配置项使用历史回退。
 - 画像：`fast/standard/high` 语义不变；新增通用 `speed` 画像（PatchMatch 3 次、融合 16 线程、贴图 0.125 起，源自组合提速实测，非场景专用）。
+- 显式选择 `speed_preview`（快速预览）时，稠密阶段先跑 3 次无滤波光度 PatchMatch，再复用完整光度输出跑 2 次几何 PatchMatch。两段共用超时预算。选择此档需要启用稠密重建，并由已验证的 CUDA COLMAP 3.13.0 构建执行。API 拒绝不满足条件的提交。阶段检查点记录几何迭代数，并同时校验光度与几何产物。快速预览适合先看场景整体，细小或低纹理的表面可能出现缺口。
 - 提交稠密任务须启用 GPU，且 CUDA COLMAP 可用。Worker 在启动 GPU 全量任务前复验冻结引擎的 CUDA 能力和进程可见索引。主引擎文件变更时报 `COLMAP_BINARY_MISMATCH`；能确定冻结索引不在可见范围时，报 `GPU_INDEX_UNAVAILABLE`。可见性计数无法探测时由实际 COLMAP 命令判断。
 - 提交预检 `_preflight_images` 记录文件缺失/分辨率/质量汇总；视角重叠如实记 `unknown_until_registration`（重叠只能在注册后判定）。
 - 发布清单新增：`engine.binary_sha256`（引擎二进制）、`resolved_params.matcher_decision/poisson_threads/poisson_trim`、`preflight`、`capability`、`mesh_quality`。

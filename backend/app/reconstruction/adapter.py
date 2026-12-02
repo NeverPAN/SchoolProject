@@ -87,7 +87,7 @@ class ColmapAdapter:
         args: list[str],
         log_file: str | Path,
         cancel_check: Callable[[], bool] | None = None,
-        timeout_s: int = DEFAULT_TIMEOUT_SECONDS,
+        timeout_s: float = DEFAULT_TIMEOUT_SECONDS,
         success_hint: str | None = None,
     ) -> None:
         """执行 COLMAP 子命令，流式记录日志，支持取消/超时。
@@ -235,17 +235,21 @@ class ColmapAdapter:
         self.run_command(args, log_file, cancel_check)
 
     def dense_stereo(self, dense_dir: Path, log_file: Path, cancel_check=None, max_image_size: int = -1,
-                     num_iterations: int = 5) -> None:
+                     num_iterations: int = 5, *, geometric: bool = True,
+                     timeout_s: float = DEFAULT_TIMEOUT_SECONDS) -> None:
         args = [
             "patch_match_stereo",
             "--workspace_path", str(dense_dir),
             "--workspace_format", "COLMAP",
-            "--PatchMatchStereo.geom_consistency", "true",
+            "--PatchMatchStereo.geom_consistency", "true" if geometric else "false",
             "--PatchMatchStereo.max_image_size", str(max_image_size),
             "--PatchMatchStereo.gpu_index", self.gpu_index,
             "--PatchMatchStereo.num_iterations", str(num_iterations),
         ]
-        self.run_command(args, log_file, cancel_check, success_hint=None)
+        if not geometric:
+            # Match the initial pass of the native geometric controller.
+            args += ["--PatchMatchStereo.filter", "false"]
+        self.run_command(args, log_file, cancel_check, timeout_s=timeout_s)
 
     def stereo_fusion(self, dense_dir: Path, out_ply: Path, log_file: Path,
                       cancel_check=None, max_image_size: int = -1, num_threads: int = -1) -> None:

@@ -149,6 +149,8 @@ def _run_claimed_job(job_id: int) -> dict:
                 "dense_max_image_size": ctx.dense_max_image_size,
                 "gpu_index": ctx.gpu_index,
                 "patchmatch_iterations": ctx.patchmatch_iterations,
+                **({"patchmatch_geometric_iterations": ctx.patchmatch_geometric_iterations}
+                   if ctx.patchmatch_geometric_iterations != ctx.patchmatch_iterations else {}),
                 "fusion_threads": ctx.fusion_threads,
                 "texture_start_scale": ctx.texture_start_scale,
             },

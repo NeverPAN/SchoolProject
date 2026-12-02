@@ -124,6 +124,7 @@ class PipelineContext:
         self.colmap_bin = resolved.get("colmap_bin", settings.colmap_bin)
         self.use_gpu = resolved.get("use_gpu", config.get("use_gpu", job.pipeline_mode in ("local_reconstruct", "local_general")))
         self.patchmatch_iterations = resolved.get("patchmatch_iterations", settings.colmap_patchmatch_iterations)
+        self.patchmatch_geometric_iterations = resolved.get("patchmatch_geometric_iterations", self.patchmatch_iterations)
         self.fusion_threads = resolved.get("fusion_threads", settings.colmap_fusion_threads)
         self.texture_start_scale = resolved.get("texture_start_scale", settings.colmap_texture_start_scale)
         self.poisson_threads = resolved.get("poisson_threads", POISSON_THREADS)
@@ -221,6 +222,8 @@ class PipelineContext:
             **({"gpu_index": self.gpu_index}
                if stage in ("FEATURE_EXTRACTION", "FEATURE_MATCHING", "DENSE_RECONSTRUCTION") else {}),
             **({"num_iterations": self.patchmatch_iterations} if stage == "DENSE_RECONSTRUCTION" else {}),
+            **({"num_geometric_iterations": self.patchmatch_geometric_iterations}
+               if stage == "DENSE_RECONSTRUCTION" and self.patchmatch_geometric_iterations != self.patchmatch_iterations else {}),
             **({"num_threads": self.fusion_threads} if stage == "STEREO_FUSION" else {}),
             **({"start_scale": self.texture_start_scale} if stage == "TEXTURING" else {}),
             **({"poisson_depth": self.params["poisson_depth"], "poisson_threads": self.poisson_threads,
@@ -478,12 +481,15 @@ class ColmapPipeline:
         ctx.set_stage_result(stage, "completed", "图像去畸变完成")
 
     def _stage_dense(self, dense_dir: Path) -> None:
+        from app.reconstruction.adapter import DEFAULT_TIMEOUT_SECONDS, ColmapStageError
+
         ctx = self.ctx
         stage = "DENSE_RECONSTRUCTION"
         stage_dir = ctx.checkpoints_dir / stage
         stage_dir.mkdir(parents=True, exist_ok=True)
         upstream = ("IMAGE_UNDISTORTION",)
-        required = _stereo_files(dense_dir)
+        split = ctx.patchmatch_geometric_iterations != ctx.patchmatch_iterations
+        required = _stereo_files(dense_dir, require_photometric=split)
         if required and ctx.try_resume_stage(stage, stage_dir, required, upstream):
             return
         (stage_dir / "manifest.json").unlink(missing_ok=True)
@@ -492,9 +498,24 @@ class ColmapPipeline:
             folder = dense_dir / "stereo" / name
             _clear_dir(folder)
             folder.mkdir(parents=True)
-        self.adapter.dense_stereo(dense_dir, ctx.log_file(stage), self._cc,
-                                  max_image_size=ctx.dense_max_image_size, num_iterations=ctx.patchmatch_iterations)
-        files = _stereo_files(dense_dir)
+        log = ctx.log_file(stage)
+        if split:
+            ctx.job_log(f"[{stage}] PatchMatch 光度 {ctx.patchmatch_iterations} 次、几何 {ctx.patchmatch_geometric_iterations} 次")
+            deadline = time.monotonic() + DEFAULT_TIMEOUT_SECONDS
+            self.adapter.dense_stereo(dense_dir, log, self._cc, max_image_size=ctx.dense_max_image_size,
+                                      num_iterations=ctx.patchmatch_iterations, geometric=False)
+            ctx.check_cancel(stage)
+            if not _stereo_required_files(dense_dir, "photometric"):
+                raise PipelineError(stage, "NO_OUTPUT", "COLMAP 未生成完整的光度深度图和法线图")
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise ColmapStageError(f"阶段超时（>{DEFAULT_TIMEOUT_SECONDS}s）: patch_match_stereo")
+            self.adapter.dense_stereo(dense_dir, log, self._cc, max_image_size=ctx.dense_max_image_size,
+                                      num_iterations=ctx.patchmatch_geometric_iterations, timeout_s=remaining)
+        else:
+            self.adapter.dense_stereo(dense_dir, log, self._cc, max_image_size=ctx.dense_max_image_size,
+                                      num_iterations=ctx.patchmatch_iterations)
+        files = _stereo_files(dense_dir, require_photometric=split)
         if not files:
             raise PipelineError(stage, "NO_OUTPUT", "COLMAP 未生成完整的几何深度图和法线图")
         ctx.write_stage_manifest(stage, stage_dir, files, upstream)
@@ -1015,15 +1036,24 @@ def _undistortion_files(dense_dir: Path) -> list[Path]:
     return files if all(p.is_file() and p.stat().st_size for p in files) else []
 
 
-def _stereo_files(dense_dir: Path) -> list[Path]:
+def _stereo_required_files(dense_dir: Path, kind: str) -> list[Path]:
     stereo = dense_dir / "stereo"
     names = _fusion_names(dense_dir)
-    if not names:
-        return []
-    required = [stereo / subdir / f"{name}.geometric.bin"
+    required = [stereo / subdir / f"{name}.{kind}.bin"
                 for subdir in ("depth_maps", "normal_maps") for name in names]
-    if not all(p.is_file() and p.stat().st_size for p in required):
+    return required if all(p.is_file() and p.stat().st_size for p in required) else []
+
+
+def _stereo_files(dense_dir: Path, *, require_photometric: bool = False) -> list[Path]:
+    required = _stereo_required_files(dense_dir, "geometric")
+    if not required:
         return []
+    if require_photometric:
+        photo = _stereo_required_files(dense_dir, "photometric")
+        if not photo:
+            return []
+        required.extend(photo)
+    stereo = dense_dir / "stereo"
     optional = [p for folder in ("depth_maps", "normal_maps", "consistency_graphs")
                 for p in (stereo / folder).rglob("*.bin") if p.is_file() and p.stat().st_size]
     return [*required, *optional]

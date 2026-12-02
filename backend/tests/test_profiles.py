@@ -46,6 +46,28 @@ def test_standard_profile_uses_env_defaults_and_records_decision():
     assert out["matcher_decision"] is not None
 
 
+@pytest.mark.parametrize(("preset", "dense", "gpu", "verified", "split"), [
+    ("speed_preview", True, True, True, True),
+    ("speed_preview", True, True, False, False),
+    ("speed_preview", False, True, True, False),
+    ("speed_preview", True, False, True, False),
+    ("speed", True, True, True, False),
+    ("standard", True, True, True, False),
+])
+def test_split_geometry_only_freezes_for_preview_on_verified_build(monkeypatch, preset, dense, gpu, verified, split):
+    from app.core.config import get_settings
+    from app.reconstruction import profiles
+
+    build_hash = profiles.SPEED_SPLIT_PATCHMATCH_ENGINE_SHA256 if verified else "other-build"
+    monkeypatch.setattr(profiles, "freeze_executable", lambda path: (path, build_hash))
+    monkeypatch.setattr(get_settings(), "recon_use_gpu", str(int(gpu)))
+    monkeypatch.setattr(get_settings(), "colmap_poisson_helper_bin", None)
+    resolved = resolve_job_config(preset, "exhaustive", dense, True, "colmap")["resolved"]
+    assert resolved.get("patchmatch_geometric_iterations") == (2 if split else None)
+    if preset in ("speed", "speed_preview"):
+        assert resolved["patchmatch_iterations"] == 3
+
+
 def test_parse_gpu_index():
     assert parse_gpu_index("0,1") == [0, 1]
     assert parse_gpu_index("0") == [0]
@@ -154,7 +176,42 @@ class TestSubmissionGates:
         assert config["preflight"]["image_count"] == 5
         assert config["preflight"]["view_overlap"] == "unknown_until_registration"
         assert config["capability"] is None  # mock 模式不需要 GPU
+        assert "patchmatch_geometric_iterations" not in config["resolved"]
         assert config["matcher_decision"]  # 5 张连续命名不足序列阈值 → 记录决策
+
+    @pytest.mark.parametrize(("mode", "dense", "verified", "status"), [
+        ("colmap", True, True, 202),
+        ("colmap", True, False, 400),
+        ("colmap", False, True, 400),
+        ("mock", True, True, 400),
+    ])
+    def test_speed_preview_submission(self, client, auth_headers, project, upload_images, monkeypatch,
+                                      mode, dense, verified, status):
+        from app.core.config import get_settings
+        from app.reconstruction import profiles
+        from app.services import job_service
+
+        upload_images(4)
+        monkeypatch.setattr(job_service, "_resolve_mode", lambda _: mode)
+        monkeypatch.setattr(job_service, "enqueue_job", lambda job_id: None)
+        monkeypatch.setattr(get_settings(), "recon_use_gpu", "1")
+        monkeypatch.setattr(get_settings(), "colmap_poisson_helper_bin", None)
+        build_hash = profiles.SPEED_SPLIT_PATCHMATCH_ENGINE_SHA256 if verified else "other-build"
+        monkeypatch.setattr(profiles, "freeze_executable", lambda path: (path, build_hash))
+        monkeypatch.setattr(profiles, "gpu_capability_report", lambda *_: {
+            "colmap_has_cuda": True, "requested_gpu_index": [0], "visible_gpu_count": 1,
+            "all_requested_gpus_visible": True,
+        })
+        response = client.post(f"/api/v1/projects/{project['id']}/jobs", headers=auth_headers,
+                               json={"preset": "speed_preview", "enable_dense": dense})
+        assert response.status_code == status, response.text
+        if status == 202:
+            config = response.json()["config"]
+            assert config["preset"] == "speed_preview"
+            assert config["resolved"]["patchmatch_iterations"] == 3
+            assert config["resolved"]["patchmatch_geometric_iterations"] == 2
+        else:
+            assert response.json()["code"] == "SPEED_PREVIEW_UNAVAILABLE"
 
     def test_missing_input_file_fails_at_submission(self, client, auth_headers, project, upload_images):
         from app.db.session import SessionLocal
