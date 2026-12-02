@@ -106,7 +106,8 @@ def test_choose_mesh_candidate_requires_non_decreasing_top_support(candidate_top
     assert expected_reason in reason
 
 
-def test_meshing_replaces_checkpoint_from_old_candidate_policy(tmp_path, cloud, monkeypatch):
+@pytest.mark.parametrize("nonfinite_primary", [False, True])
+def test_meshing_replaces_checkpoint_from_old_candidate_policy(tmp_path, cloud, monkeypatch, nonfinite_primary):
     import trimesh
 
     from app.reconstruction import mesh_quality, pipeline
@@ -124,7 +125,10 @@ def test_meshing_replaces_checkpoint_from_old_candidate_policy(tmp_path, cloud, 
     ctx.cancel_check = lambda: False
     ctx.set_stage_running = ctx.set_stage_result = ctx.job_log = lambda *args, **kwargs: None
     ctx.log_file = lambda stage: tmp_path / f"{stage}.log"
-    baseline = trimesh.creation.box(extents=[1, 1, 1]).export(file_type="ply")
+    primary = trimesh.creation.box(extents=[1, 1, 1])
+    if nonfinite_primary:
+        primary.vertices[0, 0] = np.nan
+    baseline = primary.export(file_type="ply")
     candidate = trimesh.creation.box(extents=[2, 2, 2]).export(file_type="ply")
     calls = []
 
@@ -151,11 +155,18 @@ def test_meshing_replaces_checkpoint_from_old_candidate_policy(tmp_path, cloud, 
     monkeypatch.setattr(pipeline, "_filter_cloud_outliers", lambda *args: 0)
 
     result = meshing._stage_meshing(cloud[0])
-    assert calls == [10, 9]
-    assert result.read_bytes() == baseline
-    assert read_manifest(stage_dir)["extra"]["decision"]["winner"] == "conservative"
+    quality = read_manifest(stage_dir)["extra"]
+    if nonfinite_primary:
+        finite_faces = np.isfinite(primary.triangles).all(axis=(1, 2))
+        np.testing.assert_array_equal(trimesh.load_mesh(result, process=False).triangles, primary.triangles[finite_faces])
+        assert quality["nonfinite_repair"] == {"trim": 10, "removed_vertices": 1, "removed_faces": int((~finite_faces).sum())}
+        expected_calls = [10]
+    else:
+        assert result.read_bytes() == baseline
+        assert quality["decision"]["winner"] == "conservative"
+        expected_calls = [10, 9]
     assert meshing._stage_meshing(cloud[0]) == result
-    assert calls == [10, 9]
+    assert calls == expected_calls
 
 
 def _camera_images_bin(path: Path, entries: list[tuple[tuple[float, float, float, float],

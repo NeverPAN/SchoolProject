@@ -55,7 +55,7 @@ PRESET_PARAMS = {
 
 POISSON_THREADS = 4
 # 裁定规则参与检查点指纹，恢复时须重算按旧规则选出的网格。
-MESH_CANDIDATE_POLICY_VERSION = 2
+MESH_CANDIDATE_POLICY_VERSION = 3
 SPARSE_MODEL_FILES = ("cameras.bin", "images.bin", "points3D.bin")
 
 
@@ -527,6 +527,9 @@ class ColmapPipeline:
             self._mesh_quality = dict(saved) if isinstance(saved, dict) else {}
             warning = self._mesh_quality.get("top_view_warning")
             self._mesh_warnings = [warning] if isinstance(warning, str) and warning else []
+            repair_warning = self._mesh_quality.get("nonfinite_repair_warning")
+            if isinstance(repair_warning, str) and repair_warning:
+                self._mesh_warnings.append(repair_warning)
             if not self._mesh_warnings and not any(self._mesh_quality.get(key) for key in ("selected", "diagnostic_error")):
                 self._mesh_quality["diagnostic_error"] = "网格检查点缺少质量诊断，顶部结果不可判定"
                 ctx.job_log(f"[{stage}] {self._mesh_quality['diagnostic_error']}")
@@ -549,16 +552,21 @@ class ColmapPipeline:
         except Exception as e:
             ctx.job_log(f"[{stage}] 离群点过滤失败，使用原始点云: {e}")
         from app.reconstruction.adapter import ColmapStageError
+        from app.reconstruction.poisson_repair import repair_nonfinite_poisson_mesh
 
-        def poisson(target: Path, trim: int) -> None:
+        def poisson(target: Path, trim: int) -> dict[str, int] | None:
             self.adapter.poisson_meshing(
                 mesh_input, target, ctx.log_file(stage), self._cc,
                 quality=ctx.params["poisson_depth"], num_threads=ctx.poisson_threads, trim=trim,
             )
             _require_ply(stage, target, mesh=True)
+            try:
+                return repair_nonfinite_poisson_mesh(target, allow_repair=trim == ctx.poisson_trim)
+            except (OSError, ValueError) as exc:
+                raise PipelineError(stage, "NO_OUTPUT", str(exc)) from exc
 
         try:
-            poisson(out_ply, ctx.poisson_trim)
+            repair = poisson(out_ply, ctx.poisson_trim)
         except ColmapStageError as exc:
             raise PipelineError(stage, exc.code, str(exc)) from exc
 
@@ -576,7 +584,10 @@ class ColmapPipeline:
             quality["mesh_candidates"].append({"role": "conservative", **conservative})
             aggressive = None
             top_band = conservative.get("bands", {}).get("top")
-            if top_band is not None and top_band < MESH_UPGRADE_TOP_BAND_THRESHOLD and ctx.poisson_trim > 8:
+            # A malformed primary used to stop candidate evaluation. Keep that
+            # choice and repair only the primary geometry.
+            if (repair is None and top_band is not None
+                    and top_band < MESH_UPGRADE_TOP_BAND_THRESHOLD and ctx.poisson_trim > 8):
                 ctx.job_log(f"[{stage}] 上部支撑 {top_band:.3f} < {MESH_UPGRADE_TOP_BAND_THRESHOLD}，"
                             f"生成 trim={ctx.poisson_trim - 1} 候选")
                 try:
@@ -584,7 +595,9 @@ class ColmapPipeline:
                     aggressive = support_metrics(alt_ply, cloud_xyz, up=display_up)
                     aggressive["trim"] = ctx.poisson_trim - 1
                     quality["mesh_candidates"].append({"role": "aggressive", **aggressive})
-                except ColmapStageError as exc:
+                except StageCancelled:
+                    raise
+                except (ColmapStageError, PipelineError) as exc:
                     ctx.job_log(f"[{stage}] 候选网格生成失败，保留保守候选: {exc}")
                     alt_ply.unlink(missing_ok=True)
             winner = "conservative"
@@ -604,9 +617,17 @@ class ColmapPipeline:
                     quality["top_view_warning"] = warning
             else:
                 quality["diagnostic_error"] = "缺少可用的相机位姿或朝上方向，顶部结果不可判定"
+        except StageCancelled:
+            raise
         except Exception as e:  # 诊断失败不阻断重建，但必须如实记录
             quality["diagnostic_error"] = str(e)
             ctx.job_log(f"[{stage}] 质量诊断失败（不阻断）: {e}")
+
+        if repair is not None:
+            quality["nonfinite_repair"] = {"trim": ctx.poisson_trim, **repair}
+            warning = f"Poisson 网格已移除非有限顶点 {repair['removed_vertices']} 个及其三角面 {repair['removed_faces']} 个"
+            warnings.append(warning)
+            quality["nonfinite_repair_warning"] = warning
 
         ctx.write_stage_manifest(stage, stage_dir,
                                  [p for p in (out_ply, alt_ply) if p.is_file()],
