@@ -123,6 +123,7 @@ class PipelineContext:
         self.gpu_index = str(resolved.get("gpu_index", settings.colmap_gpu_index)).strip() or "0"
         self.colmap_bin = resolved.get("colmap_bin", settings.colmap_bin)
         self.use_gpu = resolved.get("use_gpu", config.get("use_gpu", job.pipeline_mode in ("local_reconstruct", "local_general")))
+        self.mapper_threads = resolved.get("mapper_threads", -1)
         self.patchmatch_iterations = resolved.get("patchmatch_iterations", settings.colmap_patchmatch_iterations)
         self.patchmatch_geometric_iterations = resolved.get("patchmatch_geometric_iterations", self.patchmatch_iterations)
         self.fusion_threads = resolved.get("fusion_threads", settings.colmap_fusion_threads)
@@ -221,6 +222,8 @@ class PipelineContext:
                if stage in ("DENSE_RECONSTRUCTION", "STEREO_FUSION") else {}),
             **({"gpu_index": self.gpu_index}
                if stage in ("FEATURE_EXTRACTION", "FEATURE_MATCHING", "DENSE_RECONSTRUCTION") else {}),
+            **({"num_threads": self.mapper_threads}
+               if stage == "SPARSE_RECONSTRUCTION" and self.mapper_threads != -1 else {}),
             **({"num_iterations": self.patchmatch_iterations} if stage == "DENSE_RECONSTRUCTION" else {}),
             **({"num_geometric_iterations": self.patchmatch_geometric_iterations}
                if stage == "DENSE_RECONSTRUCTION" and self.patchmatch_geometric_iterations != self.patchmatch_iterations else {}),
@@ -448,7 +451,8 @@ class ColmapPipeline:
         shutil.copy2(ctx.checkpoints_dir / "FEATURE_MATCHING" / "database.db", scratch_db)
         try:
             model_dir = self.adapter.sparse_mapping(
-                scratch_db, ctx.work_dir / "images", work / "sparse", ctx.log_file(stage), self._cc
+                scratch_db, ctx.work_dir / "images", work / "sparse", ctx.log_file(stage), self._cc,
+                num_threads=ctx.mapper_threads,
             )
         finally:
             _clear_database(scratch_db)

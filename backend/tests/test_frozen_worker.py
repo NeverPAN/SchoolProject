@@ -32,7 +32,8 @@ def submitted(client, auth_headers, project, upload_images, monkeypatch, tmp_pat
         monkeypatch.setattr(profiles, "SPEED_SPLIT_PATCHMATCH_ENGINE_SHA256", sha256_file(main))
     settings = get_settings()
     for key, value in {"recon_mode": "colmap", "colmap_bin": str(main), "colmap_texturer_bin": str(texture),
-                       "colmap_gpu_index": "0,1", "recon_use_gpu": "1"}.items():
+                       "colmap_gpu_index": "0,1", "recon_use_gpu": "1",
+                       "colmap_mapper_threads": 14 if mode == "mapper_threads" else -1}.items():
         monkeypatch.setattr(settings, key, value)
     if helper:
         helper.write_text("frozen ncc fixture")
@@ -57,6 +58,7 @@ def submitted(client, auth_headers, project, upload_images, monkeypatch, tmp_pat
     monkeypatch.setattr(settings, "colmap_texturer_bin", str(other))
     monkeypatch.setattr(settings, "colmap_gpu_index", "7")
     monkeypatch.setattr(settings, "recon_use_gpu", "0")
+    monkeypatch.setattr(settings, "colmap_mapper_threads", 4)
     if helper:
         monkeypatch.setattr(settings, "colmap_ncc_pair_bin", None)
     with SessionLocal() as db:
@@ -279,6 +281,9 @@ def test_frozen_worker_and_quality_publication(client, auth_headers, project, su
     assert dense_checkpoint["params"]["engine"] == manifest["engine"]
     assert dense_checkpoint["params"]["gpu_index"] == "0,1"
     assert "num_geometric_iterations" not in dense_checkpoint["params"]
+    mapper, = (cmd for cmd in cli if cmd[1] == "mapper")
+    assert "--Mapper.num_threads" not in mapper
+    assert "mapper_threads" not in manifest["resolved_params"]
     assert all(path == str(submitted.main) for path in submitted.probes)
     extract, = (cmd for cmd in cli if cmd[1] == "feature_extractor")
     assert extract[extract.index("--FeatureExtraction.use_gpu") + 1] == "1"
@@ -286,6 +291,17 @@ def test_frozen_worker_and_quality_publication(client, auth_headers, project, su
     assert dense[0] == str(submitted.main) and dense[dense.index("--PatchMatchStereo.gpu_index") + 1] == "0,1"
     assert sum(cmd[1] == "poisson_mesher" for cmd in cli) == poisson_runs
     assert [cmd[0] for cmd in cli if cmd[1] == "mesh_texturer"] == [str(submitted.texture)] * 2
+
+
+@pytest.mark.parametrize("submitted", ["mapper_threads"], indirect=True)
+def test_mapper_threads_are_frozen_and_published(client, auth_headers, project, submitted, cli):
+    assert submitted.job["config"]["resolved"]["mapper_threads"] == 14
+    assert run_reconstruction_job(submitted.job["id"])["ok"]
+    mapper, = (cmd for cmd in cli if cmd[1] == "mapper")
+    assert mapper[mapper.index("--Mapper.num_threads") + 1] == "14"
+    params = read_manifest(submitted.checkpoints / "SPARSE_RECONSTRUCTION")["params"]
+    assert params["num_threads"] == 14
+    assert _published_manifest(client, auth_headers, project["id"])["resolved_params"]["mapper_threads"] == 14
 
 
 @pytest.mark.parametrize("submitted", ["split"], indirect=True)

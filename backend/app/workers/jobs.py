@@ -148,6 +148,7 @@ def _run_claimed_job(job_id: int) -> dict:
                 "poisson_trim": ctx.poisson_trim,
                 "dense_max_image_size": ctx.dense_max_image_size,
                 "gpu_index": ctx.gpu_index,
+                **({"mapper_threads": ctx.mapper_threads} if ctx.mapper_threads != -1 else {}),
                 "patchmatch_iterations": ctx.patchmatch_iterations,
                 **({"patchmatch_geometric_iterations": ctx.patchmatch_geometric_iterations}
                    if ctx.patchmatch_geometric_iterations != ctx.patchmatch_iterations else {}),

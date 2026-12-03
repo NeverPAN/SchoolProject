@@ -203,7 +203,8 @@ class ColmapAdapter:
         ]
         self.run_command(args, log_file, cancel_check)
 
-    def sparse_mapping(self, db_path: Path, image_dir: Path, out_dir: Path, log_file: Path, cancel_check=None) -> Path:
+    def sparse_mapping(self, db_path: Path, image_dir: Path, out_dir: Path, log_file: Path, cancel_check=None,
+                       *, num_threads: int = -1) -> Path:
         out_dir.mkdir(parents=True, exist_ok=True)
         args = [
             "mapper",
@@ -211,6 +212,8 @@ class ColmapAdapter:
             "--image_path", str(image_dir),
             "--output_path", str(out_dir),
         ]
+        if num_threads != -1:
+            args.extend(["--Mapper.num_threads", str(num_threads)])
         self.run_command(args, log_file, cancel_check)
         model_dir = out_dir / "0"
         if not (model_dir / "cameras.bin").is_file():

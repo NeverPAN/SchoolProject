@@ -169,6 +169,8 @@ def resolve_job_config(
         "texturer_bin_sha256": texturer_sha,
         "use_gpu": settings.use_gpu if mode == "colmap" else False,
     }
+    if mode == "colmap" and settings.colmap_mapper_threads > 0:
+        resolved["mapper_threads"] = settings.colmap_mapper_threads
     if (preset == "speed_preview" and mode == "colmap" and enable_dense and resolved["use_gpu"]
             and colmap_sha == SPEED_SPLIT_PATCHMATCH_ENGINE_SHA256):
         resolved["patchmatch_geometric_iterations"] = profile["patchmatch_geometric_iterations"]

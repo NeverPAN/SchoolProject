@@ -187,7 +187,7 @@ def test_colmap_resumes_canonical_sparse_model_and_isolates_databases(tmp_path, 
             with closing(sqlite3.connect(path)) as db:
                 db.execute("CREATE TABLE matched(x)")
 
-        def sparse_mapping(self, path, images, output, *_args):
+        def sparse_mapping(self, path, images, output, *_args, num_threads=-1):
             self.calls.append("map")
             with closing(sqlite3.connect(path)) as db:
                 db.execute("CREATE TABLE mapped(x)")

@@ -54,6 +54,7 @@ class Settings(BaseSettings):
     recon_use_gpu: str = "auto"  # auto | 1 | 0
     colmap_gpu_index: str = "0"  # COLMAP gpu_index，多卡如 "0,1"
     default_recon_preset: str = "standard"
+    colmap_mapper_threads: int = -1
     colmap_dense_max_image_size: int = -1
     colmap_patchmatch_iterations: int = Field(default=5, ge=1)
     colmap_fusion_threads: int = -1
@@ -64,11 +65,11 @@ class Settings(BaseSettings):
     def parse_texture_start_scale(cls, value):
         return float(value)
 
-    @field_validator("colmap_fusion_threads")
+    @field_validator("colmap_mapper_threads", "colmap_fusion_threads")
     @classmethod
-    def validate_fusion_threads(cls, value: int) -> int:
+    def validate_colmap_threads(cls, value: int) -> int:
         if value != -1 and value < 1:
-            raise ValueError("fusion threads must be -1 or positive")
+            raise ValueError("thread count must be -1 or positive")
         return value
 
     @field_validator("colmap_dense_max_image_size")
