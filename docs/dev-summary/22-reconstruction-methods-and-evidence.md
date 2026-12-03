@@ -605,6 +605,14 @@ Bridge 五对与 Courtyard 三对独立完整冷跑中，组合提速的配对�
 
 双 A800 上的 Bridge 与 Courtyard 各跑一对 3000 px 完整任务。光度／几何 3／2 的 Worker 墙钟分别节省 12.31% 和 12.01%，几何估深段节省 27.28% 和 25.08%。Bridge 同视角有支撑覆盖下降 0.67 个百分点，Courtyard 的 5 cm 网格 F-score 下降 0.10 个百分点，折叠椅及地面仍有局部损失。该配置作为可选快速预览，普通提速保留 3／3。 [冷跑报告与证据](46-a800-speed-preview-cold.md)
 
+### 5.25 PatchMatch 源视图预算和局部更新诊断
+
+冻结 3000 px 的 Bridge 和 Courtyard 相机与去畸变图，把每个参考视图的源视图上限从 20 降至 16。普通提速档的两阶段 PatchMatch 墙钟分别缩短 8.29% 和 6.16%。Courtyard 的 5 cm 网格 F-score 降低 0.24 个百分点。两个共同视角中，同一扇窗均出现连续的新缺口，触发降档淘汰条件。两场景保持上限 20。 [配置、独立扫描及成品证据](47-a800-source-budget-and-local-validation.md)
+
+D2 在固定视图数量下改按可见性与视角互补选择父照片。Bridge 追加点由 694 增到 1,464，但整云在条件留出深度上的共同射线中位误差升高 2.46%。South 双臂均无法通过双新视图支持守卫。D3 比较点到保留父顶点与连续三角面的最短距离。三个历史补丁的中位距离均下降、判定相同，额外查询耗时 2.42–4.62 秒。合成例证实连续距离能消除顶点稀疏造成的虚假缝宽，也可能误接纳薄层。D2 继续按距离选图，连续距离作离线诊断。 [局部固定输入对照](47-a800-source-budget-and-local-validation.md)
+
+单视角 NCC 原型将同源两种候选放入同一窗口遍历，复用参考双边权重及其和。Bridge 和 Courtyard 的估深墙钟分别节省 15.52% 和 15.38%，扫掠计时收益主要出现在几何阶段。两场景几何输出的有效像素位置分别有 4.96% 和 5.92% 改变，逐字节门槛未过。原型保留为实验，生产内核继续沿用上游实现。 [输入、配对回放和资源归档](47-a800-source-budget-and-local-validation.md)
+
 ## 6 讨论与有效性边界
 
 | 结论层次 | 可支持的主张 | 仍缺的证据 |
@@ -765,5 +773,6 @@ python -X utf8 scripts/phase8_gui_test.py --screenshots data/local-frontend/rese
 | 取消、断点与回退 | 合入前 Courtyard 1200 px。用 2 s 超时触发回退 | 核对 [合入前机器证据](../combined-benchmark-evidence/a800-overlapped-upright-premerge-smoke.json) 的取消、检查点与发布哈希 |
 | 当前发布能力 | 合入提交 `4560c0f`，Courtyard 38 张、双 A800、1200 px，标准朝向超时 | 核对 [合入后机器证据](../combined-benchmark-evidence/a800-overlapped-upright-postmerge-smoke.json) 的 SHA、十阶段和授权下载。原始日志及产物保留在实验工作区 |
 | 离线几何候选 | Pipes 同一融合云和 Poisson 输出。门槛与分辨率按试验冻结 | [Pipes A800 评分](../geometry-evaluation-evidence/eth3d-pipes-a800-1600-summary.json) 可核对同源筛选与分母，[Bridge／Courtyard 评分](../combined-benchmark-evidence/bridge-courtyard-a800-radius-validation.json) 可核对跨场景判定 |
+| 源视图预算、D2 与 D3 | Bridge／Courtyard 固定 3000 px 相机和输入。Bridge／South 使用冻结父件，D3 另加已知几何反例 | [本轮复现和数据索引](47-a800-source-budget-and-local-validation.md) 给出配置、共享参考分母、阶段命令、距离与发布判定 |
 
 `表 4`、`表 5` 的归档 JSON、阶段命令和完整产物位置见 [最新 A800 实验记录](39-a800-overlapped-photo-upright.md)。核查完成后保留运行 SHA、输入清单哈希、相机对齐矩阵、掩膜哈希、采样种子、阈值和线程数，便于重新生成同口径报告。
