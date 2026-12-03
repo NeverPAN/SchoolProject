@@ -49,6 +49,19 @@ bash scripts/build_colmap_poisson_helper.sh /absolute/path/to/colmap-gpu /absolu
 
 配置缺失、二进制不匹配或辅助命令失败时，Worker 使用主引擎的原 Poisson 命令。含密度的临时网格在网格阶段退出时清理。
 
+### 可选 NCC 寄存器配对
+
+双 A800 上可以给普通 `speed` 档配置独立的 PatchMatch 辅助程序。构建使用上表的原生 COLMAP 二进制及静态库、COLMAP 3.13.0 官方源码归档、CUDA Toolkit 12.9.86、GCC 11 和 Boost 头文件。源码归档及主引擎的 SHA-256 由构建脚本校验。构建产物留在用户工具目录。 [固定构建和全图对照](dev-summary/48-a800-ncc-product-validation.md)
+
+```bash
+bash scripts/build_colmap_ncc_pair.sh /absolute/path/to/colmap-gpu \
+  /absolute/path/to/cuda-12.9 /absolute/path/to/colmap-3.13.0.tar.gz \
+  /absolute/path/to/boost/include /absolute/path/to/tools
+# COLMAP_NCC_PAIR_BIN=/absolute/path/to/tools/colmap-ncc-pair
+```
+
+API 和 Worker 使用同一份环境配置。普通 `speed` 的 CUDA 稠密任务在已验证主引擎、显式最大边 1–3000 px 时才冻结这个程序。取消可选配置即可让新任务继续使用原生 PatchMatch。旧任务的辅助程序、配置和检查点按任务冻结内容处理。辅助程序校验或执行失败时，Worker 清理本次深度输出，再在同一阶段剩余时限内调用原生 COLMAP。
+
 ### 数据库与进程启动
 
 初始化空库（存量库迁移前应先备份，并按维护窗口安排）：

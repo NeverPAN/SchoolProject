@@ -25,13 +25,19 @@ def submitted(client, auth_headers, project, upload_images, monkeypatch, tmp_pat
     for binary in (main, texture, other):
         binary.write_text(binary.name)
         binary.chmod(binary.stat().st_mode | 0o111)
-    split = getattr(request, "param", None) == "split"
-    if split:
+    mode = getattr(request, "param", None)
+    split = mode == "split"
+    helper = tmp_path / "ncc-pair" if mode == "ncc" else None
+    if split or helper:
         monkeypatch.setattr(profiles, "SPEED_SPLIT_PATCHMATCH_ENGINE_SHA256", sha256_file(main))
     settings = get_settings()
     for key, value in {"recon_mode": "colmap", "colmap_bin": str(main), "colmap_texturer_bin": str(texture),
                        "colmap_gpu_index": "0,1", "recon_use_gpu": "1"}.items():
         monkeypatch.setattr(settings, key, value)
+    if helper:
+        helper.write_text("frozen ncc fixture")
+        monkeypatch.setattr(settings, "colmap_ncc_pair_bin", str(helper))
+        monkeypatch.setattr(settings, "colmap_dense_max_image_size", 1200)
     probes = []
 
     def version(path):
@@ -51,10 +57,13 @@ def submitted(client, auth_headers, project, upload_images, monkeypatch, tmp_pat
     monkeypatch.setattr(settings, "colmap_texturer_bin", str(other))
     monkeypatch.setattr(settings, "colmap_gpu_index", "7")
     monkeypatch.setattr(settings, "recon_use_gpu", "0")
+    if helper:
+        monkeypatch.setattr(settings, "colmap_ncc_pair_bin", None)
     with SessionLocal() as db:
         row = db.get(ReconstructionJob, job["id"])
         checkpoint_dir = image_service.project_job_dir(row.project, row.id) / "checkpoints"
-    return SimpleNamespace(job=job, main=main, texture=texture, probes=probes, checkpoints=checkpoint_dir)
+    return SimpleNamespace(job=job, main=main, texture=texture, probes=probes, checkpoints=checkpoint_dir,
+                           ncc_pair=helper)
 
 
 @pytest.fixture
@@ -130,6 +139,92 @@ def _published_manifest(client, headers, project_id):
     response = client.get(f"/api/v1/models/{model['id']}/manifest", headers=headers)
     assert response.status_code == 200, response.text
     return response.json()["manifest"]
+
+
+@pytest.mark.parametrize("submitted", ["ncc"], indirect=True)
+@pytest.mark.parametrize("attempt", ["complete", "invalid", "changed_binary", "cancelled"])
+def test_ncc_pair_freezes_helper_and_isolates_fallback(client, auth_headers, project, submitted, cli,
+                                                       monkeypatch, attempt):
+    helper = submitted.ncc_pair
+    resolved = submitted.job["config"]["resolved"]
+    helper_sha = sha256_file(helper)
+    assert resolved["ncc_pair_bin"] == str(helper) and resolved["ncc_pair_sha256"] == helper_sha
+    bound = sha256_file(submitted.main)
+    probe = adapter.subprocess.run
+    original = adapter.ColmapAdapter.run_command
+    original_fuse = pipeline.ColmapPipeline._stage_fusion
+    checkpoint = submitted.checkpoints / "DENSE_RECONSTRUCTION"
+    stop = attempt == "cancelled"
+
+    def version(args, **kwargs):
+        if args == [str(helper), "--version"]:
+            return SimpleNamespace(stdout=f"schoolproject-ncc-pair/1 colmap=3.13.0 engine_sha256={bound}\n")
+        return probe(args, **kwargs)
+
+    def write_maps(dense, malformed=False):
+        for kind in ("photometric", "geometric"):
+            for folder, channels in (("depth_maps", 1), ("normal_maps", 3)):
+                path = dense / "stereo" / folder / f"view.jpg.{kind}.bin"
+                payload = b"" if malformed else bytes(4 * channels)
+                path.write_bytes(f"1&1&{channels}&".encode() + payload)
+
+    def run(self, args, *rest, **kwargs):
+        if args[0] == "reconstruct":
+            cli.append([self.colmap_bin, *args])
+            assert self.colmap_bin == str(helper) and args[2:] == ["0,1", "1200"]
+            dense = Path(args[1])
+            assert not list((dense / "stereo/depth_maps").iterdir())
+            partial = dense / "stereo/consistency_graphs/helper-partial.bin"
+            if stop:
+                partial.touch()
+                raise pipeline.StageCancelled("DENSE_RECONSTRUCTION")
+            if attempt == "invalid":
+                partial.write_bytes(b"partial output")
+            write_maps(dense, malformed=attempt == "invalid")
+            return
+        if args[0] == "patch_match_stereo":
+            cli.append([self.colmap_bin, *args])
+            dense = Path(args[args.index("--workspace_path") + 1])
+            for folder in ("depth_maps", "normal_maps", "consistency_graphs"):
+                assert not list((dense / "stereo" / folder).iterdir())
+            assert self.colmap_bin == str(submitted.main)
+            write_maps(dense)
+            return
+        return original(self, args, *rest, **kwargs)
+
+    def stop_after_dense(*args):
+        raise pipeline.StageCancelled("STEREO_FUSION")
+
+    monkeypatch.setattr(adapter.subprocess, "run", version)
+    monkeypatch.setattr(adapter.ColmapAdapter, "run_command", run)
+    if attempt == "changed_binary":
+        helper.write_text("modified after submit")
+    if attempt == "complete":
+        monkeypatch.setattr(pipeline.ColmapPipeline, "_stage_fusion", stop_after_dense)
+    job_id = submitted.job["id"]
+    result = run_reconstruction_job(job_id)
+    if attempt in ("complete", "cancelled"):
+        assert result == {"ok": True, "cancelled": True}
+        saved = read_manifest(checkpoint)
+        assert (saved is None) == stop
+        if saved:
+            helper.unlink()
+        stop = False
+        monkeypatch.setattr(pipeline.ColmapPipeline, "_stage_fusion", original_fuse)
+        response = client.post(f"/api/v1/jobs/{job_id}/resume", headers=auth_headers)
+        assert response.status_code == 200, response.text
+        result = run_reconstruction_job(job_id)
+        if saved:
+            assert read_manifest(checkpoint) == saved
+    assert result["ok"], result
+    output = read_manifest(checkpoint)
+    assert output["params"]["ncc_pair_sha256"] == helper_sha
+    assert len(output["files"]) == 4
+    expected = "native_fallback" if attempt in ("changed_binary", "invalid") else "ncc_pair"
+    assert output["extra"]["patchmatch_backend"] == expected
+    assert _published_manifest(client, auth_headers, project["id"])["dense_backend"] == output["extra"]
+    assert sum(cmd[1] == "patch_match_stereo" for cmd in cli) == int(expected == "native_fallback")
+    assert sum(cmd[1] == "reconstruct" for cmd in cli) == {"changed_binary": 0, "cancelled": 2}.get(attempt, 1)
 
 
 @pytest.mark.parametrize("interrupted_at", [None, "TEXTURING", "EXPORTING", "MISSING_DIAGNOSTIC"])

@@ -1,0 +1,142 @@
+--- colmap-3.13.0/patch_match_cuda.cu
++++ paired/patch_match_cuda.cu
+@@ -451,0 +452,118 @@
++
++ public:
++  __device__ inline float2 ComputePair(const float depth0,
++                                       const float* normal0,
++                                       const float depth1,
++                                       const float* normal1) const {
++    const int row_start = row - kWindowRadius;
++    const int col_start = col - kWindowRadius;
++    PairedWarp left(poses_texture_, src_image_idx, row, col, row_start,
++                    col_start, depth0, normal0);
++    PairedWarp right(poses_texture_, src_image_idx, row, col, row_start,
++                     col_start, depth1, normal1);
++    int ref_idx = THREADS_PER_BLOCK - kWindowRadius + threadIdx.x;
++    int ref_row_idx = ref_idx;
++    const float ref_center_color = local_ref_image.data[
++        ref_idx + kWindowRadius * 3 * THREADS_PER_BLOCK + kWindowRadius];
++    float weight_sum = 0.0f;
++
++    for (int r = -kWindowRadius; r <= kWindowRadius; r += kWindowStep) {
++      for (int c = -kWindowRadius; c <= kWindowRadius; c += kWindowStep) {
++        const float ref_color = local_ref_image.data[ref_idx];
++        const float weight = bilateral_weight_computer_.Compute(
++            r, c, ref_center_color, ref_color);
++        left.Accumulate(src_images_texture_, src_image_idx, ref_color, weight);
++        right.Accumulate(src_images_texture_, src_image_idx, ref_color, weight);
++        weight_sum += weight;
++        ref_idx += kWindowStep;
++      }
++      ref_row_idx += kWindowStep * 3 * THREADS_PER_BLOCK;
++      ref_idx = ref_row_idx;
++      left.NextRow();
++      right.NextRow();
++    }
++    const float inv_weight_sum = 1.0f / weight_sum;
++    const float ref_var = local_ref_squared_sum - local_ref_sum * local_ref_sum;
++    return make_float2(left.Cost(inv_weight_sum, local_ref_sum, ref_var, kMaxCost),
++                       right.Cost(inv_weight_sum, local_ref_sum, ref_var, kMaxCost));
++  }
++
++ private:
++  struct PairedWarp {
++    __device__ PairedWarp(const cudaTextureObject_t poses,
++                          const int source,
++                          const int row,
++                          const int col,
++                          const int row_start,
++                          const int col_start,
++                          const float depth,
++                          const float* normal) {
++      float tform[9];
++      ComposeHomography(poses, source, row, col, depth, normal, tform);
++      col_src = tform[0] * col_start + tform[1] * row_start + tform[2];
++      row_src = tform[3] * col_start + tform[4] * row_start + tform[5];
++      z = tform[6] * col_start + tform[7] * row_start + tform[8];
++      base_col_src = col_src;
++      base_row_src = row_src;
++      base_z = z;
++      col_step[0] = kWindowStep * tform[0];
++      col_step[1] = kWindowStep * tform[3];
++      col_step[2] = kWindowStep * tform[6];
++      row_step[0] = kWindowStep * tform[1];
++      row_step[1] = kWindowStep * tform[4];
++      row_step[2] = kWindowStep * tform[7];
++    }
++
++    __device__ inline void Accumulate(const cudaTextureObject_t source_texture,
++                                      const int source,
++                                      const float ref_color,
++                                      const float weight) {
++      const float inv_z = 1.0f / z;
++      const float norm_col_src = inv_z * col_src + 0.5f;
++      const float norm_row_src = inv_z * row_src + 0.5f;
++      const float src_color = tex2DLayered<float>(
++          source_texture, norm_col_src, norm_row_src, source);
++      const float weighted_src = weight * src_color;
++      src_color_sum += weighted_src;
++      src_color_squared_sum += weighted_src * src_color;
++      src_ref_color_sum += weighted_src * ref_color;
++      col_src += col_step[0];
++      row_src += col_step[1];
++      z += col_step[2];
++    }
++
++    __device__ inline void NextRow() {
++      base_col_src += row_step[0];
++      base_row_src += row_step[1];
++      base_z += row_step[2];
++      col_src = base_col_src;
++      row_src = base_row_src;
++      z = base_z;
++    }
++
++    __device__ inline float Cost(const float inv_weight_sum,
++                                 const float ref_color_sum,
++                                 const float ref_color_var,
++                                 const float max_cost) const {
++      const float src_sum = src_color_sum * inv_weight_sum;
++      const float src_squared_sum = src_color_squared_sum * inv_weight_sum;
++      const float src_ref_sum = src_ref_color_sum * inv_weight_sum;
++      const float src_var = src_squared_sum - src_sum * src_sum;
++      constexpr float kMinVar = 1e-5f;
++      if (ref_color_var < kMinVar || src_var < kMinVar) {
++        return max_cost;
++      }
++      const float covariance = src_ref_sum - ref_color_sum * src_sum;
++      const float normalizer = sqrt(ref_color_var * src_var);
++      return max(0.0f, min(max_cost, 1.0f - covariance / normalizer));
++    }
++
++    float col_src, row_src, z;
++    float base_col_src, base_row_src, base_z;
++    float col_step[3], row_step[3];
++    float src_color_sum = 0.0f;
++    float src_color_squared_sum = 0.0f;
++    float src_ref_color_sum = 0.0f;
++  };
++
++ public:
+@@ -1114,0 +1233 @@
++      float second_photo_cost = 0.0f;
+@@ -1116,3 +1235,15 @@
+-        pcc_computer.depth = depths[i];
+-        pcc_computer.normal = normals[i];
+-        costs[i] += pcc_computer.Compute();
++        if constexpr (kWindowSize == 11 && kWindowStep == 1) {
++          // The two candidates share the same source image and reference weights.
++          if (i % 2 != 0) {
++            const float2 paired = pcc_computer.ComputePair(
++                depths[i], normals[i], depths[i + 1], normals[i + 1]);
++            costs[i] += paired.x;
++            second_photo_cost = paired.y;
++          } else {
++            costs[i] += second_photo_cost;
++          }
++        } else {
++          pcc_computer.depth = depths[i];
++          pcc_computer.normal = normals[i];
++          costs[i] += pcc_computer.Compute();
++        }

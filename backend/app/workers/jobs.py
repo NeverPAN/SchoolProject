@@ -161,6 +161,7 @@ def _run_claimed_job(job_id: int) -> dict:
             "display_up": result.get("display_up"),
             "photo_texture": result.get("photo_texture"),
             "mesh_quality": result.get("mesh_quality"),
+            **({"dense_backend": result["dense_backend"]} if "dense_backend" in result else {}),
             "mesh_glb_color_space": "linear" if mode == "colmap" else "srgb",
         })
     except Exception as exc:

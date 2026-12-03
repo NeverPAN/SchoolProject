@@ -73,6 +73,32 @@ def test_parse_gpu_index():
     assert parse_gpu_index("0") == [0]
 
 
+@pytest.mark.parametrize(("preset", "size", "dense", "gpu", "verified", "expected"), [
+    ("speed", 3000, True, True, True, True),
+    ("speed", -1, True, True, True, False),
+    ("speed", 3001, True, True, True, False),
+    ("speed_preview", 3000, True, True, True, False),
+    ("standard", 3000, True, True, True, False),
+    ("speed", 3000, False, True, True, False),
+    ("speed", 3000, True, False, True, False),
+    ("speed", 3000, True, True, False, False),
+])
+def test_ncc_pair_only_freezes_for_supported_dense_speed_jobs(monkeypatch, preset, size, dense, gpu, verified, expected):
+    from app.core.config import get_settings
+    from app.reconstruction import profiles
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "colmap_bin", "engine")
+    monkeypatch.setattr(settings, "colmap_ncc_pair_bin", "helper")
+    monkeypatch.setattr(settings, "colmap_dense_max_image_size", size)
+    monkeypatch.setattr(settings, "recon_use_gpu", str(int(gpu)))
+    build_hash = profiles.SPEED_SPLIT_PATCHMATCH_ENGINE_SHA256 if verified else "other-build"
+    monkeypatch.setattr(profiles, "freeze_executable", lambda path: (path, {"engine": build_hash, "helper": "sha"}.get(path)))
+    resolved = resolve_job_config(preset, "exhaustive", dense, True, "colmap")["resolved"]
+    assert resolved.get("ncc_pair_bin") == ("helper" if expected else None)
+    assert resolved.get("ncc_pair_sha256") == ("sha" if expected else None)
+
+
 def test_gpu_capability_report_requires_all_requested_gpus(monkeypatch):
     import app.reconstruction.profiles as profiles
 

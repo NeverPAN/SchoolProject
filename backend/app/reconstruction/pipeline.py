@@ -224,6 +224,8 @@ class PipelineContext:
             **({"num_iterations": self.patchmatch_iterations} if stage == "DENSE_RECONSTRUCTION" else {}),
             **({"num_geometric_iterations": self.patchmatch_geometric_iterations}
                if stage == "DENSE_RECONSTRUCTION" and self.patchmatch_geometric_iterations != self.patchmatch_iterations else {}),
+            **({"ncc_pair_sha256": self.config["resolved"]["ncc_pair_sha256"]}
+               if stage == "DENSE_RECONSTRUCTION" and (self.config.get("resolved") or {}).get("ncc_pair_sha256") else {}),
             **({"num_threads": self.fusion_threads} if stage == "STEREO_FUSION" else {}),
             **({"start_scale": self.texture_start_scale} if stage == "TEXTURING" else {}),
             **({"poisson_depth": self.params["poisson_depth"], "poisson_threads": self.poisson_threads,
@@ -306,7 +308,9 @@ class ColmapPipeline:
             if self.enable_dense:
                 self._stage_undistort(work, model_dir, dense_dir)
                 upright_task = self._prepare_photo_upright(lifetime, dense_dir, result["display_up"])
-                self._stage_dense(dense_dir)
+                dense_backend = self._stage_dense(dense_dir)
+                if dense_backend is not None:
+                    result["dense_backend"] = dense_backend
                 fused_ply = self._stage_fusion(dense_dir)
             else:
                 if not self.has_cuda and ctx.config.get("enable_dense", True):
@@ -480,7 +484,7 @@ class ColmapPipeline:
         ctx.write_stage_manifest(stage, stage_dir, required, upstream)
         ctx.set_stage_result(stage, "completed", "图像去畸变完成")
 
-    def _stage_dense(self, dense_dir: Path) -> None:
+    def _stage_dense(self, dense_dir: Path) -> dict | None:
         from app.reconstruction.adapter import DEFAULT_TIMEOUT_SECONDS, ColmapStageError
 
         ctx = self.ctx
@@ -489,16 +493,17 @@ class ColmapPipeline:
         stage_dir.mkdir(parents=True, exist_ok=True)
         upstream = ("IMAGE_UNDISTORTION",)
         split = ctx.patchmatch_geometric_iterations != ctx.patchmatch_iterations
-        required = _stereo_files(dense_dir, require_photometric=split)
-        if required and ctx.try_resume_stage(stage, stage_dir, required, upstream):
-            return
+        resolved = ctx.config.get("resolved") or {}
+        use_ncc_pair = not split and bool(resolved.get("ncc_pair_sha256"))
+        require_photo = split or use_ncc_pair
+        required = _stereo_files(dense_dir, require_photometric=require_photo)
+        if required and (saved := ctx.try_resume_stage(stage, stage_dir, required, upstream)):
+            return saved.get("extra") if use_ncc_pair else None
         (stage_dir / "manifest.json").unlink(missing_ok=True)
         ctx.set_stage_running(stage)
-        for name in ("depth_maps", "normal_maps", "consistency_graphs"):
-            folder = dense_dir / "stereo" / name
-            _clear_dir(folder)
-            folder.mkdir(parents=True)
+        _reset_stereo_outputs(dense_dir)
         log = ctx.log_file(stage)
+        extra = None
         if split:
             ctx.job_log(f"[{stage}] PatchMatch 光度 {ctx.patchmatch_iterations} 次、几何 {ctx.patchmatch_geometric_iterations} 次")
             deadline = time.monotonic() + DEFAULT_TIMEOUT_SECONDS
@@ -512,14 +517,51 @@ class ColmapPipeline:
                 raise ColmapStageError(f"阶段超时（>{DEFAULT_TIMEOUT_SECONDS}s）: patch_match_stereo")
             self.adapter.dense_stereo(dense_dir, log, self._cc, max_image_size=ctx.dense_max_image_size,
                                       num_iterations=ctx.patchmatch_geometric_iterations, timeout_s=remaining)
+        elif use_ncc_pair:
+            extra = self._stage_ncc_pair(dense_dir, log, resolved)
         else:
             self.adapter.dense_stereo(dense_dir, log, self._cc, max_image_size=ctx.dense_max_image_size,
                                       num_iterations=ctx.patchmatch_iterations)
-        files = _stereo_files(dense_dir, require_photometric=split)
+        files = _stereo_files(dense_dir, require_photometric=require_photo)
         if not files:
-            raise PipelineError(stage, "NO_OUTPUT", "COLMAP 未生成完整的几何深度图和法线图")
-        ctx.write_stage_manifest(stage, stage_dir, files, upstream)
+            detail = "光度或几何" if require_photo else "几何"
+            raise PipelineError(stage, "NO_OUTPUT", f"COLMAP 未生成完整的{detail}深度图和法线图")
+        ctx.write_stage_manifest(stage, stage_dir, files, upstream, extra=extra)
         ctx.set_stage_result(stage, "completed", "稠密深度图完成（GPU）")
+        return extra
+
+    def _stage_ncc_pair(self, dense_dir: Path, log: Path, resolved: dict) -> dict:
+        from app.reconstruction.adapter import DEFAULT_TIMEOUT_SECONDS, ColmapNotFoundError, ColmapStageError
+        from app.reconstruction.ncc_pair import NccPair, validate_maps
+
+        ctx = self.ctx
+        stage = "DENSE_RECONSTRUCTION"
+        deadline = time.monotonic() + DEFAULT_TIMEOUT_SECONDS
+        try:
+            ctx.check_cancel(stage)
+            executable = resolved.get("ncc_pair_bin")
+            if not executable:
+                raise ValueError("缺少冻结的 NCC 辅助工具路径")
+            helper = NccPair(executable, resolved["ncc_pair_sha256"], self.adapter)
+            ctx.job_log(f"[{stage}] 启用 NCC 寄存器配对")
+            helper.estimate(dense_dir, log, self._cc, max_image_size=ctx.dense_max_image_size,
+                            timeout_s=deadline - time.monotonic())
+            ctx.check_cancel(stage)
+            maps = _stereo_files(dense_dir, require_photometric=True)
+            if not maps:
+                raise ColmapStageError("NCC 辅助工具未生成完整的光度和几何深度／法向")
+            validate_maps(maps)
+        except (OSError, ValueError, subprocess.SubprocessError, ColmapNotFoundError, ColmapStageError) as exc:
+            ctx.check_cancel(stage)
+            ctx.job_log(f"[{stage}] NCC 配对失败，回退原生 PatchMatch：{exc}")
+            _reset_stereo_outputs(dense_dir)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise ColmapStageError(f"阶段超时（>{DEFAULT_TIMEOUT_SECONDS}s）: patch_match_stereo") from exc
+            self.adapter.dense_stereo(dense_dir, log, self._cc, max_image_size=ctx.dense_max_image_size,
+                                      num_iterations=ctx.patchmatch_iterations, timeout_s=remaining)
+            return {"patchmatch_backend": "native_fallback"}
+        return {"patchmatch_backend": "ncc_pair", "ncc_pair_sha256": resolved["ncc_pair_sha256"]}
 
     def _stage_fusion(self, dense_dir: Path) -> Path:
         ctx = self.ctx
@@ -994,6 +1036,13 @@ def _clear_dir(path: Path) -> None:
         path.unlink()
     elif path.is_dir():
         shutil.rmtree(path)
+
+
+def _reset_stereo_outputs(dense_dir: Path) -> None:
+    for name in ("depth_maps", "normal_maps", "consistency_graphs"):
+        folder = dense_dir / "stereo" / name
+        _clear_dir(folder)
+        folder.mkdir(parents=True)
 
 
 def _clear_database(path: Path) -> None:

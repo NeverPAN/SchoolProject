@@ -172,6 +172,16 @@ def resolve_job_config(
     if (preset == "speed_preview" and mode == "colmap" and enable_dense and resolved["use_gpu"]
             and colmap_sha == SPEED_SPLIT_PATCHMATCH_ENGINE_SHA256):
         resolved["patchmatch_geometric_iterations"] = profile["patchmatch_geometric_iterations"]
+    if (settings.colmap_ncc_pair_bin and preset == "speed" and mode == "colmap" and enable_dense and resolved["use_gpu"]
+            and colmap_sha == SPEED_SPLIT_PATCHMATCH_ENGINE_SHA256
+            and 0 < resolved["dense_max_image_size"] <= 3000):
+        try:
+            helper_bin, helper_sha = freeze_executable(settings.colmap_ncc_pair_bin)
+        except OSError:
+            helper_bin, helper_sha = None, None
+        if helper_bin and helper_sha:
+            resolved["ncc_pair_bin"] = helper_bin
+            resolved["ncc_pair_sha256"] = helper_sha
     if mode == "colmap" and settings.colmap_poisson_helper_bin:
         helper_bin, helper_sha = freeze_executable(settings.colmap_poisson_helper_bin)
         if helper_bin and helper_sha:
