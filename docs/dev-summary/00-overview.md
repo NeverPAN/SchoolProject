@@ -61,6 +61,7 @@
 | [47 A800 源视图与局部更新验证](47-a800-source-budget-and-local-validation.md) | 3000 px 源视图预算、D2 补拍选图、D3 接缝诊断与 NCC 寄存器配对。 |
 | [48 A800 NCC 成品验证](48-a800-ncc-product-validation.md) | Courtyard 全图双 A800 重放缩短 20.87%，5 cm 网格 F-score 下降 0.028 个百分点。 |
 | [49 A800 NCC 合入验证](49-a800-ncc-worker-candidate.md) | Bridge 成品重放缩短 11.03%，正常 Worker 的取消、恢复、下载与原生回退。 |
+| [54 COLMAP Mapper CPU 配额调优](54-colmap-mapper-thread-limit.md) | 两场景固定匹配和 Courtyard 3000 px Worker 冷跑，附独立扫描、可见差异和下载验收。 |
 
 ## 架构总图
 
