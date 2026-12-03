@@ -81,6 +81,8 @@ South 的两张留出照片分别有 3,871 和 1,262 个固定核心区参考像
 
 寄存器原型通过性能筛查，未通过输出等价门槛。两种固定输入的几何掩膜变化足以停止向全图和 Worker 推进。生产继续使用现有 CUDA 内核。
 
+第 48 篇按成品速度与质量重新验收同一候选，补跑了 Courtyard 全场景。 [全图重放与独立扫描](48-a800-ncc-product-validation.md)
+
 ## 复现与产物
 
 在集群实验工作区 `a800-next-20261203/` 内运行。`config/run_pair.sh 1` 调度第 1 组四臂，每臂实际命令和源列表写入工作目录的 `logs/` 与 `dense/stereo/patch-match.cfg`。`config/score_sources.py bridge` 与 `config/score_sources.py courtyard` 生成固定投影、扫描和成品评测。运行结果中的 `wall_seconds` 和 `stages` 来自原冷跑记录，用于定位种子。当前重放只读 `dense_seconds`、`patchmatch_log_seconds`、`fusion_seconds`、`mesh_seconds` 和 `bake_seconds`。

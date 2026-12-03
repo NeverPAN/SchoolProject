@@ -59,6 +59,7 @@
 | [45 A800 参考双边权重缓存](45-a800-patchmatch-reference-weight-cache.md) | 光度与几何各三次的固定输入 A/B，核对产物并记录扫掠内核时间和线程块驻留上限。 |
 | [46 双 A800 快速预览](46-a800-speed-preview-cold.md) | 3/2 可选档完整 Worker 冷跑、成品显示、独立扫描与授权下载。 |
 | [47 A800 源视图与局部更新验证](47-a800-source-budget-and-local-validation.md) | 3000 px 源视图预算、D2 补拍选图、D3 接缝诊断与 NCC 寄存器配对。 |
+| [48 A800 NCC 成品验证](48-a800-ncc-product-validation.md) | Courtyard 全图双 A800 重放缩短 20.87%，5 cm 网格 F-score 下降 0.028 个百分点。 |
 
 ## 架构总图
 
