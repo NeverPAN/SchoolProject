@@ -1,6 +1,6 @@
 --- colmap-3.13.0/patch_match_cuda.cu
 +++ paired/patch_match_cuda.cu
-@@ -451,0 +452,118 @@
+@@ -451,0 +452,122 @@
 +
 + public:
 +  __device__ inline float2 ComputePair(const float depth0,
@@ -105,7 +105,11 @@
 +      if (ref_color_var < kMinVar || src_var < kMinVar) {
 +        return max_cost;
 +      }
-+      const float covariance = src_ref_sum - ref_color_sum * src_sum;
++      // Match the observed SM80 scalar sequence. Round the normalized
++      // cross moment, then fuse subtraction of the reference/source product.
++      float covariance;
++      asm("fma.rn.ftz.f32 %0, %1, %2, %3;"
++          : "=f"(covariance) : "f"(-ref_color_sum), "f"(src_sum), "f"(src_ref_sum));
 +      const float normalizer = sqrt(ref_color_var * src_var);
 +      return max(0.0f, min(max_cost, 1.0f - covariance / normalizer));
 +    }
@@ -119,9 +123,9 @@
 +  };
 +
 + public:
-@@ -1114,0 +1233 @@
+@@ -1114,0 +1237 @@
 +      float second_photo_cost = 0.0f;
-@@ -1116,3 +1235,15 @@
+@@ -1116,3 +1239,15 @@
 -        pcc_computer.depth = depths[i];
 -        pcc_computer.normal = normals[i];
 -        costs[i] += pcc_computer.Compute();
