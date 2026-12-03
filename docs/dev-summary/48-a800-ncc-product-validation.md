@@ -47,4 +47,6 @@
 
 候选通过本轮 Courtyard 的速度与成品质量门槛，有进入合入前验证的价值。整条全图重放节省 20.87%，各容差网格 F-score 的相对下降均在 0.35% 以内，未观察到主要可见结构反复出现的新缺口。当前证据覆盖单场景的冻结相机与去畸变输入。进一步核对 Bridge 的全场景输出和原 Worker 的二进制接入、取消、恢复与冷跑，可确定是否适合作为普通提速档的默认内核。
 
+第 49 篇补记 Bridge 的成品对照和辅助程序接入正常 Worker 的验收。 [合入证据](49-a800-ncc-worker-candidate.md)
+
 实验工作区为 `a800-next-20261203/`。在 `ncc-pair/` 运行 `benchmark.run('courtyard', variant, 'product-p1', '0,1', full=True)`，其中 `variant` 依次为 `native`、`paired`。逐臂命令、日志和二进制校验位于 `ncc-pair/courtyard-product-p1-*.json` 和 `ncc-pair/logs/`。在工作区运行 `python config/ncc_product.py courtyard product-p1`，执行融合、网格、贴图、独立扫描评分与成品渲染。模型实际路径写入 `results/courtyard-product-p1-*-run.json`，独立分数在 `results/courtyard-product-p1-scores.json`，逐相机图片与掩膜差异在 `results/display-check/courtyard-product-p1/`。 [机器可读证据](../combined-benchmark-evidence/a800-ncc-product-20261203.json)
