@@ -111,5 +111,20 @@ def test_only_full_gpu_jobs_freeze_current_quality_policy(monkeypatch, preset, d
     ctx = PipelineContext.__new__(PipelineContext)
     ctx.config = frozen
     assert ctx.adaptive_quality is eligible
+    assert ctx.prefer_largest_sparse_model
     ctx.config = {"resolved": {"use_gpu": True}}
     assert ctx.adaptive_quality is False
+    assert ctx.prefer_largest_sparse_model is False
+
+
+def test_sparse_selection_prioritizes_registered_images_then_track_count(tmp_path: Path):
+    from app.reconstruction.camera_model import select_sparse_model
+
+    for name, registered, points in (("0", 5, 8500), ("1", 14, 4300), ("2", 14, 5000), ("3", 16, 0)):
+        folder = tmp_path / name
+        folder.mkdir()
+        for filename, count in (("cameras.bin", 1), ("images.bin", registered), ("points3D.bin", points)):
+            (folder / filename).write_bytes(count.to_bytes(8, "little"))
+    choice, inventory = select_sparse_model(tmp_path, tmp_path / "0")
+    assert choice.name == "2"
+    assert [(entry["model"], entry["registered_images"]) for entry in inventory] == [("0", 5), ("1", 14), ("2", 14)]

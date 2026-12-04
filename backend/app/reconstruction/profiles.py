@@ -172,6 +172,8 @@ def resolve_job_config(
     }
     if mode == "colmap" and settings.colmap_mapper_threads > 0:
         resolved["mapper_threads"] = settings.colmap_mapper_threads
+    if mode == "colmap":
+        resolved["prefer_largest_sparse_model"] = True
     if mode == "colmap" and enable_dense and resolved["use_gpu"] and preset in ("standard", "high", "speed"):
         resolved["adaptive_quality_version"] = ADAPTIVE_QUALITY_VERSION
     if (preset == "speed_preview" and mode == "colmap" and enable_dense and resolved["use_gpu"]

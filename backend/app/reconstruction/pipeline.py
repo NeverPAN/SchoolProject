@@ -143,6 +143,10 @@ class PipelineContext:
     def adaptive_quality(self) -> bool:
         return (self.config.get("resolved") or {}).get("adaptive_quality_version") == ADAPTIVE_QUALITY_VERSION
 
+    @property
+    def prefer_largest_sparse_model(self) -> bool:
+        return (self.config.get("resolved") or {}).get("prefer_largest_sparse_model") is True
+
     def make_colmap_adapter(self):
         from app.reconstruction.adapter import ColmapAdapter
 
@@ -234,6 +238,8 @@ class PipelineContext:
                if stage in ("FEATURE_EXTRACTION", "FEATURE_MATCHING", "DENSE_RECONSTRUCTION") else {}),
             **({"num_threads": self.mapper_threads}
                if stage == "SPARSE_RECONSTRUCTION" and self.mapper_threads != -1 else {}),
+            **({"prefer_largest_sparse_model": True}
+               if stage == "SPARSE_RECONSTRUCTION" and self.prefer_largest_sparse_model else {}),
             **({"adaptive_quality_version": ADAPTIVE_QUALITY_VERSION}
                if self.adaptive_quality and stage in ("SPARSE_RECONSTRUCTION", "MESHING") else {}),
             **({"num_iterations": self.patchmatch_iterations} if stage == "DENSE_RECONSTRUCTION" else {}),
@@ -468,7 +474,8 @@ class ColmapPipeline:
         required = [ckpt_model_dir / name for name in SPARSE_MODEL_FILES]
         checkpoint = ctx.try_resume_stage(stage, stage_dir, required, upstream)
         if checkpoint:
-            self._sparse_quality = (checkpoint.get("extra") or {}).get("camera_calibration", {})
+            extra = checkpoint.get("extra") or {}
+            self._sparse_quality = {**(extra.get("camera_calibration") or {}), **(extra.get("sparse_selection") or {})}
             return ckpt_model_dir
         ctx.set_stage_running(stage)
         _clear_dir(work / "sparse")
@@ -485,6 +492,13 @@ class ColmapPipeline:
             )
         finally:
             _clear_database(scratch_db)
+        selection = {}
+        if ctx.prefer_largest_sparse_model:
+            from app.reconstruction.camera_model import select_sparse_model
+
+            model_dir, models = select_sparse_model(work / "sparse", model_dir)
+            selection = {"mapper_models": models, "selected_mapper_model": model_dir.name}
+            ctx.job_log(f"[{stage}] 稀疏子模型裁定: {json.dumps(selection, ensure_ascii=False)}")
         if not all((model_dir / name).is_file() for name in SPARSE_MODEL_FILES):
             raise PipelineError(stage, "NO_SPARSE_MODEL", "稀疏模型文件不完整")
         if ctx.adaptive_quality:
@@ -504,6 +518,8 @@ class ColmapPipeline:
                 self._sparse_quality = {"accepted": False, "reason": "calibration_attempt_failed"}
                 ctx.job_log(f"[{stage}] 相机重标定尝试失败，使用原位姿: {exc}")
             ctx.job_log(f"[{stage}] 相机质量裁定: {json.dumps(self._sparse_quality, ensure_ascii=False)}")
+        calibration = self._sparse_quality
+        self._sparse_quality = {**calibration, **selection}
         ckpt_model_dir.mkdir()
         files = []
         for p in model_dir.glob("*.bin"):
@@ -511,7 +527,8 @@ class ColmapPipeline:
             shutil.copy2(p, dest)
             files.append(dest)
         ctx.write_stage_manifest(stage, stage_dir, files, upstream,
-                                 extra={"camera_calibration": self._sparse_quality} if ctx.adaptive_quality else None)
+                                 extra={"camera_calibration": calibration, "sparse_selection": selection}
+                                 if ctx.adaptive_quality or selection else None)
         ctx.set_stage_result(stage, "completed", f"稀疏重建完成：{model_dir.name}")
         ctx.job_log(f"[{stage}] 稀疏模型目录: {ckpt_model_dir}")
         return ckpt_model_dir
