@@ -40,6 +40,7 @@ PROFILES: dict[str, dict] = {
 
 POISSON_TRIM_DEFAULT = 10
 MESH_UPGRADE_TOP_BAND_THRESHOLD = 0.7
+ADAPTIVE_QUALITY_VERSION = 1
 # CUDA COLMAP 3.13.0 conda-forge cuda_129h1e19e12_4. This build's controller
 # reuses complete unfiltered photometric maps before the geometric pass.
 SPEED_SPLIT_PATCHMATCH_ENGINE_SHA256 = "03cae2ba2a7d1bb2fb19616894b1bf2d67b5bfd6df31b674efdb2be7612459a7"
@@ -171,6 +172,8 @@ def resolve_job_config(
     }
     if mode == "colmap" and settings.colmap_mapper_threads > 0:
         resolved["mapper_threads"] = settings.colmap_mapper_threads
+    if mode == "colmap" and enable_dense and resolved["use_gpu"] and preset in ("standard", "high", "speed"):
+        resolved["adaptive_quality_version"] = ADAPTIVE_QUALITY_VERSION
     if (preset == "speed_preview" and mode == "colmap" and enable_dense and resolved["use_gpu"]
             and colmap_sha == SPEED_SPLIT_PATCHMATCH_ENGINE_SHA256):
         resolved["patchmatch_geometric_iterations"] = profile["patchmatch_geometric_iterations"]

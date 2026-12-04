@@ -25,7 +25,7 @@ def _quat_to_R(q: tuple[float, float, float, float]) -> np.ndarray:
     ])
 
 
-def read_binary_ply_xyz(path: Path) -> np.ndarray:
+def _read_binary_ply_vertices(path: Path) -> np.ndarray:
     """通用二进制 PLY 顶点坐标读取（按 header 声明的偏移解析）。"""
     with path.open("rb") as f:
         header: list[bytes] = []
@@ -56,7 +56,22 @@ def read_binary_ply_xyz(path: Path) -> np.ndarray:
         data = np.fromfile(f, dtype=dtype, count=count)
         if len(data) != count or f.read(1):
             raise ValueError(f"PLY 数据长度不匹配: {path}")
-    return np.column_stack([data["x"], data["y"], data["z"]]).astype(float)
+    return data
+
+
+def read_binary_ply_xyz(path: Path) -> np.ndarray:
+    return _coordinates(_read_binary_ply_vertices(path), ("x", "y", "z"))
+
+
+def read_binary_ply_geometry(path: Path) -> tuple[np.ndarray, np.ndarray]:
+    data = _read_binary_ply_vertices(path)
+    return _coordinates(data, ("x", "y", "z")), _coordinates(data, ("nx", "ny", "nz"))
+
+
+def _coordinates(data: np.ndarray, columns) -> np.ndarray:
+    if not set(columns).issubset(data.dtype.names or []):
+        raise ValueError("PLY 缺少坐标或法向属性")
+    return np.column_stack([data[name] for name in columns]).astype(float)
 
 
 def read_camera_centers(images_bin: Path) -> np.ndarray:

@@ -37,6 +37,10 @@
     </el-alert>
     <el-alert v-if="selectionError && !selectMode" :title="selectionError" type="error" :closable="false" show-icon class="viewer-error" />
 
+    <el-alert v-if="manifest?.observation_quality?.warning" title="照片或估深覆盖不足"
+      :description="manifest.observation_quality.warning" type="warning" :closable="false" show-icon class="viewer-error" />
+    <el-alert v-if="manifest?.mesh_quality?.coverage_warning" title="网格覆盖不足"
+      :description="manifest.mesh_quality.coverage_warning" type="warning" :closable="false" show-icon class="viewer-error" />
     <el-alert v-if="manifest?.mesh_quality?.top_view_warning" title="顶部结果不可验证"
       :description="manifest.mesh_quality.top_view_warning" type="warning" :closable="false" show-icon class="viewer-error" />
     <el-alert v-else-if="manifest?.mesh_quality?.diagnostic_error" title="本次网格的顶部视角诊断未完成"

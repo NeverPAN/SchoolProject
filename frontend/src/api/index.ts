@@ -131,7 +131,8 @@ export interface ModelDetail extends ModelItem {
 }
 
 export interface ModelManifest {
-  mesh_quality?: { top_view_warning?: string | null; diagnostic_error?: string | null } | null
+  observation_quality?: { warning?: string | null } | null
+  mesh_quality?: { top_view_warning?: string | null; diagnostic_error?: string | null; coverage_warning?: string | null } | null
   slit?: { floating_points?: number } | null
 }
 

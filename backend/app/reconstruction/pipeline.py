@@ -29,7 +29,12 @@ from app.models.entities import (
     ReconstructionJob,
 )
 from app.reconstruction import export as export_tools
-from app.reconstruction.profiles import MESH_UPGRADE_TOP_BAND_THRESHOLD, POISSON_TRIM_DEFAULT, PROFILES
+from app.reconstruction.profiles import (
+    ADAPTIVE_QUALITY_VERSION,
+    MESH_UPGRADE_TOP_BAND_THRESHOLD,
+    POISSON_TRIM_DEFAULT,
+    PROFILES,
+)
 from app.reconstruction.manifest import (
     atomic_write_json,
     checked_manifest,
@@ -42,6 +47,7 @@ from app.reconstruction.manifest import (
 from app.utils.files import human_size, sanitize_filename
 
 if TYPE_CHECKING:
+    from app.reconstruction.mesh_quality import MeshSupport
     from app.reconstruction.texturer import UprightTask
 
 logger = get_logger("pipeline")
@@ -132,6 +138,10 @@ class PipelineContext:
         self.poisson_trim = resolved.get("poisson_trim", POISSON_TRIM_DEFAULT)
         self.stage_fingerprints: dict[str, str] = {}
         self.completed_stages: set[str] = set()
+
+    @property
+    def adaptive_quality(self) -> bool:
+        return (self.config.get("resolved") or {}).get("adaptive_quality_version") == ADAPTIVE_QUALITY_VERSION
 
     def make_colmap_adapter(self):
         from app.reconstruction.adapter import ColmapAdapter
@@ -224,6 +234,8 @@ class PipelineContext:
                if stage in ("FEATURE_EXTRACTION", "FEATURE_MATCHING", "DENSE_RECONSTRUCTION") else {}),
             **({"num_threads": self.mapper_threads}
                if stage == "SPARSE_RECONSTRUCTION" and self.mapper_threads != -1 else {}),
+            **({"adaptive_quality_version": ADAPTIVE_QUALITY_VERSION}
+               if self.adaptive_quality and stage in ("SPARSE_RECONSTRUCTION", "MESHING") else {}),
             **({"num_iterations": self.patchmatch_iterations} if stage == "DENSE_RECONSTRUCTION" else {}),
             **({"num_geometric_iterations": self.patchmatch_geometric_iterations}
                if stage == "DENSE_RECONSTRUCTION" and self.patchmatch_geometric_iterations != self.patchmatch_iterations else {}),
@@ -287,6 +299,7 @@ class ColmapPipeline:
         self.has_cuda = adapter.use_gpu
         self.enable_dense = bool(ctx.config.get("enable_dense", True)) and self.has_cuda
         self.enable_mesh = bool(ctx.config.get("enable_mesh", True))
+        self._sparse_quality: dict = {}
         self._mesh_quality: dict = {}
         self._mesh_warnings: list[str] = []
         # 适配层要求无参 cancel_check；取消时以当前阶段名抛出 StageCancelled
@@ -301,6 +314,8 @@ class ColmapPipeline:
         self._stage_image_validation()
         self._stage_feature_extraction(work)
         model_dir = self._stage_sparse(work)
+        if self._sparse_quality:
+            result["sparse_quality"] = self._sparse_quality
         from app.reconstruction.orientation import estimate_display_up
 
         result["display_up"] = estimate_display_up(model_dir / "images.bin")
@@ -314,6 +329,18 @@ class ColmapPipeline:
                 dense_backend = self._stage_dense(dense_dir)
                 if dense_backend is not None:
                     result["dense_backend"] = dense_backend
+                if ctx.adaptive_quality:
+                    from app.reconstruction.observation_quality import observation_quality
+
+                    try:
+                        report = observation_quality(model_dir, dense_dir, len(ctx.input_manifest.get("images", [])),
+                                                     lambda: ctx.check_cancel("DENSE_RECONSTRUCTION"))
+                        result["observation_quality"] = report
+                        if report.get("warning"):
+                            result["warnings"].append(report["warning"])
+                            ctx.job_log("[DENSE_RECONSTRUCTION] " + report["warning"])
+                    except (OSError, ValueError) as exc:
+                        ctx.job_log(f"[DENSE_RECONSTRUCTION] 估深覆盖诊断不可用: {exc}")
                 fused_ply = self._stage_fusion(dense_dir)
             else:
                 if not self.has_cuda and ctx.config.get("enable_dense", True):
@@ -439,7 +466,9 @@ class ColmapPipeline:
         upstream = ("FEATURE_MATCHING",)
         ckpt_model_dir = stage_dir / "model"
         required = [ckpt_model_dir / name for name in SPARSE_MODEL_FILES]
-        if ctx.try_resume_stage(stage, stage_dir, required, upstream):
+        checkpoint = ctx.try_resume_stage(stage, stage_dir, required, upstream)
+        if checkpoint:
+            self._sparse_quality = (checkpoint.get("extra") or {}).get("camera_calibration", {})
             return ckpt_model_dir
         ctx.set_stage_running(stage)
         _clear_dir(work / "sparse")
@@ -458,13 +487,31 @@ class ColmapPipeline:
             _clear_database(scratch_db)
         if not all((model_dir / name).is_file() for name in SPARSE_MODEL_FILES):
             raise PipelineError(stage, "NO_SPARSE_MODEL", "稀疏模型文件不完整")
+        if ctx.adaptive_quality:
+            import cv2
+
+            from app.reconstruction.adapter import ColmapStageError
+            from app.reconstruction.calibration import select_calibration
+
+            try:
+                def run_calibration(args):
+                    self.adapter.run_command(args, ctx.log_file(stage), self._cc, timeout_s=180)
+
+                model_dir, self._sparse_quality = select_calibration(
+                    model_dir, work / "sparse" / "calibrated", run_calibration, lambda: ctx.check_cancel(stage),
+                )
+            except (OSError, ValueError, ColmapStageError, cv2.error) as exc:
+                self._sparse_quality = {"accepted": False, "reason": "calibration_attempt_failed"}
+                ctx.job_log(f"[{stage}] 相机重标定尝试失败，使用原位姿: {exc}")
+            ctx.job_log(f"[{stage}] 相机质量裁定: {json.dumps(self._sparse_quality, ensure_ascii=False)}")
         ckpt_model_dir.mkdir()
         files = []
         for p in model_dir.glob("*.bin"):
             dest = ckpt_model_dir / p.name
             shutil.copy2(p, dest)
             files.append(dest)
-        ctx.write_stage_manifest(stage, stage_dir, files, upstream)
+        ctx.write_stage_manifest(stage, stage_dir, files, upstream,
+                                 extra={"camera_calibration": self._sparse_quality} if ctx.adaptive_quality else None)
         ctx.set_stage_result(stage, "completed", f"稀疏重建完成：{model_dir.name}")
         ctx.job_log(f"[{stage}] 稀疏模型目录: {ckpt_model_dir}")
         return ckpt_model_dir
@@ -601,6 +648,9 @@ class ColmapPipeline:
             repair_warning = self._mesh_quality.get("nonfinite_repair_warning")
             if isinstance(repair_warning, str) and repair_warning:
                 self._mesh_warnings.append(repair_warning)
+            coverage_warning = self._mesh_quality.get("coverage_warning")
+            if isinstance(coverage_warning, str) and coverage_warning:
+                self._mesh_warnings.append(coverage_warning)
             if not self._mesh_warnings and not any(self._mesh_quality.get(key) for key in ("selected", "diagnostic_error")):
                 self._mesh_quality["diagnostic_error"] = "网格检查点缺少质量诊断，顶部结果不可判定"
                 ctx.job_log(f"[{stage}] {self._mesh_quality['diagnostic_error']}")
@@ -711,6 +761,10 @@ class ColmapPipeline:
                         out_ply.unlink(missing_ok=True)
                         alt_ply.replace(out_ply)
                 quality["selected"] = dict(aggressive if winner == "aggressive" else conservative)
+                if ctx.adaptive_quality:
+                    coverage_warning = self._recover_mesh_coverage(out_ply, mesh_input, support, quality, generate_mesh)
+                    if coverage_warning:
+                        warnings.append(coverage_warning)
                 if model_dir is not None and (model_dir / "images.bin").is_file() and display_up and any(display_up):
                     warning = top_view_warning(read_camera_centers(model_dir / "images.bin"), cloud_xyz, display_up)
                     if warning:
@@ -747,6 +801,60 @@ class ColmapPipeline:
         self._mesh_quality = quality
         self._mesh_warnings = warnings
         return out_ply
+
+    def _recover_mesh_coverage(self, mesh_path: Path, cloud_path: Path, support: MeshSupport,
+                               quality: dict, generate_mesh: Callable[[Path, int], None]) -> str | None:
+        import trimesh
+
+        from app.reconstruction.adapter import CancelledError, ColmapStageError
+        from app.reconstruction.mesh_quality import read_binary_ply_geometry
+        from app.reconstruction.poisson_repair import repair_nonfinite_poisson_mesh
+        from app.reconstruction.surface_support import (
+            CLOUD_COVERAGE_TARGET, SurfaceCoverage, build_supported_mesh, prefer_supported_mesh,
+        )
+
+        ctx = self.ctx
+        mesh = trimesh.load_mesh(mesh_path, process=False)
+        metric = SurfaceCoverage(support.tree.data, support)
+        baseline = metric.metrics(mesh)
+        report = {"baseline": baseline, "selected": "baseline"}
+        quality["cloud_surface_coverage"] = report
+        selected = baseline
+        trim = ctx.poisson_trim - 2
+        if baseline["coverage"] < CLOUD_COVERAGE_TARGET and trim >= 1:
+            try:
+                with TemporaryDirectory(prefix="coverage-mesh-", dir=mesh_path.parent) as directory:
+                    raw = Path(directory) / "low-trim.ply"
+                    candidate = Path(directory) / "point-supported.ply"
+                    generate_mesh(raw, trim)
+                    repair_nonfinite_poisson_mesh(raw, allow_repair=True)
+                    ctx.check_cancel("MESHING")
+                    points, normals = read_binary_ply_geometry(cloud_path)
+                    supported = build_supported_mesh(raw, candidate, points, normals,
+                                                     lambda: ctx.check_cancel("MESHING"))
+                    ctx.check_cancel("MESHING")
+                    stats = metric.metrics(supported)
+                    report["candidate"] = {**stats, "trim": trim}
+                    if prefer_supported_mesh(baseline, stats):
+                        candidate_support = {**support.metrics(candidate), "trim": trim}
+                        ctx.check_cancel("MESHING")
+                        candidate.replace(mesh_path)
+                        selected = stats
+                        report["selected"] = "directional_support"
+                        quality["selected"] = candidate_support
+                        quality["mesh_candidates"].append({"role": "directional_support", **candidate_support})
+                        quality["decision"] = {"winner": "directional_support",
+                                               "reason": "网格覆盖了更多融合点，无支撑面积增量在预算内"}
+            except (StageCancelled, CancelledError):
+                raise
+            except (OSError, ValueError, ColmapStageError, PipelineError) as exc:
+                report["candidate_error"] = str(exc)
+        ctx.job_log("[MESHING] 网格覆盖裁定: " + json.dumps(report, ensure_ascii=False))
+        if selected["coverage"] < CLOUD_COVERAGE_TARGET:
+            warning = f"网格仅覆盖约 {selected['coverage']:.0%} 的融合点云采样，场景可能仍有明显缺面"
+            quality["coverage_warning"] = warning
+            return warning
+        return None
 
     def _configured_texturer(self) -> str:
         resolved = self.ctx.config.get("resolved") or {}
