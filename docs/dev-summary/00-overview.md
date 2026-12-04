@@ -63,6 +63,7 @@
 | [49 A800 NCC 合入验证](49-a800-ncc-worker-candidate.md) | Bridge 成品重放缩短 11.03%，正常 Worker 的取消、恢复、下载与原生回退。 |
 | [54 COLMAP Mapper CPU 配额调优](54-colmap-mapper-thread-limit.md) | 两场景固定匹配和 Courtyard 3000 px Worker 冷跑，附独立扫描、可见差异和下载验收。 |
 | [56 PatchMatch 重复源图的 NCC 复用](56-a800-ncc-grouped-source-draws.md) | Courtyard 全图估深节省 21.07%，Worker 整链节省 15.22%，附固定输入和冷跑交叉复核。 |
+| [57 Courtyard 缺面诊断与修复](57-courtyard-calibration-quality-recovery.md) | 相机重标定与方向感知筛面，独立扫描、同相机对照、私有展示及复现命令。 |
 
 ## 架构总图
 
