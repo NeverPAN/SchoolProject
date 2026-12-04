@@ -111,9 +111,11 @@ def test_only_full_gpu_jobs_freeze_current_quality_policy(monkeypatch, preset, d
     ctx = PipelineContext.__new__(PipelineContext)
     ctx.config = frozen
     assert ctx.adaptive_quality is eligible
+    assert ctx.low_coverage_fusion is eligible
     assert ctx.prefer_largest_sparse_model
     ctx.config = {"resolved": {"use_gpu": True}}
     assert ctx.adaptive_quality is False
+    assert ctx.low_coverage_fusion is False
     assert ctx.prefer_largest_sparse_model is False
 
 
@@ -128,3 +130,55 @@ def test_sparse_selection_prioritizes_registered_images_then_track_count(tmp_pat
     choice, inventory = select_sparse_model(tmp_path, tmp_path / "0")
     assert choice.name == "2"
     assert [(entry["model"], entry["registered_images"]) for entry in inventory] == [("0", 5), ("1", 14), ("2", 14)]
+
+
+def test_fusion_recovery_trigger_needs_enough_low_coverage_views():
+    from app.reconstruction.fusion_quality import needs_fusion_recovery
+
+    report = {"registered_images": 14, "sampled_depth_views": 12, "median_valid_depth_fraction": .26}
+    assert needs_fusion_recovery(report)
+    assert not needs_fusion_recovery({**report, "median_valid_depth_fraction": .30})
+    assert not needs_fusion_recovery({**report, "sampled_depth_views": 2})
+    assert not needs_fusion_recovery({})
+
+
+def test_fusion_candidate_needs_view_support_and_keeps_baseline(tmp_path):
+    from app.reconstruction.fusion_quality import compare_fusions
+
+    def write_cloud(path, points):
+        path.write_bytes((f"ply\nformat binary_little_endian 1.0\nelement vertex {len(points)}\n"
+                          "property float x\nproperty float y\nproperty float z\nend_header\n").encode()
+                         + points.astype("<f4").tobytes())
+
+    def write_visibility(path, count, views):
+        records = np.tile(np.array([views, *range(views)], dtype="<u4"), count)
+        path.write_bytes(count.to_bytes(8, "little") + records.tobytes())
+
+    baseline, candidate = tmp_path / "fused.ply", tmp_path / "candidate.ply"
+    points = np.random.default_rng(0).random((1600, 3))
+    write_cloud(baseline, points[:1000])
+    write_cloud(candidate, points)
+    visibility = candidate.with_suffix(".ply.vis")
+    write_visibility(visibility, len(points), 3)
+    assert compare_fusions(baseline, candidate, lambda: None)["accepted"]
+    write_cloud(candidate, points + 5)
+    assert not compare_fusions(baseline, candidate, lambda: None)["accepted"]
+    write_cloud(candidate, points)
+    write_visibility(visibility, len(points), 2)
+    assert not compare_fusions(baseline, candidate, lambda: None)["accepted"]
+
+
+def test_global_support_rejects_face_crossing_a_hole_even_when_vertices_are_supported():
+    from types import SimpleNamespace
+
+    from scipy.spatial import cKDTree
+    import trimesh
+
+    from app.reconstruction.surface_support import SurfaceCoverage
+
+    points = np.array([[0., 0., 0.], [.1, 0., 0.], [0., .1, 0.], [2., 2., 0.]])
+    mesh = trimesh.Trimesh(vertices=points, faces=[[0, 1, 2], [1, 2, 3]], process=False)
+    coverage = SurfaceCoverage(points, SimpleNamespace(tree=cKDTree(points), radius=.1))
+    supported = coverage.restrict_to_support_radius(mesh)
+    assert len(supported.faces) == 1
+    assert np.allclose(supported.area, .005)

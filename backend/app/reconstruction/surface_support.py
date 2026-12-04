@@ -41,18 +41,22 @@ class CloudSupport:
         return distance / self.spacing[nearest]
 
     def face_ratios(self, mesh: trimesh.Trimesh, check_cancel=None) -> np.ndarray:
-        """Evaluate each shared vertex and edge midpoint once, then take face maxima."""
-        if check_cancel:
-            check_cancel()
-        vertex_ratio = self.ratios(mesh.vertices)
-        if check_cancel:
-            check_cancel()
-        midpoint_ratio = self.ratios(mesh.vertices[mesh.edges_unique].mean(axis=1))
-        if check_cancel:
-            check_cancel()
-        center_ratio = self.ratios(mesh.triangles_center)
-        return np.maximum.reduce((vertex_ratio[mesh.faces].max(axis=1),
-                                  midpoint_ratio[mesh.faces_unique_edges].max(axis=1), center_ratio))
+        return _face_maximum(mesh, self.ratios, check_cancel)
+
+
+def _face_maximum(mesh: trimesh.Trimesh, measure, check_cancel=None) -> np.ndarray:
+    """Evaluate each shared vertex and edge midpoint once, then take face maxima."""
+    if check_cancel:
+        check_cancel()
+    vertices = measure(mesh.vertices)
+    if check_cancel:
+        check_cancel()
+    edges = measure(mesh.vertices[mesh.edges_unique].mean(axis=1))
+    if check_cancel:
+        check_cancel()
+    centers = measure(mesh.triangles_center)
+    return np.maximum.reduce((vertices[mesh.faces].max(axis=1),
+                              edges[mesh.faces_unique_edges].max(axis=1), centers))
 
 
 def supported_mesh(mesh: trimesh.Trimesh, face_ratios: np.ndarray, radius_factor: float):
@@ -98,6 +102,11 @@ class SurfaceCoverage:
                 "unsupported_fraction": unsupported,
                 "area": float(mesh.area),
                 "coverage_radius": float(self.coverage_radius)}
+
+    def restrict_to_support_radius(self, mesh: trimesh.Trimesh, check_cancel=None) -> trimesh.Trimesh:
+        distances = _face_maximum(mesh, lambda samples: self.point_index.query(samples, workers=4)[0], check_cancel)
+        restricted, _ = supported_mesh(mesh, distances, self.support_radius)
+        return restricted
 
 
 def prefer_supported_mesh(original: dict, candidate: dict) -> bool:

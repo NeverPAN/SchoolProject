@@ -239,6 +239,7 @@ class ColmapAdapter:
 
     def dense_stereo(self, dense_dir: Path, log_file: Path, cancel_check=None, max_image_size: int = -1,
                      num_iterations: int = 5, *, geometric: bool = True,
+                     minimum_consistent_views: int | None = None,
                      timeout_s: float = DEFAULT_TIMEOUT_SECONDS) -> None:
         args = [
             "patch_match_stereo",
@@ -252,10 +253,13 @@ class ColmapAdapter:
         if not geometric:
             # Match the initial pass of the native geometric controller.
             args += ["--PatchMatchStereo.filter", "false"]
+        if minimum_consistent_views is not None:
+            args += ["--PatchMatchStereo.filter_min_num_consistent", str(minimum_consistent_views)]
         self.run_command(args, log_file, cancel_check, timeout_s=timeout_s)
 
     def stereo_fusion(self, dense_dir: Path, out_ply: Path, log_file: Path,
-                      cancel_check=None, max_image_size: int = -1, num_threads: int = -1) -> None:
+                      cancel_check=None, max_image_size: int = -1, num_threads: int = -1, *,
+                      minimum_pixels: int | None = None) -> None:
         out_ply.parent.mkdir(parents=True, exist_ok=True)
         args = [
             "stereo_fusion",
@@ -266,6 +270,8 @@ class ColmapAdapter:
             "--StereoFusion.num_threads", str(num_threads),
             "--output_path", str(out_ply),
         ]
+        if minimum_pixels is not None:
+            args += ["--StereoFusion.min_num_pixels", str(minimum_pixels)]
         self.run_command(args, log_file, cancel_check)
 
     def poisson_meshing(self, in_ply: Path, out_ply: Path, log_file: Path,

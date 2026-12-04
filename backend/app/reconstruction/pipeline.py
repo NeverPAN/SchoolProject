@@ -31,6 +31,7 @@ from app.models.entities import (
 from app.reconstruction import export as export_tools
 from app.reconstruction.profiles import (
     ADAPTIVE_QUALITY_VERSION,
+    LOW_COVERAGE_FUSION_VERSION,
     MESH_UPGRADE_TOP_BAND_THRESHOLD,
     POISSON_TRIM_DEFAULT,
     PROFILES,
@@ -147,6 +148,10 @@ class PipelineContext:
     def prefer_largest_sparse_model(self) -> bool:
         return (self.config.get("resolved") or {}).get("prefer_largest_sparse_model") is True
 
+    @property
+    def low_coverage_fusion(self) -> bool:
+        return (self.config.get("resolved") or {}).get("low_coverage_fusion_version") == LOW_COVERAGE_FUSION_VERSION
+
     def make_colmap_adapter(self):
         from app.reconstruction.adapter import ColmapAdapter
 
@@ -248,6 +253,8 @@ class PipelineContext:
             **({"ncc_pair_sha256": self.config["resolved"]["ncc_pair_sha256"]}
                if stage == "DENSE_RECONSTRUCTION" and (self.config.get("resolved") or {}).get("ncc_pair_sha256") else {}),
             **({"num_threads": self.fusion_threads} if stage == "STEREO_FUSION" else {}),
+            **({"low_coverage_fusion_version": LOW_COVERAGE_FUSION_VERSION}
+               if stage == "STEREO_FUSION" and self.low_coverage_fusion else {}),
             **({"start_scale": self.texture_start_scale} if stage == "TEXTURING" else {}),
             **({"poisson_depth": self.params["poisson_depth"], "poisson_threads": self.poisson_threads,
                 "poisson_trim": self.poisson_trim}
@@ -306,6 +313,8 @@ class ColmapPipeline:
         self.enable_dense = bool(ctx.config.get("enable_dense", True)) and self.has_cuda
         self.enable_mesh = bool(ctx.config.get("enable_mesh", True))
         self._sparse_quality: dict = {}
+        self._observation_quality: dict = {}
+        self._fusion_quality: dict = {}
         self._mesh_quality: dict = {}
         self._mesh_warnings: list[str] = []
         # 适配层要求无参 cancel_check；取消时以当前阶段名抛出 StageCancelled
@@ -341,6 +350,7 @@ class ColmapPipeline:
                     try:
                         report = observation_quality(model_dir, dense_dir, len(ctx.input_manifest.get("images", [])),
                                                      lambda: ctx.check_cancel("DENSE_RECONSTRUCTION"))
+                        self._observation_quality = report
                         result["observation_quality"] = report
                         if report.get("warning"):
                             result["warnings"].append(report["warning"])
@@ -348,6 +358,8 @@ class ColmapPipeline:
                     except (OSError, ValueError) as exc:
                         ctx.job_log(f"[DENSE_RECONSTRUCTION] 估深覆盖诊断不可用: {exc}")
                 fused_ply = self._stage_fusion(dense_dir)
+                if self._fusion_quality:
+                    result["fusion_quality"] = self._fusion_quality
             else:
                 if not self.has_cuda and ctx.config.get("enable_dense", True):
                     result["warnings"].append(
@@ -637,17 +649,69 @@ class ColmapPipeline:
         stage_dir = ctx.checkpoints_dir / stage
         stage_dir.mkdir(parents=True, exist_ok=True)
         upstream = ("DENSE_RECONSTRUCTION",)
-        if ctx.try_resume_stage(stage, stage_dir, ["fused.ply"], upstream):
+        if saved := ctx.try_resume_stage(stage, stage_dir, ["fused.ply"], upstream):
+            self._fusion_quality = saved.get("extra") or {}
             return stage_dir / "fused.ply"
         ctx.set_stage_running(stage)
         out_ply = stage_dir / "fused.ply"
         out_ply.unlink(missing_ok=True)
+        visibility = out_ply.with_suffix(".ply.vis")
+        visibility.unlink(missing_ok=True)
         self.adapter.stereo_fusion(dense_dir, out_ply, ctx.log_file(stage), self._cc,
                                    max_image_size=ctx.dense_max_image_size, num_threads=ctx.fusion_threads)
+        if ctx.low_coverage_fusion:
+            from app.reconstruction.fusion_quality import needs_fusion_recovery
+
+            if needs_fusion_recovery(self._observation_quality):
+                self._recover_fusion(dense_dir, out_ply)
         _require_ply(stage, out_ply)
-        ctx.write_stage_manifest(stage, stage_dir, [out_ply], upstream)
+        required = [out_ply, visibility] if self._fusion_quality.get("accepted") else [out_ply]
+        ctx.write_stage_manifest(stage, stage_dir, required, upstream, extra=self._fusion_quality or None)
         ctx.set_stage_result(stage, "completed", f"点云融合完成（{human_size(out_ply.stat().st_size)}）")
         return out_ply
+
+    def _recover_fusion(self, dense_dir: Path, out_ply: Path) -> None:
+        from app.reconstruction.adapter import ColmapStageError
+        from app.reconstruction.fusion_quality import compare_fusions, prepare_recovery_workspace
+
+        ctx = self.ctx
+        stage = "STEREO_FUSION"
+        photometric = _stereo_required_files(dense_dir, "photometric")
+        if not photometric:
+            self._fusion_quality = {"accepted": False, "reason": "photometric_maps_unavailable"}
+            ctx.job_log(f"[{stage}] 缺少完整光度图，沿用原融合结果")
+            return
+        log = ctx.log_file(stage)
+        ctx.job_log(f"[{stage}] 几何深度覆盖低，验证低覆盖融合候选")
+        promoting = False
+        try:
+            with TemporaryDirectory(prefix="fusion-recovery-", dir=out_ply.parent) as temp:
+                recovery = Path(temp)
+                prepare_recovery_workspace(dense_dir, recovery, photometric, self._cc)
+                self.adapter.dense_stereo(recovery, log, self._cc, max_image_size=ctx.dense_max_image_size,
+                                          num_iterations=ctx.patchmatch_geometric_iterations,
+                                          minimum_consistent_views=1, timeout_s=900)
+                if not _stereo_required_files(recovery, "geometric"):
+                    raise ValueError("候选工作区缺少完整几何深度图或法线图")
+                candidate = recovery / "candidate.ply"
+                self.adapter.stereo_fusion(recovery, candidate, log, self._cc,
+                                           max_image_size=ctx.dense_max_image_size,
+                                           num_threads=ctx.fusion_threads, minimum_pixels=3)
+                original = out_ply if out_ply.is_file() and export_tools.ply_stats(out_ply).get("vertex_count") else None
+                quality = compare_fusions(original, candidate, self._cc)
+                self._cc()
+                if quality["accepted"]:
+                    promoting = True
+                    candidate.with_suffix(".ply.vis").replace(out_ply.with_suffix(".ply.vis"))
+                    candidate.replace(out_ply)
+                self._fusion_quality = quality
+        except (OSError, ValueError, ColmapStageError) as exc:
+            if promoting:
+                raise
+            ctx.check_cancel(stage)
+            ctx.job_log(f"[{stage}] 融合候选失败，沿用原融合结果：{exc}")
+            self._fusion_quality = {"accepted": False, "reason": "candidate_failed"}
+        ctx.job_log(f"[{stage}] 融合质量裁定：{json.dumps(self._fusion_quality, ensure_ascii=False)}")
 
     def _stage_meshing(self, fused_ply: Path, model_dir: Path | None = None,
                        display_up: list[float] | None = None) -> Path:
@@ -847,20 +911,32 @@ class ColmapPipeline:
                     repair_nonfinite_poisson_mesh(raw, allow_repair=True)
                     ctx.check_cancel("MESHING")
                     points, normals = read_binary_ply_geometry(cloud_path)
-                    supported = build_supported_mesh(raw, candidate, points, normals,
-                                                     lambda: ctx.check_cancel("MESHING"))
-                    ctx.check_cancel("MESHING")
+                    check_cancel = lambda: ctx.check_cancel("MESHING")
+                    supported = build_supported_mesh(raw, candidate, points, normals, check_cancel)
+                    check_cancel()
                     stats = metric.metrics(supported)
                     report["candidate"] = {**stats, "trim": trim}
-                    if prefer_supported_mesh(baseline, stats):
+                    role = "directional_support"
+                    accepted = prefer_supported_mesh(baseline, stats)
+                    if not accepted and stats["coverage"] >= baseline["coverage"] + .06:
+                        # The local spacing can be large near holes. Check the same triangles
+                        # against the common cloud radius used for the area budget.
+                        restricted = metric.restrict_to_support_radius(supported, check_cancel)
+                        stats = metric.metrics(restricted)
+                        report["restricted_candidate"] = {**stats, "trim": trim}
+                        accepted = prefer_supported_mesh(baseline, stats)
+                        if accepted:
+                            restricted.export(candidate, file_type="ply")
+                            role = "directional_support_at_global_radius"
+                    if accepted:
                         candidate_support = {**support.metrics(candidate), "trim": trim}
-                        ctx.check_cancel("MESHING")
+                        check_cancel()
                         candidate.replace(mesh_path)
                         selected = stats
-                        report["selected"] = "directional_support"
+                        report["selected"] = role
                         quality["selected"] = candidate_support
-                        quality["mesh_candidates"].append({"role": "directional_support", **candidate_support})
-                        quality["decision"] = {"winner": "directional_support",
+                        quality["mesh_candidates"].append({"role": role, **candidate_support})
+                        quality["decision"] = {"winner": role,
                                                "reason": "网格覆盖了更多融合点，无支撑面积增量在预算内"}
             except (StageCancelled, CancelledError):
                 raise
