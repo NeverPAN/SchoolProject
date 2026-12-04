@@ -123,15 +123,90 @@
 +  };
 +
 + public:
-@@ -1114,0 +1237 @@
+@@ -638,0 +761,12 @@
++}
++
++__device__ inline int SampleSource(const float* cdf,
++                                   const int num_sources,
++                                   curandState* rand_state) {
++  const float sample = curand_uniform(rand_state) - FLT_EPSILON;
++  for (int source = 0; source < num_sources; ++source) {
++    if (cdf[source] > sample) {
++      return source;
++    }
++  }
++  return -1;
+@@ -1085,0 +1220,39 @@
++    constexpr bool kPairedNCC = kWindowSize == 11 && kWindowStep == 1;
++    constexpr unsigned kInvalidSource = 31u;
++    const int num_sources = cost_map.GetDepth();
++    const bool compact_draws = kPairedNCC && num_sources <= 20 &&
++                               options.num_samples <= 18;
++    const int cache_width = global_workspace.GetWidth();
++    const int cache_plane = cache_width * global_workspace.GetHeight();
++    float* const photo_cache = global_workspace.GetPtr() + 2 * cache_plane;
++    uint32_t draw_low = 0, draw_middle = 0, draw_high = 0;
++
++    if (compact_draws) {
++      uint32_t unique_sources = 0;
++      for (int sample = 0; sample < options.num_samples; ++sample) {
++        const int source = SampleSource(sampling_probs, num_sources, &rand_state);
++        const unsigned encoded = source < 0 ? kInvalidSource : source;
++        unique_sources |= 1u << encoded;
++        if (sample < 6) {
++          draw_low |= encoded << (5 * sample);
++        } else if (sample < 12) {
++          draw_middle |= encoded << (5 * (sample - 6));
++        } else {
++          draw_high |= encoded << (5 * (sample - 12));
++        }
++      }
++      unique_sources &= ~(1u << kInvalidSource);
++      while (unique_sources != 0) {
++        const int source = __ffs(unique_sources) - 1;
++        unique_sources &= unique_sources - 1;
++        pcc_computer.src_image_idx = source;
++        const int index = source * cache_width + col;
++        for (int i = 1; i < kNumCosts; i += 2) {
++          const float2 cost = pcc_computer.ComputePair(
++              depths[i], normals[i], depths[i + 1], normals[i + 1]);
++          photo_cache[(i - 1) * cache_plane + index] = cost.x;
++          photo_cache[i * cache_plane + index] = cost.y;
++        }
++      }
++    }
++
+@@ -1087,9 +1260,9 @@
+-      const float rand_prob = curand_uniform(&rand_state) - FLT_EPSILON;
+-
+-      pcc_computer.src_image_idx = -1;
+-      for (int image_idx = 0; image_idx < cost_map.GetDepth(); ++image_idx) {
+-        const float prob = sampling_probs[image_idx];
+-        if (prob > rand_prob) {
+-          pcc_computer.src_image_idx = image_idx;
+-          break;
+-        }
++      if (compact_draws) {
++        // Reapply every floating-point addition in the original draw order.
++        const uint32_t word = sample < 6 ? draw_low :
++                              sample < 12 ? draw_middle : draw_high;
++        const uint32_t source = (word >> (5 * (sample % 6))) & 31u;
++        pcc_computer.src_image_idx = source == kInvalidSource ? -1 : source;
++      } else {
++        pcc_computer.src_image_idx =
++            SampleSource(sampling_probs, num_sources, &rand_state);
+@@ -1114,0 +1288 @@
 +      float second_photo_cost = 0.0f;
-@@ -1116,3 +1239,15 @@
+@@ -1116,3 +1290,18 @@
 -        pcc_computer.depth = depths[i];
 -        pcc_computer.normal = normals[i];
 -        costs[i] += pcc_computer.Compute();
 +        if constexpr (kWindowSize == 11 && kWindowStep == 1) {
 +          // The two candidates share the same source image and reference weights.
-+          if (i % 2 != 0) {
++          if (compact_draws) {
++            const int index = pcc_computer.src_image_idx * cache_width + col;
++            costs[i] += photo_cache[(i - 1) * cache_plane + index];
++          } else if (i % 2 != 0) {
 +            const float2 paired = pcc_computer.ComputePair(
 +                depths[i], normals[i], depths[i + 1], normals[i + 1]);
 +            costs[i] += paired.x;
@@ -144,3 +219,14 @@
 +          pcc_computer.normal = normals[i];
 +          costs[i] += pcc_computer.Compute();
 +        }
+@@ -1787,2 +1976,8 @@
+-  global_workspace_.reset(
+-      new GpuMat<float>(ref_max_dim, problem_.src_image_idxs.size(), 2));
++  // Four additional planes hold one photo cost per moved candidate and source.
++  // Each column owns its entries and clears its source mask on each new row.
++  const bool cache_source_costs = options_.window_radius == 5 &&
++                                  options_.window_step == 1 &&
++                                  problem_.src_image_idxs.size() <= 20 &&
++                                  options_.num_samples <= 18;
++  global_workspace_.reset(new GpuMat<float>(
++      ref_max_dim, problem_.src_image_idxs.size(), cache_source_costs ? 6 : 2));
