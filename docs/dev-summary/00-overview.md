@@ -64,6 +64,7 @@
 | [54 COLMAP Mapper CPU 配额调优](54-colmap-mapper-thread-limit.md) | 两场景固定匹配和 Courtyard 3000 px Worker 冷跑，附独立扫描、可见差异和下载验收。 |
 | [56 PatchMatch 重复源图的 NCC 复用](56-a800-ncc-grouped-source-draws.md) | Courtyard 全图估深节省 21.07%，Worker 整链节省 15.22%，附固定输入和冷跑交叉复核。 |
 | [57 Courtyard 缺面诊断与修复](57-courtyard-calibration-quality-recovery.md) | 相机重标定与方向感知筛面，独立扫描、同相机对照、私有展示及复现命令。 |
+| [58 Worker 自适应相机和网格质量](58-adaptive-camera-and-mesh-quality.md) | 稀疏子模型择优、留出轨迹校验相机、低覆盖融合与网格恢复、跨场景冷跑。 |
 
 ## 架构总图
 

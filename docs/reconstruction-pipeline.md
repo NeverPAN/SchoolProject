@@ -19,7 +19,7 @@
 - GPU 选项：`SiftExtraction.use_gpu`(3.7) ↔ `FeatureExtraction.use_gpu`(3.10+)；SIFT 算法参数前缀不变；
 - 稠密输出布局：3.7 扁平 `dense/cameras.bin` ↔ 3.13 `dense/sparse/cameras.bin`；
 - 符号链接图片在 3.13 被解析为规范路径 → 必须**复制**图片；
-- `mapper` 产出多子模型时取 `sparse/0`（自动探测存在 cameras.bin 的子目录）。
+- 新任务从 Mapper 的完整子模型中优先选择注册照片最多的一个，注册数相同按三维点数择优。历史任务按冻结配置恢复。 [相机与网格质量](dev-summary/58-adaptive-camera-and-mesh-quality.md)
 
 ## 3. 降级策略
 
@@ -85,6 +85,7 @@
 ### 5.2 质量管线（阶段 A2）
 
 - MESHING 产出面支撑代理指标（`mesh_quality.py`：面质心到融合点云最近距离，半径 = 3× 中位最近邻间距），按 display_up 分 bottom/middle/top 带。
+- GPU 稠密 `standard`、`high`、`speed` 任务可按照片留出轨迹重新标定。低深度覆盖时验证单轮融合候选，低网格覆盖时验证方向感知支撑筛面。裁定与覆盖提示记录在任务清单。 [自适应策略与独立扫描结果](dev-summary/58-adaptive-camera-and-mesh-quality.md)
 - 上部带支撑 <0.7 且 trim>8 时自动生成 trim-1 候选。候选须有可比较的顶部带支撑、顶部支撑不下降、整体支撑提高且无支撑比例增长 ≤3pp。裁定理由与两个候选指标进入 MESHING manifest 与发布清单。
 - 相机最高高度未进入点云上部 20% 高度带 → 任务警告"顶部视角不足，顶部重建结果不可验证"。未观测表面不会被 trim 或外插冒充为已还原。
 - 贴图阶段元数据包含 `registered_photos` 与 `implementation.binary_sha256`。冻结工具缺失、变更或执行失败时，保留基础模型并报告贴图失败原因。

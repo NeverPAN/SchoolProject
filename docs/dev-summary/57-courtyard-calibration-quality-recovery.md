@@ -64,3 +64,5 @@ python scripts/point_supported_mesh.py --cloud "$filtered_cloud" --mesh "$work/t
 ## 交付边界
 
 本轮交付范围为 Courtyard 私有展示和独立可复现的相机优化脚本。展示站源代码使用独立版本号，产物的 SHA-256、几何分数、固定视角和发布时间边界见证据文件。默认 Worker 的启用验收仍需覆盖另一组具备独立参考的照片，以及多相机、变焦等输入。中央铺地、反光窗面和部分白墙仍需提高真实几何覆盖。
+
+后续 Worker 集成和第二组照片的实测记录见[第 58 篇](58-adaptive-camera-and-mesh-quality.md)。
